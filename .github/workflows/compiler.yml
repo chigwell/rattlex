@@ -1,28 +1,19 @@
-name: Linux compiler
+name: Collect release builds
 
 on:
   workflow_call:
-    inputs:
-      tag:
-        type: string
-        required: true
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: Published release tag to build or collect
-        type: string
-        required: true
-      retry:
-        description: Restart a failed bootstrap
-        type: boolean
-        default: false
-  # Bootstrap can outlast a hosted job. Reconcile missing assets without
-  # keeping a runner or a privileged GitHub token on the build host.
+  # A bootstrap can outlive a hosted runner. Only check existing requests.
   schedule:
     - cron: '17,47 * * * *'
 
 permissions:
-  contents: read
+  contents: write
+
+# Serialize the draft check, version allocation and publication across both
+# entry points. Preserve a manual request even when a scheduled check overlaps.
+concurrency:
+  group: rattle-release
+  queue: max
 
 jobs:
   pending:
@@ -30,55 +21,42 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      tags: ${{ steps.select.outputs.tags }}
+      requested: ${{ steps.check.outputs.requested }}
     steps:
-      - id: select
+      - id: check
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
-        shell: bash
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            tags=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
-              jq -c '[flatten[] | select(.draft == false and .prerelease == false)
-                | select(.tag_name | test("^v[0-9]+[.][0-9]+[.][0-9]+$"))
-                | select((["rattle-linux-x86_64.tar.gz","SHA256SUMS"] -
-                    [.assets[] | select(.state == "uploaded") | .name]) | length > 0)
-                | .tag_name] | reverse | .[:100]')
-          else
-            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            tags=$(jq -cn --arg tag "$TAG" '[$tag]')
-          fi
-          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+          case "$GITHUB_EVENT_NAME" in
+            workflow_dispatch) requested=true ;;
+            schedule)
+              requested=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+                jq 'flatten | any(
+                  (.draft and ((.body // "") | startswith("<!-- rattle-build:"))) or
+                  (.tag_name == "v0.0.0" and (.draft | not) and
+                    ((["rattle-linux-x86_64.tar.gz","SHA256SUMS"] -
+                      [.assets[] | select(.state == "uploaded") | .name]) | length > 0)))')
+              ;;
+            *) exit 1 ;;
+          esac
+          echo "requested=$requested" >> "$GITHUB_OUTPUT"
 
   compiler:
     needs: pending
-    if: needs.pending.outputs.tags != '[]'
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        tag: ${{ fromJSON(needs.pending.outputs.tags) }}
-    concurrency:
-      group: compiler-${{ matrix.tag }}
-      cancel-in-progress: false
+    if: needs.pending.outputs.requested == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: rattle-builder
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
           sparse-checkout: .github/builder
           sparse-checkout-cone-mode: false
-      - name: Start bootstrap or publish verified assets
-        shell: bash
+      - name: Request or collect the pinned compiler
         env:
-          TAG: ${{ matrix.tag }}
-          RETRY: ${{ github.event_name == 'workflow_dispatch' && inputs.retry }}
           GH_TOKEN: ${{ github.token }}
           BUILDER_SSH_KEY: ${{ secrets.BUILDER_SSH_KEY }}
           BUILDER_KNOWN_HOSTS: ${{ secrets.BUILDER_KNOWN_HOSTS }}
-        run: bash .github/builder/publish.sh
+        run: python3 .github/builder/release.py

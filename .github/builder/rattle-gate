@@ -13,19 +13,21 @@ from pathlib import Path
 
 def main():
     request = re.fullmatch(
-        r"(ensure|retry|fetch) (v[0-9]+\.[0-9]+\.[0-9]+) ([0-9a-f]{40})",
+        r"(start|fetch|status) (v[0-9]+\.[0-9]+\.[0-9]+) ([0-9a-f]{40})(?: ([1-9][0-9]{0,19}))?",
         os.environ.get("SSH_ORIGINAL_COMMAND", ""),
     )
     if request is None:
         sys.exit("Invalid release request")
-    action, tag, sha = request.groups()
+    action, tag, sha, run = request.groups()
+    if (action == "start") != bool(run):
+        sys.exit("Only a manual release request can start a build")
     unit = f"rattle-build@{sha}.service"
     path = Path("/var/lib/rattle-build") / sha / "rattle-linux-x86_64.tar.gz"
     state = subprocess.check_output(
         ["/usr/bin/systemctl", "show", "-p", "ActiveState", "--value", unit], text=True
     ).strip()
 
-    if state == "failed" and action != "retry":
+    if state == "failed" and action != "start":
         sys.exit("Bootstrap failed. Check the unit journal before retrying.")
     if state not in ("inactive", "failed"):
         if action == "fetch":
@@ -43,19 +45,21 @@ def main():
         else:
             print("ready")
         return
-    if action == "fetch":
+    if action in ("fetch", "status"):
         sys.exit("No build output")
 
     # A leaked CI key still cannot select an arbitrary Git object or a fork.
     api = "https://api.github.com/repos/chigwell/rattle"
-    with urllib.request.urlopen(f"{api}/releases/tags/{tag}", timeout=20) as response:
-        release = json.load(response)
-    if release["draft"] or release["prerelease"] or release["tag_name"] != tag:
-        sys.exit("Expected a published release")
-    with urllib.request.urlopen(f"{api}/git/ref/tags/{tag}", timeout=20) as response:
-        ref = json.load(response)["object"]
-    if ref["type"] != "commit" or ref["sha"] != sha:
-        sys.exit("Tag does not match commit")
+    with urllib.request.urlopen(f"{api}/actions/runs/{run}", timeout=20) as response:
+        workflow = json.load(response)
+    if not (
+        workflow["event"] == "workflow_dispatch"
+        and workflow["path"] == ".github/workflows/release.yml"
+        and workflow["head_branch"] == "main"
+        and workflow["head_repository"]["full_name"] == "chigwell/rattle"
+        and workflow["head_sha"] == sha
+    ):
+        sys.exit("Expected a manual release run for this main commit")
     subprocess.run(
         ["/usr/bin/systemctl", "--no-ask-password", "--no-block", "start", unit], check=True
     )

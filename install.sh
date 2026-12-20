@@ -3,7 +3,7 @@
 set -euo pipefail
 
 usage() {
-    echo "Usage: bash install.sh [--binary|--build|--source-only] vMAJOR.MINOR.PATCH [directory]" >&2
+    echo "Usage: bash install.sh [--binary|--build|--source-only] [latest|vMAJOR.MINOR.PATCH] [directory]" >&2
     exit 2
 }
 
@@ -11,9 +11,10 @@ mode=--binary
 case ${1:-} in
     --binary|--build|--source-only) mode=$1; shift ;;
 esac
-(( $# == 1 || $# == 2 )) || usage
-tag=$1
-[[ $tag =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || usage
+(( $# <= 2 )) || usage
+tag=${1-latest}
+version='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+[[ $tag == latest || $tag =~ $version ]] || usage
 dest=${2-rattle}
 [[ -n $dest && $dest != - ]] || usage
 if [[ -e $dest || -L $dest ]]; then
@@ -42,6 +43,17 @@ download() {
     curl --fail --location --proto '=https' --retry 3 --output "$tmp/$2" "$1"
 }
 repo=https://github.com/chigwell/rattle
+if [[ $tag == latest ]]; then
+    # Resolve once so a new release cannot change versions between downloads.
+    url=$(curl --proto '=https' -fsSL --retry 3 --head --output /dev/null \
+        --write-out '%{url_effective}' "$repo/releases/latest")
+    tag=${url#"$repo/releases/tag/"}
+    if [[ $url == "$tag" || ! $tag =~ $version ]]; then
+        echo "Could not resolve the latest chigwell/rattle release." >&2
+        exit 1
+    fi
+    echo "Latest release: $tag"
+fi
 if [[ $mode == --binary ]]; then
     archive=rattle-linux-x86_64.tar.gz
     release="$repo/releases/download/$tag"

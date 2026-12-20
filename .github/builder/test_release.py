@@ -1,0 +1,120 @@
+"""Offline tests for manual release selection, retries and publication order."""
+import contextlib
+import io
+import os
+import tarfile
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import release as r
+
+SHA = "a" * 40
+DRAFT = dict(id=1, tag_name="v0.0.1", target_commitish=SHA, draft=True, prerelease=False,
+             author={"login": "github-actions[bot]"}, body="<!-- rattle-build:42 -->\n\nNotes")
+
+
+def tag(name):
+    return {"name": name, "commit": {"sha": "b" * 40}}
+
+
+class Selection(unittest.TestCase):
+    def test_versions(self):
+        for tags, expected in [
+            ([], "v0.0.0"), (["v0.0.0"], "v0.0.1"), (["v0.0.98"], "v0.0.99"),
+            (["v0.0.99"], "v0.1.0"), (["v0.10.3", "v0.9.99", "v1.0.0-rc"], "v0.10.4")
+        ]:
+            self.assertEqual(r.next_tag(list(map(tag, tags)), SHA), expected)
+        self.assertIsNone(r.next_tag([tag("v0.0.0")], "b" * 40))
+
+    def test_schedule_never_allocates(self):
+        self.assertIsNone(r.select_request([], False))
+        self.assertIsNone(r.select_request([dict(DRAFT, body="Other draft")], False))
+
+    def test_duplicate_dispatch_keeps_original_commit(self):
+        with patch.dict(os.environ, GITHUB_SHA="c" * 40):
+            self.assertEqual(r.select_request([DRAFT], True), DRAFT)
+        with self.assertRaises(RuntimeError):
+            r.select_request([DRAFT, DRAFT], True)
+
+    def test_dispatch_prepares_a_draft(self):
+        with patch.dict(os.environ, GITHUB_SHA=SHA, GITHUB_RUN_ID="42"), \
+                patch.object(r, "listing", return_value=[tag("v0.0.0")]), \
+                patch.object(r, "api", side_effect=[{"body": "Notes"}, DRAFT]) as api:
+            self.assertEqual(r.select_request([], True), DRAFT)
+            api.assert_called_with("releases", "POST", draft=True, name="v0.0.1",
+                                   target_commitish=SHA, tag_name="v0.0.1", body=DRAFT["body"])
+
+
+class Publication(unittest.TestCase):
+    def setUp(self):
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(contextlib.chdir(directory))
+        self.enterContext(patch.object(r, "listing", return_value=[tag("v0.0.0")]))
+        self.enterContext(patch.object(r, "report"))
+        self.enterContext(patch.object(r, "api", side_effect=self.github))
+        self.enterContext(patch.object(r, "upload", side_effect=self.upload))
+        self.ssh = self.enterContext(patch.object(r, "builder", side_effect=self.host))
+        self.assets = {}
+        self.published = False
+        self.commit = SHA
+
+    def github(self, path, method="GET", **fields):
+        if path.startswith("compare/"):
+            return {"status": "ahead"}
+        if path.startswith("git/ref/"):
+            return {"object": {"sha": SHA}}
+        self.assertEqual(path, "releases/1")
+        if method == "PATCH":
+            self.assertFalse(fields["draft"])
+            self.assertEqual(fields["target_commitish"], SHA)
+            self.assertEqual(fields["body"], "Notes")
+            self.assertEqual(set(self.assets), {r.ARCHIVE, r.CHECKSUM})
+            self.published = True
+        return dict(DRAFT, assets=list(self.assets.values()))
+
+    def upload(self, release_id, path):
+        self.assertEqual(release_id, DRAFT["id"])
+        self.assertNotIn(path.name, self.assets)
+        self.assets[path.name] = dict(name=path.name, state="uploaded",
+                                      digest="sha256:" + r.digest(path))
+
+    def host(self, command, output=None):
+        if output is None:
+            return "ready"
+        with tarfile.open(mode="w:gz", fileobj=output) as package:
+            for name, content in [("rattle", b"fixture"), ("COMMIT", (self.commit + "\n").encode())]:
+                member = tarfile.TarInfo(name)
+                member.mode = 0o755
+                member.size = len(content)
+                package.addfile(member, io.BytesIO(content))
+
+    def test_schedule_publishes_only_after_verification(self):
+        r.collect(DRAFT, False)
+        self.assertEqual(self.ssh.call_args_list[0].args, (f"status v0.0.1 {SHA}",))
+        self.assertTrue(self.published)
+        self.assertIn(r.digest(Path(r.ARCHIVE)), Path(r.CHECKSUM).read_text())
+
+    def test_launch_does_not_publish(self):
+        self.ssh.side_effect = None
+        self.ssh.return_value = "building"
+        r.collect(DRAFT, True)
+        self.ssh.assert_called_once_with(f"start v0.0.1 {SHA} 42")
+        self.assertFalse(self.assets or self.published)
+
+    def test_wrong_commit(self):
+        self.commit = "d" * 40
+        with self.assertRaisesRegex(RuntimeError, "Wrong build commit"):
+            r.collect(DRAFT, False)
+        self.assertFalse(self.assets or self.published)
+
+    def test_refuse_overwrite(self):
+        self.assets[r.ARCHIVE] = dict(name=r.ARCHIVE, digest="wrong")
+        with self.assertRaisesRegex(RuntimeError, "Conflicting asset"):
+            r.collect(DRAFT, False)
+        self.assertFalse(self.published)
+
+
+if __name__ == "__main__":
+    unittest.main()

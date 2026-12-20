@@ -6,7 +6,7 @@ license: Apache-2.0
 
 # Writing and proving Rattle
 
-Rattle looks like Rust, but contracts and proofs are written in AnTT, a proof assistant like Agda. Paths start at the root of the [chigwell/rattle release tree](https://github.com/chigwell/rattle#install-a-release) or development clone. Use the project's pinned tag when available. Check for `rattle/build/rattle` first. The installer on `main` can install a release's prebuilt Linux compiler with its matching sources. A source-only installation still needs the build steps in `rattle/README.md`.
+Rattle looks like Rust, but contracts and proofs are written in AnTT, a proof assistant like Agda. Paths start at the root of the [chigwell/rattle release tree](https://github.com/chigwell/rattle#install-a-release) or development clone. Use the project's pinned tag when available. Otherwise, use `latest` for a new installation. Check for `rattle/build/rattle` first. The installer on `main` can install a release's prebuilt Linux compiler with its matching sources. A source-only installation still needs the build steps in `rattle/README.md`.
 
 Read `rattle/docs/GUIDE.md` once (5,000 tokens). This page adds what the guide leaves you to find out. For AnTT's syntax and tactics, use the `antt` skill. Search the long documents by heading, and don't read them whole.
 

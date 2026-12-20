@@ -27,8 +27,10 @@ Explain what changed and why. Include the checks you ran, their results, and any
 
 ## Releases
 
-After a pull request merges into `chigwell/rattle:main`, [GitHub Actions](https://github.com/chigwell/rattle/actions/workflows/release.yml) tags the merge commit and publishes a [GitHub Release](https://github.com/chigwell/rattle/releases) with generated notes and source archives. Direct pushes skip publication. Contributors do not need to bump a version or create a tag.
+Merges and pushes to `main` accumulate changes without creating tags or starting compiler builds. Maintainers choose when to ship a batch of changes.
 
-The initial release was published manually as [v0.0.0](https://github.com/chigwell/rattle/releases/tag/v0.0.0). Keep [the installer](install.sh) compatible with the full GitHub source archive. The patch number increases through 99, then resets to zero as the minor number increases (`v0.0.99` → `v0.1.0`). Releases remain research previews.
+1. Open [Actions → Release](https://github.com/chigwell/rattle/actions/workflows/release.yml), click **Run workflow**, select **main** and run it. There is no version field.
+2. The workflow pins that commit and reserves the next version in a draft. The patch number increases through 99, then rolls over to the next minor version (`v0.0.99` → `v0.1.0`). New commits wait for the next release.
+3. The VPS builds the Linux compiler. [Collect release builds](https://github.com/chigwell/rattle/actions/workflows/compiler.yml) checks twice an hour and publishes the tag and release once the archive and checksum have been verified. Until then, `latest` keeps pointing at the previous release.
 
-The [Linux compiler workflow](.github/workflows/compiler.yml) starts a separate source build after the release is created. The binary and its checksum appear later. No pull request job has access to the build host. See [builder operations](.github/builder/README.md) for checks and recovery.
+A second run resumes the same draft. A commit that already has a version gets no new tag. See [builder operations](.github/builder/README.md) for recovery. Keep [the installer](install.sh) compatible with tagged source archives. Releases remain research previews.

@@ -5,7 +5,7 @@ sha=${1:?commit required}
 [[ $sha =~ ^[0-9a-f]{40}$ && $PWD == "/var/lib/rattle-build/$sha" ]]
 [[ $(uname -m) == x86_64 ]] && grep -qw avx2 /proc/cpuinfo || exit 1
 # One bootstrap at a time, independent of SSH and Actions job lifetimes.
-exec 9</usr/local/libexec/rattle-build
+exec 9</usr/local/libexec/rattle-build.lock
 flock 9
 archive=rattle-linux-x86_64.tar.gz
 if [[ -f $archive ]]; then exit 0; fi
@@ -17,9 +17,8 @@ mkdir -m 700 "$HOME"
 git init -q "$work/src"
 cd "$work/src"
 git fetch -q --no-tags https://github.com/chigwell/rattle.git \
-    refs/heads/main:refs/remotes/origin/main 'refs/tags/v*:refs/tags/v*'
+    refs/heads/main:refs/remotes/origin/main
 git merge-base --is-ancestor "$sha" refs/remotes/origin/main
-git tag --points-at "$sha" | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+'
 git checkout --quiet --detach "$sha"
 test "$(git rev-parse HEAD)" = "$sha"
 

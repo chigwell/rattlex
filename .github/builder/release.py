@@ -1,0 +1,214 @@
+"""GitHub-hosted release controller. Never execute code from the build host."""
+import hashlib
+import http.client
+import json
+import os
+import re
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+REPO = "chigwell/rattle"
+VERSION = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+REQUEST = re.compile(r"<!-- rattle-build:([1-9][0-9]*) -->\r?\n")
+ARCHIVE = "rattle-linux-x86_64.tar.gz"
+CHECKSUM = "SHA256SUMS"
+INITIAL = "v0.0.0"
+
+
+def require(condition, reason):
+    if not condition:
+        raise RuntimeError(reason)
+
+
+def report(message):
+    print(message, flush=True)
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+        print(message, file=summary)
+
+
+def api(path, method="GET", **fields):
+    command = ["gh", "api", f"repos/{REPO}/{path}", "--method", method]
+    data = None
+    if fields:
+        command.extend(["--input", "-"])
+        data = json.dumps(fields).encode()
+    return json.loads(subprocess.check_output(command, input=data))
+
+
+def listing(path):
+    pages = subprocess.check_output(
+        ["gh", "api", "--paginate", "--slurp", f"repos/{REPO}/{path}?per_page=100"]
+    )
+    return [entry for page in json.loads(pages) for entry in page]
+
+
+def next_tag(tags, sha):
+    versions = []
+    for tag in tags:
+        match = VERSION.fullmatch(tag["name"])
+        if match:
+            if tag["commit"]["sha"] == sha:
+                return None
+            versions.append(tuple(map(int, match.groups())))
+    if not versions:
+        return INITIAL
+    major, minor, patch = max(versions)
+    return f"v{major}.{minor + 1}.0" if patch >= 99 else f"v{major}.{minor}.{patch + 1}"
+
+
+def select_request(releases, manual):
+    drafts = [r for r in releases if r["draft"] and REQUEST.match(r["body"] or "")]
+    require(len(drafts) <= 1, "Multiple build drafts need review.")
+    if drafts:
+        return drafts[0]
+    if not manual:
+        return None
+
+    sha = os.environ["GITHUB_SHA"]
+    tag = next_tag(listing("tags"), sha)
+    if tag is None:
+        report(f"{sha} already has a version. Nothing to release.")
+        return None
+    require(all(r["tag_name"] != tag for r in releases), f"{tag} is already reserved.")
+    run = os.environ["GITHUB_RUN_ID"]
+    notes = api("releases/generate-notes", "POST", tag_name=tag, target_commitish=sha)
+    return api("releases", "POST", draft=True, tag_name=tag, target_commitish=sha,
+               name=tag, body=f"<!-- rattle-build:{run} -->\n\n{notes['body']}")
+
+
+def builder(command, output=None):
+    lines = Path("known_hosts").read_text().splitlines()
+    host, kind, *_ = next(line.split() for line in lines if line.strip() and not line.startswith("#"))
+    require(re.fullmatch(r"(?:[0-9]+\.){3}[0-9]+", host) and kind == "ssh-ed25519",
+            "Invalid host key configuration.")
+    result = subprocess.run(
+        ["ssh", "-F", "/dev/null", "-T", "-i", "key", "-o", "BatchMode=yes",
+         "-o", "IdentitiesOnly=yes", "-o", "StrictHostKeyChecking=yes",
+         "-o", "UserKnownHostsFile=known_hosts", "-o", "ConnectTimeout=20",
+         "-o", "ServerAliveInterval=30", "-o", "ClearAllForwardings=yes",
+         f"rattle-ci@{host}", command],
+        stdout=output or subprocess.PIPE, check=True, timeout=600,
+    )
+    if output is None:
+        return result.stdout.decode().strip()
+
+
+def upload(release_id, path):
+    # Address the draft by numeric ID. Its tag does not exist yet.
+    connection = http.client.HTTPSConnection("uploads.github.com", timeout=180)
+    try:
+        with path.open("rb") as data:
+            connection.request("POST", f"/repos/{REPO}/releases/{release_id}/assets?name={path.name}",
+                               body=data, headers={
+                                   "User-Agent": "rattle-release",
+                                   "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                                   "Content-Type": "application/octet-stream",
+                                   "Content-Length": str(path.stat().st_size),
+                               })
+            response = connection.getresponse()
+            require(response.status == 201, f"Upload of {path.name} failed ({response.status}).")
+            response.read()
+    finally:
+        connection.close()
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def verify_archive(path, sha):
+    with tarfile.open(path, "r:gz") as package:
+        compiler = package.getmember("rattle")
+        commit = package.getmember("COMMIT")
+        require(compiler.isfile() and compiler.size > 0 and compiler.mode & 0o111,
+                "Invalid compiler file.")
+        require(commit.isfile() and commit.size == 41 and
+                package.extractfile(commit).read() == (sha + "\n").encode(), "Wrong build commit.")
+
+
+def collect(release, manual):
+    tag = release["tag_name"]
+    sha = release["target_commitish"]
+    endpoint = f"releases/{release['id']}"
+    require(VERSION.fullmatch(tag) and re.fullmatch("[0-9a-f]{40}", sha)
+            and not release["prerelease"], "Invalid release target.")
+    command = f"status {tag} {sha}"
+    if release["draft"]:
+        match = REQUEST.match(release["body"])
+        require(match and release["author"]["login"] == "github-actions[bot]",
+                "Unrecognized draft.")
+        if manual:
+            command = f"start {tag} {sha} {match.group(1)}"
+    else:
+        # The first source release predates the manual workflow. Only collect it.
+        require(tag == INITIAL and api(f"git/ref/tags/{tag}")["object"]["sha"] == sha,
+                "Unexpected published release.")
+
+    require(api(f"compare/{sha}...main?per_page=1")["status"] in ("ahead", "identical"),
+            "Requested commit is outside main.")
+    state = builder(command)
+    if state == "building":
+        report(f"{tag} ({sha}) is building. Scheduled checks will collect it.")
+        return
+    require(state == "ready", "Unexpected response from the build host.")
+    archive, checksum = Path(ARCHIVE), Path(CHECKSUM)
+    with archive.open("wb") as output:
+        builder(f"fetch {tag} {sha}", output)
+    verify_archive(archive, sha)
+    checksum.write_text(f"{digest(archive)}  {ARCHIVE}\n")
+    expected = {p.name: "sha256:" + digest(p) for p in (archive, checksum)}
+
+    def current():
+        fresh = api(endpoint)
+        require(all(fresh[k] == release[k] for k in
+                    ("tag_name", "draft", "prerelease", "target_commitish", "body")),
+                "Release changed during upload.")
+        return {a["name"]: a for a in fresh["assets"]}
+
+    existing = current()
+    for name, value in expected.items():
+        if name in existing:
+            require(existing[name]["digest"] == value and existing[name]["state"] == "uploaded",
+                    f"Conflicting asset {name}. No files overwritten.")
+        else:
+            upload(release["id"], Path(name))
+    assets = current()
+    for name, value in expected.items():
+        require(assets[name]["state"] == "uploaded" and assets[name]["digest"] == value,
+                f"Could not verify {name}.")
+    if release["draft"]:
+        require(next_tag(listing("tags"), sha) == tag, "Version changed while building.")
+        api(endpoint, "PATCH", draft=False, target_commitish=sha, make_latest="true",
+            body=REQUEST.sub("", release["body"], count=1).lstrip())
+    require(api(f"git/ref/tags/{tag}")["object"]["sha"] == sha, "Unexpected tag commit.")
+    report(f"Verified [{tag}](https://github.com/{REPO}/releases/tag/{tag}) and both assets.")
+
+
+def main():
+    event = os.environ["GITHUB_EVENT_NAME"]
+    require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF"] == "refs/heads/main"
+            and event in ("workflow_dispatch", "schedule"), "Unexpected workflow context.")
+    manual = event == "workflow_dispatch"
+    os.umask(0o077)
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        Path("key").write_text(os.environ.pop("BUILDER_SSH_KEY").strip() + "\n")
+        known = os.environ.pop("BUILDER_KNOWN_HOSTS")
+        Path("known_hosts").write_text(known.strip() + "\n")
+        releases = listing("releases")
+        request = select_request(releases, manual)
+        if request:
+            collect(request, manual)
+        if not manual:
+            for release in releases:
+                if release["tag_name"] == INITIAL and not release["draft"]:
+                    files = {a["name"] for a in release["assets"] if a["state"] == "uploaded"}
+                    if {ARCHIVE, CHECKSUM} - files:
+                        collect(release, False)
+
+
+if __name__ == "__main__":
+    main()

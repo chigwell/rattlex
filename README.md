@@ -64,24 +64,23 @@ The compiler itself is [bootstrapped directly from AnTT](rattle/README.md#bootst
 
 ### Install a release
 
-Choose a tag from [chigwell/rattle releases](https://github.com/chigwell/rattle/releases). The [installer](install.sh) downloads the matching sources, skills and prebuilt Linux compiler. It checks the compiler archive against the release's `SHA256SUMS`. No Git clone or Bazel registry entry is required.
+Install the [latest release](https://github.com/chigwell/rattle/releases/latest) of this research preview. The [installer](install.sh) resolves `latest` to a single published tag, downloads its sources, agent skills and Linux compiler, and checks the compiler archive against `SHA256SUMS`. No Git clone or Bazel registry entry is required.
 
-Use x86-64 Linux with AVX2, Bash, curl, tar and GNU coreutils. See the [requirements for building programs](rattle/README.md#getting-started). Run these commands from a directory without an existing `rattle/`. Use the installer from `main` even for `v0.0.0`, whose original script only builds from source.
+Use x86-64 Linux with AVX2, Bash, curl, tar and GNU coreutils. See the [requirements for building programs](rattle/README.md#getting-started). Run these commands in a directory without an existing `rattle/`.
 
 ```bash
-tag=v0.0.0
 curl -fsSL https://raw.githubusercontent.com/chigwell/rattle/main/install.sh -o install-rattle.sh &&
-  bash install-rattle.sh --binary "$tag" &&
+  bash install-rattle.sh latest &&
   ./rattle/rattle/build/rattle --help
 ```
 
 The compiler is `rattle/rattle/build/rattle`. Run Bazel from `rattle/rattle/` or [connect a separate project](rattle/README.md#using-this-fork-from-another-project). Keep the full tree together, including `antt/` and `x86-model/`.
 
-The [release build](https://github.com/chigwell/rattle/actions/workflows/compiler.yml) can take several hours after a tag appears. If either `rattle-linux-x86_64.tar.gz` or `SHA256SUMS` is missing, retry later. The installer never starts a lengthy build automatically.
+- To pin a version, replace `latest` with a tag from [Releases](https://github.com/chigwell/rattle/releases). Pass a new directory as the last argument to keep multiple versions side by side.
+- For sources and skills alone, run `bash install-rattle.sh --source-only latest`.
+- To [build from source](rattle/README.md#building-from-source), run `bash install-rattle.sh --build latest`. Allow four to six hours on 12 cores with 32 GiB of RAM.
 
-- For the sources and skills alone, run `bash install-rattle.sh --source-only "$tag"`.
-- To [build from source](rattle/README.md#building-from-source), run `bash install-rattle.sh --build "$tag"`. Allow four to six hours on 12 cores with 32 GiB of RAM.
-- To keep multiple versions, give each a new directory, e.g. `bash install-rattle.sh "$tag" "rattle-$tag"`.
+If a release lacks the compiler or checksum, the installer stops. You can retry after both files appear or explicitly choose a source install.
 
 ### Work on the fork
 
