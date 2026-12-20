@@ -1,9 +1,11 @@
 # Rattle
 
-Research preview. Not maintained and not accepting contributions.
+[chigwell/rattle](https://github.com/chigwell/rattle) is an independently maintained fork of [anthropics/rattle](https://github.com/anthropics/rattle). **PRs are welcome!** Please select `chigwell/rattle` as the base repository and `main` as the base branch.
+
+[Website](http://rattle.beer/) · [Contributing guide](CONTRIBUTING.md) · [Report an issue](https://github.com/chigwell/rattle/issues/new) · [Open a pull request](https://github.com/chigwell/rattle/compare)
 
 > [!WARNING]
-> Rattle is not security audited, so it should not be used for deployment or verification of untrusted or malicious code.
+> Rattle is a research preview and is not production-ready. It has not been security audited, so it should not be used for deployment or verification of untrusted or malicious code.
 
 Rattle is a Rust-like, dependently-typed language with the following goals:
 

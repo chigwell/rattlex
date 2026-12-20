@@ -8,3 +8,7 @@ Rattle is a Rust-like language whose contracts and proofs are written in AnTT, a
 | AnTT definitions or proofs (`.antt` files) | [skills/antt/SKILL.md](skills/antt/SKILL.md) |
 
 The compiler has to be [built from source](rattle/README.md#building-from-source) first, which takes hours. Check for `rattle/build/rattle` before you start that.
+
+## Contributing
+
+PRs are welcome. Follow the [contributing guide](CONTRIBUTING.md) and target the `main` branch of `chigwell/rattle` when opening a pull request.

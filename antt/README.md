@@ -1,6 +1,6 @@
 # AnTT
 
-Research preview. Not maintained and not accepting contributions.
+Research preview. This maintained fork welcomes [pull requests](../CONTRIBUTING.md) to `chigwell/rattle:main`.
 
 Copyright 2026 Anthropic PBC
 
