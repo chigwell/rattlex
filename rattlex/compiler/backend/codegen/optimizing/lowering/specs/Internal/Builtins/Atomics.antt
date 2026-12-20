@@ -1,0 +1,40 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the code for an atomic intrinsic does.
+
+from Rattlex.machine.types use Width
+from Rattlex.mir.types use operator-BinaryOp as BinaryOp, operator-Mode as Mode
+from Rattlex.o3_graph.specs.Meaning use size_of
+from Rattlex.to_mid.specs.Internal.Slots use scalar_of
+from Rattlex.to_mid.specs.Internal.Words.Kinds use covers_word
+from Rattlex.to_mid.types use scalar-Scalar as Scalar
+from RattlexDenotation.Context use Context, concrete
+from RattlexDenotation.Intrinsics use atomic_layout
+from RattlexLanguage.Layout use Layout
+use RattlexLanguage.Syntax as Mir
+from RattlexLanguage.Types use scalar
+from std.Bool use Bool, false, true
+from std.Option use some, some as Some
+from std.Path use ◌≡◌
+
+abbrev pub HasWidth : Mir.Ty → Width → Context → Type 0
+HasWidth ty w context =
+    (layout : Layout) → atomic_layout context ty ≡ some layout → layout.size ≡ size_of w
+
+abbrev pub HasKind : Mir.Ty → Scalar → Context → Type 0
+HasKind ty kind context =
+    (own : Mir.Ty)
+    → concrete context ty ≡ some (scalar own)
+    → covers_word own ≡ true
+    → Some kind ≡ scalar_of own
+
+-- No instruction does these.
+abbrev pub is_retried : BinaryOp → Bool
+is_retried BinaryOp.BitAnd = true
+is_retried BinaryOp.BitOr = true
+is_retried BinaryOp.BitXor = true
+is_retried BinaryOp.BitNand = true
+is_retried (BinaryOp.Min Mode.Strict) = true
+is_retried (BinaryOp.Max Mode.Strict) = true
+is_retried _ = false

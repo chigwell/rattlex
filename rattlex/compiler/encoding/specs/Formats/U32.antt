@@ -1,0 +1,11 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ as Of-u32
+from Rattlex.encoding.specs.Format use Format
+from Rattlex.encoding.specs.Primitives use little_endian
+from RattlexLemmas.Widths use w32
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-u32
+format = little_endian w32

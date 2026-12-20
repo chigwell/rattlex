@@ -1,0 +1,25 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+mod specs {𝓁} where
+from Rattlex.core.specs.Threads.Atomic use definition_under, only_latest
+from Rattlex.core.specs.Threads.AtomicWord use AtomicInvariant, Kind, only_updates, pointers
+from RattlexAssertions.Shares use whole
+from RattlexIntegers.Integer use pos
+from RattlexLanguage.Syntax use u8
+from RattlexLanguage.Types use Concrete, Declarations
+from RattlexLanguage.Value use Pointer, int
+from RattlexOwnership.Formula {𝓁} use Definition, Formula, fpoints
+from RattlexOwnership.Values use int_type
+
+instance abbrev pub pointer_kind : Kind
+pointer_kind = pointers
+
+abbrev pub letter : Pointer → Formula
+letter place = fpoints (int_type u8) whole place (int u8 (pos 42))
+
+abbrev pub has_a_letter : AtomicInvariant {𝓁}
+has_a_letter = only_latest only_updates letter
+
+abbrev pub definition : ⦃D : Declarations⦄ (self : Concrete) → Definition
+definition self = definition_under self λ _. has_a_letter

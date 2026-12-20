@@ -1,0 +1,20 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Checks all that is mounted.
+
+use Rattlex.assembler.specs.Lemmas.Appends
+use Rattlex.assembler.specs.Lemmas.Detours
+use Rattlex.assembler.specs.Lemmas.Encoding
+use Rattlex.assembler.specs.Lemmas.Joins
+use Rattlex.assembler.specs.Lemmas.Labels
+use Rattlex.assembler.specs.Lemmas.Lengths
+use Rattlex.assembler.specs.Lemmas.Stubs
+use Rattlex.assembler.specs.Lemmas.Symbols
+use Rattlex.link.specs.Lemmas.Mapping
+use Rattlex.link.specs.Lemmas.Parsing
+use Rattlex.link.specs.Lemmas.Program
+use Rattlex.linux.specs.Lemmas.Claim
+use Rattlex.linux.specs.Lemmas.Instances
+use Rattlex.runtime_theory.specs.Lemmas.Theorem
+use Rattlex.x64_refinement.specs.Lemmas.Values

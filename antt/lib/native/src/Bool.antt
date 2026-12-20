@@ -3,7 +3,7 @@
 
 -- Tests on the native numbers that answer in std's `Bool`, each one native comparison at numerals, and what their answers
 -- mean. `grind` and `grind_qf` read the tests with no lemma listed. `all_below` proves a fact about each number under a
--- numeral by computing it. Written by hand, after Rattle's clauses.
+-- numeral by computing it. Written by hand, after Rattlex's clauses.
 from Prim.Native.Nat use compare, suc, zero, ℕ, ◌%◌, ◌*◌, ◌<◌, ◌≤◌
 unfoldable pub from native.Compare use is_eq, is_le, is_lt
 from std.Bool use Bool, false, true, ◌&&◌

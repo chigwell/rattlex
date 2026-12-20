@@ -270,7 +270,7 @@ fn what_is_shown_is_written_by_the_stated_lines() {
 }
 
 /// A refusal at a set's name in a call's list is about a member, and ends with a remark on what the set stands for. A host places what it builds as it likes: here the call, its list and
-/// the set's name have one place, as in the proofs that Rattle makes. So the place of `search`'s "no proof was found", which is the call's, is the name's too; the remark was added,
+/// the set's name have one place, as in the proofs that Rattlex makes. So the place of `search`'s "no proof was found", which is the call's, is the name's too; the remark was added,
 /// and called the set by whatever text stood at that place. A text has no remark there, and now a built call has none.
 #[test]
 fn a_refusal_at_a_built_call_is_not_taken_for_one_at_the_set_that_it_lists() {

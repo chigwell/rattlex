@@ -12,7 +12,7 @@ import release as r
 
 SHA = "a" * 40
 DRAFT = dict(id=1, tag_name="v0.0.1", target_commitish=SHA, draft=True, prerelease=False,
-             author={"login": "github-actions[bot]"}, body="<!-- rattle-build:42 -->\n\nNotes")
+             author={"login": "github-actions[bot]"}, body="<!-- rattlex-build:42 -->\n\nNotes")
 
 
 def tag(name):
@@ -51,6 +51,21 @@ class Selection(unittest.TestCase):
             self.assertEqual(r.select_request([DRAFT], True), DRAFT)
         with self.assertRaises(RuntimeError):
             r.select_request([DRAFT, DRAFT], True)
+
+    def test_only_manual_dispatch_reuses_paused_empty_draft(self):
+        paused = dict(DRAFT, body="<!-- rattlex-paused:17 -->\n", assets=[], target_commitish="b" * 40)
+        with patch.dict(os.environ, GITHUB_SHA=SHA, GITHUB_RUN_ID="42"), \
+                patch.object(r, "listing", return_value=[tag("v0.0.0")]), \
+                patch.object(r, "api", side_effect=[{"body": "Notes"}, DRAFT]) as api:
+            self.assertIsNone(r.select_request([paused], False))
+            api.assert_not_called()
+            for unsafe in (dict(paused, assets=[{}]), dict(paused, author={"login": "owner"}),
+                           dict(paused, draft=False), dict(paused, body="Unrelated draft")):
+                with self.assertRaises(RuntimeError):
+                    r.select_request([unsafe], True)
+            self.assertEqual(r.select_request([paused], True), DRAFT)
+            api.assert_called_with("releases/1", "PATCH", draft=True, name="v0.0.1",
+                                   target_commitish=SHA, tag_name="v0.0.1", body=DRAFT["body"])
 
     def test_dispatch_prepares_a_draft(self):
         with patch.dict(os.environ, GITHUB_SHA=SHA, GITHUB_RUN_ID="42"), \
@@ -99,7 +114,7 @@ class Publication(unittest.TestCase):
         if output is None:
             return "ready"
         with tarfile.open(mode="w:gz", fileobj=output) as package:
-            for name, content in [("rattle", b"fixture"), ("COMMIT", (self.commit + "\n").encode())]:
+            for name, content in [("rattlex", b"fixture"), ("COMMIT", (self.commit + "\n").encode())]:
                 member = tarfile.TarInfo(name)
                 member.mode = 0o755
                 member.size = len(content)

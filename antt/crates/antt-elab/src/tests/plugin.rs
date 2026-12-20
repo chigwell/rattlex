@@ -968,7 +968,7 @@ fn a_body_ends_at_the_matching_closer_outside_comments_and_quoted_texts() {
 /// The blind count is the one by which the lexer ends a use of imported syntax whose plug-in leaves `extent` alone.
 #[test]
 fn the_public_count_is_the_one_behind_the_lexers() {
-    let head = "from Rattle.b use syntax ⟦◌⟧\nx = ⟦";
+    let head = "from Rattlex.b use syntax ⟦◌⟧\nx = ⟦";
     for body in ["len", "a ⟦b⟧ c", "\" 1", " -- 1", "-- ", "{- 1", "\"--\" 1"] {
         let src = format!("{head}{body}⟧\n");
         let uses =
@@ -1189,8 +1189,8 @@ fn a_body_of_several_lines_is_no_layout() {
 fn the_uses_of_syntax_are_listed_by_the_lexer_alone() {
     use crate::plugin::{uses_in_file, uses_in_term};
     let src = "\
-from Rattle.a use syntax ⟦◌⟧ as ⟪◌⟫, f
-from Rattle.b use syntax ⟦◌⟧
+from Rattlex.a use syntax ⟦◌⟧ as ⟪◌⟫, f
+from Rattlex.b use syntax ⟦◌⟧
 x = f ⟪p ⟪q⟫ ⟦r⟫ ⟦⟧ -- ⟦no⟧
 y = ◌^⟦◌⟧ ⟦ {⟪s⟫}
   ⟧
@@ -1208,18 +1208,18 @@ y = ◌^⟦◌⟧ ⟦ {⟪s⟫}
     assert_eq!(
         listed(uses_in_file(src).expect("lexes")),
         [
-            row("Rattle.a", "⟪p ⟪q⟫ ⟦r⟫", "p ⟪q⟫ ⟦r"),
-            row("Rattle.b", "⟦⟧", ""),
-            row("Rattle.b", "⟦ {⟪s⟫}\n  ⟧", " {⟪s⟫}\n  "),
+            row("Rattlex.a", "⟪p ⟪q⟫ ⟦r⟫", "p ⟪q⟫ ⟦r"),
+            row("Rattlex.b", "⟦⟧", ""),
+            row("Rattlex.b", "⟦ {⟪s⟫}\n  ⟧", " {⟪s⟫}\n  "),
         ]
     );
     assert_eq!(uses_in_file("x = ⟦y⟧\n"), Ok(Vec::new()));
     // (the module's name is given as it is spelled, however it is written)
-    for path in ["Rattle.package.Met", "Rattle.«package».Met"] {
+    for path in ["Rattlex.package.Met", "Rattlex.«package».Met"] {
         let uses = uses_in_file(&format!("from {path} use syntax ⟦◌⟧\nx = ⟦y⟧\n")).expect("lexes");
-        assert_eq!(uses[0].module, "Rattle.package.Met", "{path}");
+        assert_eq!(uses[0].module, "Rattlex.package.Met", "{path}");
     }
-    assert!(uses_in_file("from Rattle.b use syntax ⟦◌⟧\nx = ⟦y\n").is_err());
+    assert!(uses_in_file("from Rattlex.b use syntax ⟦◌⟧\nx = ⟦y\n").is_err());
 
     // a term of a text that is no file of antt's: here the inside of the last body's braces
     let syntax = lex(src).expect("lexes").syntax;
@@ -1227,7 +1227,7 @@ y = ◌^⟦◌⟧ ⟦ {⟪s⟫}
     let at = Span::new(open, body_end(src, open, "{", "}").unwrap());
     assert_eq!(
         uses_in_term(src, at, &syntax).map(listed),
-        Ok(vec![row("Rattle.a", "⟪s⟫", "s")])
+        Ok(vec![row("Rattlex.a", "⟪s⟫", "s")])
     );
     assert_eq!(uses_in_term(src, at, &[]).map(listed), Ok(Vec::new()));
     let outside = Span::new(0, src.len() + 1);
@@ -1331,11 +1331,11 @@ fn a_formatter_is_told_where_it_stands() {
 /// With no plug-in for a syntax import the formatter refuses, in the checker's words.
 #[test]
 fn with_no_plugin_the_formatter_refuses() {
-    let src = "from Rattle.hello.copy_in use syntax ⟦◌⟧, function\n\nabbrev pub lemma : P ⟦len⟧\n";
+    let src = "from Rattlex.hello.copy_in use syntax ⟦◌⟧, function\n\nabbrev pub lemma : P ⟦len⟧\n";
     for plugins in [Plugins::default(), toys()] {
         let e = crate::fmt::format_with(src, antt_terms::StackBudget::UNLIMITED, &plugins)
-            .expect_err("no plug-in owns `Rattle`");
-        assert_eq!(e.span.text(src), "Rattle.hello.copy_in");
+            .expect_err("no plug-in owns `Rattlex`");
+        assert_eq!(e.span.text(src), "Rattlex.hello.copy_in");
         assert_eq!(e.message.finding(), NOT_REGISTERED);
     }
 }
@@ -4460,7 +4460,7 @@ fn a_body_that_is_antt_is_counted_past_antts_comments() {
 #[test]
 fn an_editor_with_no_plugin_still_colors_the_file() {
     use antt_ide::Analysis;
-    let src = "from Rattle.f use syntax quote {◌}\n\n-- a comment\nabbrev pub a : Type 1\na = f (quote { data }) Type 0\n";
+    let src = "from Rattlex.f use syntax quote {◌}\n\n-- a comment\nabbrev pub a : Type 1\na = f (quote { data }) Type 0\n";
     for path in [
         super::scratch_path(),
         std::path::Path::new("/no/such/folder/A.antt"),
@@ -5003,12 +5003,12 @@ fn what_is_rejected_in_a_plugins_module_counts() {
 
 // ------------------------------------------------------------------------------- no plug-in
 
-const NOT_REGISTERED: &str = "module `Rattle.hello.copy_in`: this import brings syntax, which only a plug-in's module exports, and no plug-in is registered for `Rattle` here; check or format this file with the program that embeds antt together with that plug-in (antt's docs/surface-syntax.md, on imported syntax)";
+const NOT_REGISTERED: &str = "module `Rattlex.hello.copy_in`: this import brings syntax, which only a plug-in's module exports, and no plug-in is registered for `Rattlex` here; check or format this file with the program that embeds antt together with that plug-in (antt's docs/surface-syntax.md, on imported syntax)";
 
 /// With no plug-in registered the file still lexes and parses, and the import says what is missing.
 #[test]
 fn with_no_plugin_the_import_says_so() {
-    let src = "from Rattle.hello.copy_in use syntax ⟦◌⟧, function\n\nabbrev pub lemma : P ⟦len⟧\nlemma = ⟦*src (⟧\n";
+    let src = "from Rattlex.hello.copy_in use syntax ⟦◌⟧, function\n\nabbrev pub lemma : P ⟦len⟧\nlemma = ⟦*src (⟧\n";
     for c in [
         crate::session::check_file(src, antt_terms::StackBudget::UNLIMITED),
         antt_terms::with_large_stack(move |stack| {
@@ -5021,7 +5021,7 @@ fn with_no_plugin_the_import_says_so() {
         }),
     ] {
         let e = c.stopped.as_ref().expect("stopped");
-        assert_eq!(e.span.text(src), "Rattle.hello.copy_in");
+        assert_eq!(e.span.text(src), "Rattlex.hello.copy_in");
         assert_eq!(e.message.finding(), NOT_REGISTERED);
     }
 }
@@ -7605,7 +7605,7 @@ fn a_stated_import_that_a_limit_stopped_stops_the_module_at_that_limit() {
 #[test]
 fn the_editor_reports_the_import_and_leaves_bodies_opaque() {
     use antt_ide::{Analysis, FrontEnd};
-    let src = "from Rattle.hello.copy_in use syntax ⟦◌⟧, function\n\nabbrev pub lemma : Type 1\nlemma = f ⟦*src (⟧ Type 0\n";
+    let src = "from Rattlex.hello.copy_in use syntax ⟦◌⟧, function\n\nabbrev pub lemma : Type 1\nlemma = f ⟦*src (⟧ Type 0\n";
     let analysis = super::with_large_stack(move |_| {
         let unlimited = antt_terms::StackBudget::UNLIMITED;
         crate::ide::analyze_path(super::scratch_path(), src, unlimited, None)
@@ -7616,7 +7616,7 @@ fn the_editor_reports_the_import_and_leaves_bodies_opaque() {
         .iter()
         .map(|d| (text(d.span), d.message.as_str()))
         .collect();
-    assert_eq!(said, [("Rattle.hello.copy_in", NOT_REGISTERED)]);
+    assert_eq!(said, [("Rattlex.hello.copy_in", NOT_REGISTERED)]);
     let colored: Vec<&str> = analysis.tokens().iter().map(|t| text(t.span)).collect();
     assert!(
         colored.contains(&"use") && colored.contains(&"Type"),

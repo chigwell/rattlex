@@ -1,0 +1,157 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the theorem needs of any backend.
+
+from Prim.Native.Nat use ℕ
+from Prim.Native.String use String
+from Rattlex.assembler.specs.Follows use Follows, HasCode
+from Rattlex.assembler.specs.Lemmas.Running use processor_of
+from Rattlex.assembler_theory.specs.Lemmas.Chip use x86_chip
+from Rattlex.base.specs.Item use item_id
+from Rattlex.linux.specs.Settings use launched
+from Rattlex.object.specs.Object use Object
+from Rattlex.object.types use symbol-Symbol as Symbols
+from Rattlex.runtime.specs.Object use IsRuntime
+from Rattlex.runtime.specs.Routines use Hole
+from Rattlex.runtime_theory.specs.Built use HasDescriptors
+from Rattlex.runtime_theory.specs.Lemmas.Linux use linux_kernel
+from Rattlex.runtime_theory.specs.Lemmas.Memory.File use clock_of
+from Rattlex.runtime_theory.specs.Lemmas.Memory.Holes use HoleFits, entry_for
+from Rattlex.runtime_theory.specs.Lemmas.Memory.Items use Mapped, address_of, image_of, linked_of
+from Rattlex.runtime_theory.specs.Lemmas.Memory.Lists use IsIn
+from Rattlex.runtime_theory.specs.Lemmas.Memory.Loads use build_of
+from Rattlex.runtime_theory.specs.Lemmas.Memory.Space use IsSpace
+from Rattlex.runtime_theory.specs.Lemmas.Memory.Statics use AreDistinct, Each, IsEmitted
+from Rattlex.runtime_theory.specs.Lemmas.Start use Entry, Space
+from Rattlex.runtime_theory.specs.Lemmas.Theorem.Early use CanStartItems
+from Rattlex.x64_refinement.specs.Convention use reserved_stack
+from Rattlex.x64_refinement.specs.Interface use Interface, abi_for, symbol_in
+use Rattlex.x86_processor.specs.Instruction as Processor
+use RattlexBehavior.Behavior
+from RattlexDenotation.Operations use Builtin, call
+from RattlexFunction.Cache use Cache, Updates
+from RattlexFunction.Function use Implements
+from RattlexFunction.Processor use Image, in_cache
+from RattlexInstances.Behavior use MayReach
+from RattlexInstances.Declaring use declaring
+from RattlexInstances.Program use Instances
+from RattlexLanguage.Syntax use FunctionId, StaticId, Ty, u8
+from RattlexLanguage.Target use x86_64
+from RattlexLanguage.Types use scalar
+from RattlexLanguage.Value use Provenance, Value
+from RattlexLemmas.Text use codes
+from RattlexLinux.SystemCalls use linux_calls
+from RattlexMachine.Statics use Placement
+from RattlexThreads.Build use Build, Region, setting_of
+from RattlexThreads.Start use no_pages
+from X86User.Linux.Execve.Loaded use Launch
+from std.Bool use Bool, true
+from std.List use List, [], map, ◌∷◌
+from std.Option use none, some
+from std.Path use ◌≡◌
+
+-- The runtime is linked in, calls `main` at `entry`, and has each system call that may be made.
+pub record IsServed (source : Behavior.Source) (objects : List Object) : Type 0 where
+  pub main : FunctionId
+  pub entry : Symbols
+  pub has_main :
+      source.main ≡ call (record { id = main; generic_args = [] }) [] (scalar (Ty.int u8))
+  pub object : Object
+  pub is_linked : IsIn objects object
+  pub wanted : ℕ → Bool
+  pub has_enough :
+      (instances : Instances) (launch : Launch) (size : ℕ) (name : String) (operands : List Value)
+      → MayReach
+          (declaring (launched launch size source) instances)
+          (Builtin.system_call name operands)
+      → wanted (item_id [ codes name ]) ≡ true
+  pub is_runtime : IsRuntime wanted entry source.config (reserved_stack source.program) object
+
+abbrev pub with_cache : (it : Interface) → Cache it.Tables → Interface
+with_cache it cache = record it { cache = cache }
+
+mod _ (source : Behavior.Source) (host : Processor.Host) (mapped : Mapped) where
+  mod _ (space : Space) (interface : Interface) where
+    abbrev pub image_with : Image
+    image_with = image_of mapped space (symbol_in interface)
+
+    -- No compiled function depends on the clock.
+    abbrev pub build_with : Build (processor_of (x86_chip host) (abi_for (x86_chip host) interface))
+    build_with =
+        build_of mapped space (symbol_in interface)
+          (linux_kernel host (abi_for (x86_chip host) interface) (clock_of mapped 0) image_with)
+          source
+
+  -- Each static has a definition that holds its value.
+  pub record HasStatics (Describes : Provenance → Type 0) (late : List Entry) (HasTables : Type 0)
+      : Type 0 where
+    pub placement : Placement source.program.declarations.target
+    pub is_placed : (id : StaticId) → placement.of_static id ≡ address_of mapped (Symbols.Static id)
+    pub each :
+        Each
+          (IsEmitted mapped source.program placement Describes late HasTables)
+          source.program.statics
+
+  pub record IsBacked (main : FunctionId) (entry : Symbols) (ids : List ℕ) (holes : List Hole)
+      : Type 1 where
+    -- Only the cache depends on where the process's pages are, so this one's own isn't used.
+    pub interface : Interface
+    pub cache : (space : Space) → IsSpace mapped space → Cache interface.Tables
+    pub is_for_x86 : source.program.declarations.target ≡ x86_64
+    pub has_calls : source.program.system_calls ≡ linux_calls
+    -- Compiled code names its system calls as the runtime does.
+    pub names_calls : (name : String) → interface.system_call_id name ≡ item_id [ codes name ]
+    pub main_way : ℕ
+    pub has_entry : interface.way_in (record { id = main; generic_args = [] }) main_way ≡ some entry
+    -- The cache starts as zeros, and a new thread can read its function's descriptor.
+    pub starts_zeroed : (space : Space) (is_space : IsSpace mapped space) (address : ℕ)
+        → in_cache (image_of mapped space λ _. none) address ≡ true
+        → (cache space is_space).bytes (cache space is_space).empty address ≡ 0
+    pub has_descriptors : (space : Space) (is_space : IsSpace mapped space)
+        → let own = with_cache interface (cache space is_space) in
+          HasDescriptors (x86_chip host) own (linked_of mapped) (build_with space own)
+    -- The start code can start these items, and then fill these holes.
+    pub Started : (space : Space) → IsSpace mapped space → interface.Tables → Type 0
+    pub can_start :
+        (space : Space) (is_space : IsSpace mapped space) (region : Region)
+        (follows : Follows (x86_chip host))
+        → let own = with_cache interface (cache space is_space) in
+          (has_code : HasCode (image_with space own) (linked_of mapped))
+          → CanStartItems {linked = linked_of mapped}
+              (record {
+                chip = x86_chip host;
+                abi = abi_for (x86_chip host) own;
+                follows = follows;
+                setting = setting_of (build_with space own) region;
+                has_code = has_code;
+              })
+              ids
+              (Started space is_space)
+    pub holes_fit : (space : Space) → Each (HoleFits mapped) holes
+    -- MIR has a first memory, even if the start gives up before there are tables.
+    pub are_distinct : AreDistinct source.program.statics
+    pub are_typed : HasStatics (λ _. ⊥) [] ⊥
+    pub has_statics : (space : Space) (is_space : IsSpace mapped space) (tables : interface.Tables)
+        → let own = cache space is_space in
+          Updates own (λ _. true) own.empty tables
+          → Started space is_space tables
+          → HasStatics (own.Describes tables) (map (entry_for mapped (own.bytes tables)) holes) Unit
+    -- This is of every function in the program, even one that nothing calls.
+    pub implements :
+        (space : Space) (is_space : IsSpace mapped space) (region : Region) (f : FunctionId)
+        → let own = with_cache interface (cache space is_space) in
+          Implements
+            (processor_of (x86_chip host) (abi_for (x86_chip host) own))
+            (setting_of (build_with space own) region)
+            f
+
+abbrev pub no_space : Space
+no_space = record {
+  start = 0;
+  table_size = 0;
+  stack_size = 0;
+  stack = no_pages;
+  on_stack = λ _. 0;
+  told = λ _. 0;
+}

@@ -1,0 +1,24 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The queue program's static loads wherever it is placed, and has a first value.
+mod Statics {𝓁} where
+from RattlexContracts.Link {𝓁} use Loads
+from RattlexContracts.Proofs.Loading {𝓁} use statics_load
+from RattlexContractsTests.Queue.Mir.App use whole_program
+from RattlexContractsTests.Queue.Mir.Core use free_blocks
+from RattlexContractsTests.Support.Targets use little64, target_of
+from RattlexLanguage.Options use is_some
+from RattlexMachine.Statics use Placement
+from RattlexOwnership.Setting {𝓁} use the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Loading {𝓁} use first_value
+from std.Bool use true
+from std.Path use refl, ◌≡◌
+
+loads : Loads whole_program
+loads = statics_load whole_program λ _. refl
+
+has_first_value : (placement : Placement (target_of little64))
+    → is_some (first_value whole_program placement free_blocks) ≡ true
+has_first_value _ = refl

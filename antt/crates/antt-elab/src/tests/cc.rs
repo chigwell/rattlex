@@ -1370,7 +1370,7 @@ open_blank f a b c two e =
     });
 }
 
-/// `cc` takes the fields of the hypotheses that are records for equations, in a late attempt. (A text of Rattle's borrow checker, cut loose from the
+/// `cc` takes the fields of the hypotheses that are records for equations, in a late attempt. (A text of Rattlex's borrow checker, cut loose from the
 /// libraries: an arm of a match is given that the matched value is the constructor at the variant's values, as a field of a record of what is at hand.)
 #[test]
 fn the_fields_of_a_hypothesis_are_equations_too() {
@@ -1548,7 +1548,7 @@ second F u a b e = cc
     });
 }
 
-/// A constructor is injective, and two constructors are apart. (The first four come from Rattle's borrow checker: an arm of a match on `p` has `p ≡ P y`,
+/// A constructor is injective, and two constructors are apart. (The first four come from Rattlex's borrow checker: an arm of a match on `p` has `p ≡ P y`,
 /// the contract gives `p ≡ P w`, and the goal is `y ≡ w`; in the other arm `p ≡ Q`, and the goal is `zero ≡ w`.)
 #[test]
 fn a_constructor_is_injective_and_two_are_apart() {

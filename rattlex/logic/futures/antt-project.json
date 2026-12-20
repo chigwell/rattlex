@@ -1,0 +1,30 @@
+{
+  "name": "RattlexFutures",
+  "mounts": {
+    "RattlexAssertions": "../assertions",
+    "RattlexCoroutines": "../coroutines",
+    "RattlexDenotation": "../semantics/denotation",
+    "RattlexDescriptions": "../descriptions",
+    "RattlexIeee": "../semantics/ieee",
+    "RattlexIntegers": "../semantics/integers",
+    "RattlexLanguage": "../semantics/language",
+    "RattlexMachine": "../semantics/machine",
+    "RattlexMemory": "../semantics/memory",
+    "RattlexOwnership": "../ownership",
+    "RattlexSep": "../sep",
+    "RattlexSpecs": "../specs",
+    "RattlexStatements": "../statements",
+    "RattlexTrees": "../semantics/trees",
+    "RattlexTypeCheck": "../guarantees/typecheck",
+    "RattlexTypes": "../types",
+    "RattlexTyping": "../typing",
+    "native": "../../antt/lib/native",
+    "seplogic": "../../antt/port/seplogic",
+    "std": "../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

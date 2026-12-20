@@ -1,0 +1,19 @@
+{
+  "name": "RattlexReorderingTests",
+  "mounts": {
+    "RattlexCallTable": "../../linux/table",
+    "RattlexDenotation": "../../semantics/denotation",
+    "RattlexGuarantees": "../../guarantees",
+    "RattlexIntegers": "../../semantics/integers",
+    "RattlexLanguage": "../../semantics/language",
+    "RattlexLinux": "../../linux/calls",
+    "RattlexReordering": "..",
+    "native": "../../../antt/lib/native",
+    "std": "../../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

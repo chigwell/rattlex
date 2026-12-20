@@ -1,0 +1,12 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Where a `Name` keeps its text. Its callers see only the text.
+
+from Rattlex.base.specs.Text use Text
+from Rattlex.base.specs.Types.NameSpelling use Spelling
+from Rattlex.base.types use name-Spelling as Spelling-variants
+
+abbrev pub text_of : Spelling → Text
+text_of (Spelling-variants.Short text) = text
+text_of (Spelling-variants.Long text) = text

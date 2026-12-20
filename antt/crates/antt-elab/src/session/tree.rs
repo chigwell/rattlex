@@ -3162,7 +3162,7 @@ impl Tree {
     /// `why`, the resolver's refusal of a path of the module `from` that begins with `first`, as the loader tells it. Of a first name that is no library's
     /// ([`WhyNot::NoSuchBeginning`]) the resolver does not know what the tree knows: whether it is a module at the top of `from`'s own library, which is told how it is written from
     /// there ([`WhyNot::AtTheTop`]; `came`: how the path came), and whether the host gives the children of that library's root. Both are data, so that a host can put them in its own
-    /// words: Rattle does. So too for a library of the project that the writer's own reaches and does not declare, under a plug-in's root. For a library of files the resolver tells
+    /// words: Rattlex does. So too for a library of the project that the writer's own reaches and does not declare, under a plug-in's root. For a library of files the resolver tells
     /// that in words, with the remedy: those stand, unless a module at the top has the name.
     pub(crate) fn no_such_beginning(
         &mut self,

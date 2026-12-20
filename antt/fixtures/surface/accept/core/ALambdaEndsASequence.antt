@@ -5,7 +5,7 @@
 -- far right as it can (docs/elaborator/s2-lexing-layout-mixfix.md §2.3 "What may end a sequence").
 -- The resolver takes it as an operand,
 -- like the parenthesized one, whatever the operator before it: `same` holds by `refl`.
--- The shape is a contract of Rattle's, the use that it was asked for: each `W ℕ` is bound by `◌>>=◌`.
+-- The shape is a contract of Rattlex's, the use that it was asked for: each `W ℕ` is bound by `◌>>=◌`.
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

@@ -1,0 +1,18 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ◌^◌
+from Rattlex.encoding.specs.Format use Format, fail, return, ◌>>=◌
+from Rattlex.encoding.specs.Primitives use list_of
+from Rattlex.object.specs.Formats.RopeRun use format as format_of_Run
+from Rattlex.object.specs.Rope use joined
+from Rattlex.object.specs.Types.Rope use Rope as Of-Rope
+from RattlexLemmas.Tests use if◌then◌else◌
+from native.Bool use ltb
+from native.List use length
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Rope
+format = do
+  runs ← list_of format_of_Run
+  if ltb (length (joined runs)) (2 ^ 64) then return (joined runs) else fail

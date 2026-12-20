@@ -1,0 +1,17 @@
+{
+  "name": "RattlexRoutines",
+  "mounts": {
+    "RattlexAssembly": "../assembly",
+    "RattlexDenotation": "../semantics/denotation",
+    "RattlexGuarantees": "../guarantees",
+    "RattlexLanguage": "../semantics/language",
+    "RattlexTrees": "../semantics/trees",
+    "native": "../../antt/lib/native",
+    "std": "../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

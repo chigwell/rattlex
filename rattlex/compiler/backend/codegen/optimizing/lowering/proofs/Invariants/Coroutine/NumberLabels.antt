@@ -1,0 +1,30 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod NumberLabels {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌, ◌≤◌
+use Rattlex.goal_lemmas.specs.Loops as loops
+use Rattlex.to_mid.crate.given {𝓁} as goal
+from Rattlex.to_mid.specs.Internal.Code use Nothing, Writes
+from Rattlex.to_mid.specs.Internal.Control.Resuming use AreNumbered
+from Rattlex.to_mid.specs.Internal.Existing use Expands, open_in
+from Rattlex.to_mid.specs.Internal.Labels use are_waiting, besides
+from std.Bool use true
+from std.Path use ◌≡◌
+
+abbrev pub coroutine-number_labels : goal.coroutine-number_labels-given {0}
+coroutine-number_labels = record {
+  loop-number = λ now.
+      loops.Ranged now.number-initial
+        (λ at. now.number-initial ≤ now.number-end → at ≤ now.number-end) now.number
+        λ number-at. record {
+          main :
+              Writes now.args.out.old now.out.old Nothing
+              × AreNumbered number-at now.points now.cases;
+          exists :
+              Expands now.args.out.old now.out.old
+              × (are_waiting now.points (open_in now.out.old) ≡ true)
+              × (besides now.points (open_in now.out.old) ≡ open_in now.args.out.old);
+        };
+}

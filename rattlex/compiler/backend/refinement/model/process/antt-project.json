@@ -1,0 +1,11 @@
+{
+  "name": "RattlexX86Process",
+  "mounts": {
+    "RattlexLemmas": "../../../../lemmas",
+    "RattlexLists": "../../../../base/lists",
+    "X86": "../source/x86",
+    "X86User": "../source/x86-user",
+    "std": "../../../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

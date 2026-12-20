@@ -29,9 +29,9 @@ Files' and definitions' names stay, and so does `kind`, which holds this tool's 
 
 At 12 jobs, all three makers over `lib`, the three ports and the reject fixtures (552 and 565 files) took 9 to 15 minutes, as the machine was loaded.
 Of that, signatures took 42 seconds and refusals half a minute.
-Signatures and goals over Rattle's logic took 18 minutes.
+Signatures and goals over Rattlex's logic took 18 minutes.
 That was before the tool made a hole again by itself (below).
-With that step, goals alone took 45 minutes over `lib` and the ports and 64 minutes over Rattle's logic, side by side at 12 jobs each, on a machine of 76 processors whose load was 100 to 220.
+With that step, goals alone took 45 minutes over `lib` and the ports and 64 minutes over Rattlex's logic, side by side at 12 jobs each, on a machine of 76 processors whose load was 100 to 220.
 `--most 6` or `--only Data/Finset` makes a quicker run for a first look.
 `--as-written` leaves each clause's left-hand side as it is ("What a check is", the last paragraph on `goals`): that is the text that an author has, and more of its prints mention a variable "(not in scope)".
 `--alone` makes each hole of the maker `goals` as its file's only hole ("A hole alone in its file", below). It is slow: one file of the cubical port with 112 holes took a minute at 8 jobs, of which one job worked; a script that made the same holes one by one took 41 minutes at 4 jobs for the 25,232 goal holes of `lib` and the cubical port. It is meant for a night's run, or with `--only` for the files at hand.
@@ -86,11 +86,11 @@ Since version 23 a goal's normal form has such a row too, `unfolded-lines` (`unf
 A list of one line is the one-line text, and has no row.
 A hole that shows such lines only when it is made by itself gets the row then. If it shows them only beside other holes, the row is "not tried", in the words "nothing is printed".
 A goal has its stated type in lines only under a computed form. So what holds of a second form holds of those lines ("What it cannot reach", "A second form as a hole shows it alone"): beside holes in other definitions a goal can lack the computed form, and with it the lines, that an author sees who makes one hole.
-Over Rattle's logic (906 files, with debug assertions, 85 minutes at 10 jobs; `--most 6`, so a sample: at most six holes of a definition): all 996 stated types that were pasted in lines read back, and 1,353 of 1,359 context lines' types.
+Over Rattlex's logic (906 files, with debug assertions, 85 minutes at 10 jobs; `--most 6`, so a sample: at most six holes of a definition): all 996 stated types that were pasted in lines read back, and 1,353 of 1,359 context lines' types.
 The other six hold blanks, and are refused on one line too, in the same words. So no refusal was the line breaks' fault.
 Over `lib` and the three ports, with the same build and `--most 6`: all 306 stated types and all 550 context lines' types read back.
 (Those runs asked a hole's lines after that hole's other prints, and not yet after the whole turn's. Over the 227 files of the control both forms give the same rows, byte for byte.)
-*A control,* over 227 of the files of Rattle's logic: a wrapper dropped the middle word of the middle line from every such list in AnTT's reports, before the tool read them.
+*A control,* over 227 of the files of Rattlex's logic: a wrapper dropped the middle word of the middle line from every such list in AnTT's reports, before the tool read them.
 None of the 298 stated types and none of the 253 context lines' types then read back. Unspoiled, 298 and 247 do.
 
 *A goal's second forms.*
@@ -161,7 +161,7 @@ Not counted are a binder (`λ _ x.`, `λ (_ : A).`, `(_ : A) → B`, `let _ : A 
 Nor is a `_` right before `…`: AnTT cuts a long print at a byte, so that `_` is most likely what is left of a name such as `◌∷◌`.
 It cannot be told from an argument, but such a print is marked and never pasted.
 They are told apart by this tool's own tokens and brackets, not by AnTT's parser.
-56 of the 306,185 prints of a run over Rattle's logic held such a `_`, in 24 files.
+56 of the 306,185 prints of a run over Rattlex's logic held such a `_`, in 24 files.
 24 of them are marked, for a `‹` that they also hold.
 The other 32 (22 computed forms, 7 goals as stated, 3 unfolded forms) are refused as `Unsolved`.
 In a run over `lib` and the ports none of 789,223 prints held one, so no verdict moves there.
@@ -363,7 +363,7 @@ Version 9 has the maker `commands` and the option `--as-written`: without either
 Version 10 has the maker `advice`, and a line in the summary for the context's lines that are refused as `ScrutineeInCase`: no row of another maker moves.
 Version 11 has the maker `lines`: no row of another maker moves.
 Version 12 also gives the second hearing to a print that holds the printer's own `_`, which the versions before heard only beside a hole, and counts those in a new field, `underscores`; `blanks` means what it meant.
-With AnTT the same: over 31 files of Rattle's logic, all 24 that hold such a print among them, 32 of 39,013 rows go from "read back" to refused as `Unsolved`, and no other row moves; over 3 files of the ports, none of 7,231 moves.
+With AnTT the same: over 31 files of Rattlex's logic, all 24 that hold such a print among them, 32 of 39,013 rows go from "read back" to refused as `Unsolved`, and no other row moves; over 3 files of the ports, none of 7,231 moves.
 Version 13 has the maker `sentences`. Three things that it brings hold for `refusals` too: an error's span takes in the brackets that it cuts off; a term with a variable of which the error itself says that the text does not name it is "not tried"; a label that names nothing is refused. Of that maker's 155 rows over the reject fixtures 12 moved: 4 from "a hole there shows no goal" to read back, 4 from that to "it mentions a variable …", and 4 from refused (`Scope`) to "it mentions a variable …", which `compare` puts under "out of sight". No row of any other maker moves.
 Version 14 pastes a sentence's term beneath the binders that the report gives for it. With an earlier AnTT, which gives none, its rows are version 13's.
 Version 15 reads the `sort` that the report gives for a listed formula, and keeps it in the row. A formula is pasted as the face of a partial type, `{! [ i = 0 ] → Type 0 !}`, since `{! i = 0 !}` does not parse. Only rows of `sentences` that have a `sort` move against version 14. With an antt that lists no formula there are none, and its rows are version 14's. `compare` across the change that first listed formulas prints a false "LOST": a row's key holds the term's number in the list, and a formula that now stands first moves every later term down. Join those two runs by text.
@@ -373,7 +373,7 @@ Version 18 pastes a line as `coe`'s. Only rows of `sentences` whose `sort` is `l
 Version 19 tries a term of `sentences` that does not fit once more on the faces that its refusal names, and keeps the answer in two new fields, `on_a_face` and `face`. No other field of any row moves against version 18 (over `lib` and the reject fixtures, `sentences refusals`: 1,361 rows).
 Version 20 asks that as the tube of `hcom 0 0 ?q`, which needs no text for the place's type, and pastes a formula, a point or a line beneath the binders that the report gives for it. With AnTT the same, over `lib`, the ports and the reject fixtures only `on_a_face` and `face` moved against version 19, and only from null: 34 to true, 1 to false.
 Version 21 also pastes a goal's stated type and a context line's type over lines, where `antt check` prints them so: the rows `stated-lines` and `context-lines` are new, and no other row moves. An older antt shows no such lines.
-With AnTT the same, over 227 files of Rattle's logic: version 20's 61,798 rows stand among version 21's 62,369 in the same order, the same but for `tool`.
+With AnTT the same, over 227 files of Rattlex's logic: version 20's 61,798 rows stand among version 21's 62,369 in the same order, the same but for `tool`.
 Version 22 reads a goal's list `unfolding`, which AnTT gives apart from the cofibration, into the row `given`, spelled `Υ f` as before. With an older antt its rows are version 21's.
 
 Version 23 also pastes a goal's normal form over lines, the row `unfolded-lines`, and pastes the rows `value` and `boundary` in lines where `antt check` prints them so.
@@ -472,17 +472,17 @@ No print was refused for a name any more.
 
 ## The base, and the older counts
 
-The base is a run of the tool over `lib`, the three ports, the reject fixtures, Rattle's logic and `toy/`.
-For Rattle's logic the rows are as `--no-texts` leaves them; `sum` still tells `compare` whether a print has changed.
+The base is a run of the tool over `lib`, the three ports, the reject fixtures, Rattlex's logic and `toy/`.
+For Rattlex's logic the rows are as `--no-texts` leaves them; `sum` still tells `compare` whether a print has changed.
 
 In short, for `lib` and the ports: 19 of 22,327 signatures were refused, 5 of them for a name, and 288 of 570,701 checks of goals, 196 of them for a name.
-In Rattle's logic nearly all refusals are for a name.
+In Rattlex's logic nearly all refusals are for a name.
 
 The base was made before the tool made a hole again by itself.
 The maker `goals` was run with that step and without it, with one build over the same texts.
 No other row moved.
 
-| the rows that had been marked `?N` | `lib` and the ports | Rattle's logic |
+| the rows that had been marked `?N` | `lib` and the ports | Rattlex's logic |
 |---|---|---|
 | all | 47,527 | 17,861 |
 | read back | 35,533 | 12,353 |
@@ -493,9 +493,9 @@ No other row moved.
 Nearly all of those refusals have causes that were known: 313 name an item that is private to its module, and 25 print an implicit argument as an explicit one.
 
 The prints that still hold `?N` are pasted too (version 4).
-A scratch copy of version 3 with that step ran the maker `goals` with a build of the two decisions' code, over the same texts of ours and a newer copy of Rattle's logic.
+A scratch copy of version 3 with that step ran the maker `goals` with a build of the two decisions' code, over the same texts of ours and a newer copy of Rattlex's logic.
 
-| the rows that still hold `?N` | `lib` and the ports | Rattle's logic |
+| the rows that still hold `?N` | `lib` and the ports | Rattlex's logic |
 |---|---|---|
 | all | 9,944 | 4,357 |
 | read back | 9,806 | 4,285 |

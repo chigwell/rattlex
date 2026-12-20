@@ -638,28 +638,28 @@ fn a_row_brought_twice_has_the_marks_of_both_lines() {
     for (group, why) in [
         (
             "syntax ⟦◌⟧, function",
-            "this import brings syntax, which only a plug-in's module exports, and no plug-in is registered for `Rattle` here",
+            "this import brings syntax, which only a plug-in's module exports, and no plug-in is registered for `Rattlex` here",
         ),
         (
             "function, syntax ⟦◌⟧",
-            "not found (no module `Rattle.hello.copy_in` in this library)",
+            "not found (no module `Rattlex.hello.copy_in` in this library)",
         ),
     ] {
         refused(
             &lib,
             "M",
-            &format!("from Rattle.hello.copy_in use {group}\n"),
-            &format!("module `Rattle.hello.copy_in`: {why}"),
+            &format!("from Rattlex.hello.copy_in use {group}\n"),
+            &format!("module `Rattlex.hello.copy_in`: {why}"),
         );
     }
-    // (the control: with no marked leaf the path's module is not known to be `Rattle.hello.copy_in`)
+    // (the control: with no marked leaf the path's module is not known to be `Rattlex.hello.copy_in`)
     let unmarked = refusal(&run_as(
         &lib,
         "M",
-        "from Rattle.hello.copy_in use function\n",
+        "from Rattlex.hello.copy_in use function\n",
     ));
     assert!(
-        !unmarked.contains("module `Rattle.hello.copy_in`"),
+        !unmarked.contains("module `Rattlex.hello.copy_in`"),
         "{unmarked}"
     );
 }

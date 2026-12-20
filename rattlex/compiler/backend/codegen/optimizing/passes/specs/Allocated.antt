@@ -1,0 +1,21 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What `run` ensures when no pass refuses the function.
+
+from Prim.Native.Nat use ℕ
+from Rattlex.abi_theory.specs.Signed use places_at
+from Rattlex.assumed.specs.Assumed use Assumed
+from Rattlex.ids.types use Signatures
+from Rattlex.o3_graph.specs.Meaning use mid_of
+from Rattlex.o3_graph.types use Graph
+from Rattlex.wide_low.specs.Meaning use meaning
+from Rattlex.wide_run.specs.Run use Refinement
+from Rattlex.wide_x64_low.specs.Low use Func, graph as low
+from Rattlex.x64_select_theory.specs.Choices use choices
+from std.List use List
+
+abbrev pub Refines : Graph → Signatures → (allocated : Func) (pool : List ℕ) → Type 1
+Refines graph signatures allocated pool =
+    Refinement (Assumed pool choices) (mid_of graph)
+      (meaning (places_at signatures) (low allocated))

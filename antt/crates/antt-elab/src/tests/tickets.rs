@@ -591,7 +591,7 @@ fn a_goal_at_a_ticket_comes_back_from_a_record() {
     assert_eq!(again.report.placed(hole_at), Placed::Host(Handle(61)));
 }
 
-/// What a host like Rattle builds as a rule: a function whose name and signature stand at tickets, and whose body an author wrote. Ranges of the
+/// What a host like Rattlex builds as a rule: a function whose name and signature stand at tickets, and whose body an author wrote. Ranges of the
 /// text and tickets then stand in one tree. It is admitted, it gets a record, and the record is installed where the text has moved and
 /// the tickets are others.
 #[test]

@@ -1,0 +1,17 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+
+load("//bazel:rules.bzl", "rattlex_library", "rattlex_test")
+
+exports_files(["report.txt"])
+
+rattlex_library(
+    name = "stack",
+    deps = ["//library/std"],
+)
+
+rattlex_test(
+    name = "stack_test",
+    size = "small",
+    crate = ":stack",
+)

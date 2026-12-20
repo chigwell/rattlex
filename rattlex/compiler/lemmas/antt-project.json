@@ -1,0 +1,17 @@
+{
+  "name": "RattlexLemmas",
+  "mounts": {
+    "RattlexDenotation": "../../logic/semantics/denotation",
+    "RattlexGenerated": "../../logic/generated",
+    "RattlexIeee": "../../logic/semantics/ieee",
+    "RattlexIntegers": "../../logic/semantics/integers",
+    "RattlexLanguage": "../../logic/semantics/language",
+    "RattlexLists": "../base/lists",
+    "RattlexSep": "../../logic/sep",
+    "RattlexTriples": "../../logic/triples",
+    "native": "../../antt/lib/native",
+    "std": "../../antt/lib",
+    "text": "../../antt/lib/native-text"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

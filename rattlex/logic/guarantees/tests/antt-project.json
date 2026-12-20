@@ -1,0 +1,19 @@
+{
+  "name": "RattlexGuaranteesTests",
+  "mounts": {
+    "RattlexDenotation": "../../semantics/denotation",
+    "RattlexGuarantees": "..",
+    "RattlexIntegers": "../../semantics/integers",
+    "RattlexLanguage": "../../semantics/language",
+    "RattlexLinux": "../../linux/calls",
+    "RattlexLinuxInputs": "../../linux/inputs",
+    "RattlexMachine": "../../semantics/machine",
+    "RattlexMachineTests": "../../semantics/machine/tests",
+    "RattlexMemory": "../../semantics/memory",
+    "RattlexTrees": "../../semantics/trees",
+    "RattlexTypeCheck": "../typecheck",
+    "native": "../../../antt/lib/native",
+    "std": "../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Down from a module that a facade passes on, into a library that the reader does not declare. The libraries stand as Rattle's do: `C` is the facade over `CP`; `SP` declares `C` and
+//! Down from a module that a facade passes on, into a library that the reader does not declare. The libraries stand as Rattlex's do: `C` is the facade over `CP`; `SP` declares `C` and
 //! passes a module of it on; `S` is the facade over `SP`; `A` declares `S` alone.
 
 use super::*;
@@ -383,7 +383,7 @@ fn a_print_goes_through_the_row() {
     });
 }
 
-/// A stated line of no form passes on an item and a module under one name, which it spells with the item's marks (a test of Rattle's). The way down from that row is read, marked or not.
+/// A stated line of no form passes on an item and a module under one name, which it spells with the item's marks (a test of Rattlex's). The way down from that row is read, marked or not.
 #[test]
 fn a_path_goes_down_behind_a_row_that_a_stated_line_spells_with_marks() {
     let with = |name: &str, header: &str, body: &str| {

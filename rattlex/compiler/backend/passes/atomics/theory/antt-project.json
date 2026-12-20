@@ -1,0 +1,19 @@
+{
+  "name": "RattlexOneThread",
+  "mounts": {
+    "RattlexBehavior": "../../../refinement/behavior",
+    "RattlexDenotation": "../../../../../logic/semantics/denotation",
+    "RattlexIeee": "../../../../../logic/semantics/ieee",
+    "RattlexIntegers": "../../../../../logic/semantics/integers",
+    "RattlexLanguage": "../../../../../logic/semantics/language",
+    "RattlexMachine": "../../../../../logic/semantics/machine",
+    "RattlexMemory": "../../../../../logic/semantics/memory",
+    "RattlexMirOptimizer": "../../common/theory",
+    "RattlexPruning": "../../prune/theory",
+    "RattlexTables": "../../../abi/tables/model",
+    "RattlexTrees": "../../../../../logic/semantics/trees",
+    "native": "../../../../../antt/lib/native",
+    "std": "../../../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

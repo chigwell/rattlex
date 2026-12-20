@@ -1,0 +1,11 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattlex.replace.crate.given use replace-given
+from Rattlex.replace.specs use AllExpected
+from Rattlex.std.specs.Lemmas.Fs use ghost_for
+
+abbrev pub replace {𝓁} : replace-given {𝓁}
+replace = record { File-ghosts = record { allows = ghost_for AllExpected } }

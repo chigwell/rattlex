@@ -163,7 +163,7 @@ fn each_file(
                 .and_then(|it| names.get(it.parse().ok()?..));
             let name = long.unwrap_or(short).iter().take(200);
             let name = Vec::from_iter(name.copied().take_while(|&b| b != b'\n'));
-            // (what Rattle's driver keeps beside the checked files)
+            // (what Rattlex's driver keeps beside the checked files)
             let beside = ["rests/", "sum/all.oantt/", "/passes.oantt/"];
             let is_beside = beside.iter().any(|it| name.starts_with(it.as_bytes()));
             let name = format!("{at:?}, the member {:?}", String::from_utf8_lossy(&name));

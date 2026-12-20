@@ -1,0 +1,20 @@
+{
+  "name": "RattlexTriples",
+  "mounts": {
+    "RattlexAssertions": "../assertions",
+    "RattlexDenotation": "../semantics/denotation",
+    "RattlexGuarantees": "../guarantees",
+    "RattlexIntegers": "../semantics/integers",
+    "RattlexLanguage": "../semantics/language",
+    "RattlexMachine": "../semantics/machine",
+    "RattlexMemory": "../semantics/memory",
+    "RattlexTrees": "../semantics/trees",
+    "native": "../../antt/lib/native",
+    "std": "../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

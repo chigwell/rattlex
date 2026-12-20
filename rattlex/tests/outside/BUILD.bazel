@@ -1,0 +1,9 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+
+load("@rattlex//bazel:rules.bzl", "rattlex_binary")
+
+rattlex_binary(
+    name = "program",
+    deps = ["@rattlex//library/std"],
+)

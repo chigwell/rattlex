@@ -1,0 +1,71 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The state just after a callee has returned.
+
+from Prim.Native.Nat use ℕ
+from Rattlex.assembler.specs.Follows use core_of
+from Rattlex.assembler.specs.Loaded use Linked
+from Rattlex.assembler.specs.Running use the_processor
+from RattlexDenotation.Denotation use Flow, finish_with
+from RattlexDenotation.Expressions use Locals
+from RattlexFunction.Agreement use IsWellFormed
+from RattlexFunction.Frames use call_frame
+from RattlexFunction.Function use CallSite, IsExit
+from RattlexFunction.Simulation use State
+from RattlexLanguage.Syntax use Local, local_types
+from RattlexLanguage.Value use Callee, Value
+from RattlexMachine.Thread use Caller, Computation
+from RattlexMini.Code use Code, nothing
+from RattlexMini.Frames use Home
+from RattlexMini.Statements.Calls use is_word, keep_result
+from RattlexMiniProof.Control.Arguments.Starting use HasCalled
+from RattlexMiniProof.Control.Claims use IsAt
+from RattlexMiniProof.Host use runner_of
+from RattlexMiniProof.Invariant use Activation, Scope
+from RattlexMiniProof.Machine.Placed use past
+from RattlexTrees.Tree use ◌>>=◌
+from std.Bool use false, true
+from std.List use List, ◌∷◌
+from std.Option use some
+from std.Path use ◌≡◌
+
+abbrev pub after_return : Home → Code
+after_return home = elim (is_word home.type) [ true ↦ keep_result home | false ↦ nothing ]
+
+mod _ {linked : Linked} (this : Activation linked) (scope : Scope this) (to : ℕ)
+    (rest : Flow → Computation) where
+  abbrev pub caller_of : Locals → (target : Local) → Caller
+  caller_of locals target value =
+      finish_with this.context (local_types this.f) locals target value >>= rest
+
+  -- A call that this function makes, as the callee starts.
+  pub record Made : Type 0 where
+    pub target : Local
+    pub home : Home
+    pub locals : Locals
+    pub callee : Callee
+    pub values : List Value
+    pub entry : State (the_processor (runner_of this.host))
+    pub back : ℕ
+    pub is_home : this.plan.home target ≡ some home
+    pub has_frames : entry.frames ≡ call_frame ∷ scope.frames
+    pub well_formed : IsWellFormed this.host.setting entry.memory entry.cpu.bytes
+    pub called :
+        HasCalled this scope locals entry.memory values home back (core_of this.host.chip entry.cpu)
+    pub code : IsAt this (after_return home) back
+    pub ends : past (after_return home) back ≡ to
+
+  abbrev pub site_of : Made → CallSite
+  site_of it = record {
+    callee = it.callee;
+    arguments = it.values;
+    result_type = it.home.type;
+    way = 1;
+    callers = caller_of it.locals it.target ∷ this.site.callers;
+  }
+
+  abbrev pub HasReturned : State (the_processor (runner_of this.host)) → Type 0
+  HasReturned now =
+      (it : Made) × IsExit (the_processor (runner_of this.host)) this.host.setting (site_of it)
+        it.entry now

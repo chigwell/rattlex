@@ -1,0 +1,15 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A thread's state as an assertion.
+
+mod Steps {κ (𝓁 ≥ κ)} where
+from RattlexAssertions.Assertion {𝓁} use Assertion, Resources
+from RattlexOwnership.Meaning {𝓁} use mean
+from RattlexOwnership.Setting {𝓁} use Setting
+from RattlexSpecs.Accounts use Thread
+from RattlexSpecs.Thread {𝓁} use fthread
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  abbrev pub on_thread : Thread → Assertion
+  on_thread t = mean (fthread t)

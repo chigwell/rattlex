@@ -29,7 +29,7 @@ path   ::= Name ('.' Name)*
 (`from` is not reserved: it is a word only where it begins a line or a block, marks apart, and a `use` follows, there or on the indented lines below, outside brackets and before any `:`, `=`, `;`, `where`, `mutual`, `open`, `let`, `in` or `do`.)
 (There is an `open` for one RECORD VALUE's fields, `open t use …` — `surface-syntax.md` §2.2 "record" — which is no line of the header: it takes a value, its list is mandatory (in a record's body `use *` serves too), and its names are block-scoped and are no names of the module.)
 (A long list goes on indented lines. The optional trailing comma is the separator convention of `surface-syntax.md` §2.1.)
-(A leaf of a `from` line may be marked `syntax`, as in `from Rattle.hello.copy_in use syntax ⟦◌⟧, function`.
+(A leaf of a `from` line may be marked `syntax`, as in `from Rattlex.hello.copy_in use syntax ⟦◌⟧, function`.
 A marked leaf is SYNTAX that a plug-in's module exports: a pair of delimiters that encloses raw text from the end of the file's header on, with or without a word before it, `syntax quote {◌}`.
 `syntax` is a word only there.
 A module under a root that a registered plug-in owns is no file: the program that embeds AnTT supplies it (§2.2, "A library whose modules come from code"). Beside what its text declares, such a module may export tactics (`elaborator/s4-bidirectional-rules.md` §4.13), which are ordinary names: they are brought in with no mark.
@@ -311,9 +311,9 @@ A module comes from a file, from a folder's `Lib.antt`, from a mount or, under `
   The tree is read off the headers, with nothing checked, and what a file needs is read off its own text and the tree (§3.2): its header's paths, and the whole paths in its declarations.
 - **Mounts.**
   Each library has a tree of its own: its modules, and what is mounted for it, which is itself or a dependency.
-  `"mounts": {"Rattle.c.specs": "../c-specs"}` in its project file says that the library of that folder stands at that path; the plain case is a mount at the library's own name, `"std": "../lib"`, and `"."` mounts a library for itself.
+  `"mounts": {"Rattlex.c.specs": "../c-specs"}` in its project file says that the library of that folder stands at that path; the plain case is a mount at the library's own name, `"std": "../lib"`, and `"."` mounts a library for itself.
   A mount at the top needs no `mod` line, and begins a path in every file of the library.
-  Its path may have dots; what lies on the way, `Rattle` and `Rattle.c` for `Rattle.c.specs`, is a folder with no file, which nothing can name by itself.
+  Its path may have dots; what lies on the way, `Rattlex` and `Rattlex.c` for `Rattlex.c.specs`, is a folder with no file, which nothing can name by itself.
   A library keeps one name, by which kernel items, checked files and reports know its modules.
   Where it is mounted at another path, a text can't write that name, and AnTT prints the path.
   So one path can mean two modules in two libraries, and a goal that is pasted into another library may read otherwise.

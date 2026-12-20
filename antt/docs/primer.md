@@ -46,7 +46,7 @@ antt report FILE                # the check as JSON, with each declaration's ste
 | how to go about a proof | §7 |
 | worked files: a small project | §8 |
 | quoted text, `String`, `Char` | `primer-language.md` §4.1 |
-| AnTT through Rattle | Rattle's own guide |
+| AnTT through Rattlex | Rattlex's own guide |
 
 ## 1. What AnTT is, and what it lacks (`sorry`, `postulate`, `by`, `with`, `match`, `Prop`)
 
@@ -1046,7 +1046,7 @@ From `h : i < n` in reach, `omega` proves `i + i + 2 ≤ n + n`.
   Stuck calls `f i p` and `f i q` are two atoms, though `p` and `q` prove one bound: join them by `ap (f i) (le_prop p q)`, and let a statement take such a proof as an argument (§5).
   It reads `2 ^ suc k` as `2 * 2 ^ k`; if all else fails also `2 ^ (k + 1)`, and `a ^ 2` or `a ^ 3` as a product.
 - Older text writes `omega arith`. In an AnTT file that set (`Prim.Native.Nat.Arith`) adds nothing; in `search`'s list it asks for `omega` and `grind`.
-  In another language's file, such as Rattle's `.rt`, it adds nothing if the front end imports that module, or a `use` line names `Prim.Native.Nat`; else list the set.
+  In another language's file, such as Rattlex's `.rt`, it adds nothing if the front end imports that module, or a `use` line names `Prim.Native.Nat`; else list the set.
 - It decides such goals, also where they turn on whole numbers, as far as its steps go.
 - When it fails it says why. "The goal does not follow from what it read" comes with values of the atoms at which the hypotheses hold and the goal fails.
   Look there for the fact that is missing.
@@ -1217,7 +1217,7 @@ There are two recipes. Under either, where a function is applied to its own resu
   `take 16 l` and `drop 16 l` unroll at the numeral, which can take a call past its limits: then prove the fact at a variable `n`, and apply it at `16`.
 - `bytes "AZ"` (`text.TextBytes`, in `lib/native-text`) computes to `65 ∷ 90 ∷ []`, the text's UTF-8.
 
-Rattle has definitions and laws of its own for all this: through Rattle use those.
+Rattlex has definitions and laws of its own for all this: through Rattlex use those.
 
 ```antt native
 from Prim.Native.Nat use bit_or, ℕ, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌

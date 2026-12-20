@@ -1,7 +1,7 @@
 # port/collections: finite sets, multisets, orders and partial values
 
 A small library over `std`, ported by hand from Lean's mathlib at 51e6992e. It accepts no axiom.
-It has what `port/seplogic` and Rattle's logic stand on, and little else. For Mathlib itself, on classical axioms, take the library in `mathlib/`; a project can mount both.
+It has what `port/seplogic` and Rattlex's logic stand on, and little else. For Mathlib itself, on classical axioms, take the library in `mathlib/`; a project can mount both.
 
 Mount this folder as `collections` and write `from collections.Finset use Finset, insert`, or `use collections.Finset` and then `Finset.insert`.
 

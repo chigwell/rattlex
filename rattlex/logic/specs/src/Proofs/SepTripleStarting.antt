@@ -1,0 +1,20 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Lemmas that a definition of this library is built from. They aren't trusted.
+
+mod SepTripleStarting {κ (𝓁 ≥ κ)} where
+from RattlexAssertions.Assertion {𝓁} use Assertion, Resources
+from RattlexAssertions.Quantifiers {κ, 𝓁} use exists
+from RattlexLanguage.Types use Declarations
+from RattlexSpecs.Proofs.SepTriple {𝓁} use for_any₀
+from RattlexTriples.Memory {𝓁} use Machine
+from RattlexTriples.Rule {𝓁} use Claim, Code, Logic
+from RattlexTriples.Triple {𝓁} use Triple
+
+mod _ ⦃R : Resources⦄ ⦃D : Declarations⦄ ⦃M : Machine⦄ ⦃L : Logic⦄ where
+  pub from_each :
+      {A : Type 0} {c : Claim} {X : Type κ} {Φ : X → Assertion} {t : Code A} {Q : A → Assertion}
+      → ((x : X) → Triple c (Φ x) t Q)
+      → Triple c (exists Φ) t Q
+  from_each h = for_any₀ λ x. h x.lower

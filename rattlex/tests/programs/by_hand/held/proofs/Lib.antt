@@ -1,0 +1,156 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Making a `Held`, taking one apart, and sending one to a thread.
+from RattlexGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattlex.alloc.contracts {𝓁} as alloc
+from Rattlex.alloc.specs.Heap use allocation
+from Rattlex.alloc.specs.Lemmas.Blocks {𝓁} use allocation_defining
+use Rattlex.core.contracts {𝓁} as core
+from Rattlex.core.specs.Lemmas.Steps.ByHand {𝓁} use
+    and_scalar, asking_nothing, asking_only, calls_down, finding, naming_latest_pointer,
+    only_starred, rewriting_latest, scalars, starred_part, the_callee
+from Rattlex.core.specs.Lemmas.Steps.Entering {𝓁} use entered, passed_on
+from Rattlex.core.specs.Lemmas.Steps.Invoking use invoking
+from Rattlex.core.specs.Lemmas.Steps.Unlimited {𝓁} use implementing_plain
+from Rattlex.core.specs.Lemmas.Steps.Wrappers {𝓁} use
+    owned_in, owned_out, starred_fact, without_parameters
+from Rattlex.core.specs.Lemmas.Threads.Threadless {𝓁} use in_core
+from Rattlex.core.specs.Lemmas.Tokens {𝓁} use for_ever
+use Rattlex.core.specs.Lemmas.Written
+from Rattlex.core.specs.Lemmas.Written use with_clause
+use Rattlex.held.contracts {𝓁} as contracts
+use Rattlex.held.crate.goals {𝓁} as goals
+use Rattlex.held.crate.src
+from Rattlex.held.specs use definition, holding, word
+use Rattlex.held.types {𝓁} as types
+from Rattlex.std.specs.Lemmas.Threadless {𝓁} use in_std
+from RattlexAssertions.Assertion {𝓁} use Resources, ◌∗◌
+from RattlexContracts.Steps {𝓁, 𝓁} use leaving
+from RattlexLanguage.Syntax use Ty, u64
+from RattlexLanguage.Value use ptr
+from RattlexOwnership.Meaning {𝓁} use mean
+from RattlexOwnership.Model use left_of, number_of
+from RattlexOwnership.Name {𝓁} use concrete_of
+from RattlexOwnership.Place {𝓁} use room
+from RattlexOwnership.Proofs.Lifetime use ⊑_static
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexOwnership.Source {𝓁} use unsigned_source
+from RattlexOwnership.Values use first_value, pointer_of
+from RattlexSep.Places.Laws {𝓁} use points_room
+from RattlexSep.Statements.Accesses {𝓁} use loading, storing
+from RattlexSep.Statements.Copies {𝓁} use past_copies
+from RattlexSep.Statements.Scalars use as_raw
+from RattlexSep.Statements.Steps {𝓁} use assigning, returning, rewriting
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use assoc', first, itself, mono, ◌⨾◌
+from RattlexSpecs.Proofs.SepObtaining use obtain
+from RattlexSpecs.Proofs.SepQuantifiers use choosing
+from RattlexSpecs.Proofs.SepScript {𝓁} use have, ◌>>=◌, ◌>>◌
+from RattlexStatements.Proofs.Calls {𝓁} use known_by
+from RattlexStatements.Use {𝓁} use calls_function
+from RattlexTypes.Builtin.Owned {𝓁} use place_in, scalar_out
+from RattlexTypes.Rules.Threadless {𝓁} use by_shape
+from RattlexTyping.Givens {𝓁} use use_among
+from std.List use [], ◌∷◌
+from std.Option use none
+from std.Path use ap, refl, sym, ◌≡◌
+
+pub Held-threads-by_hand : goals.Held-threads
+Held-threads-by_hand D _ _ =
+    let instance declarations = D in
+    (hlevel (by_shape, in_core, in_std), hlevel by_shape, hlevel by_shape)
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  pub impl-Held-new-by_hand : goals.impl-Held-new
+  impl-Held-new-by_hand G B x uses met _ =
+      implementing_plain src.impl-Held-new [] contracts.impl-Held-new-contract none B x
+        (known_by G B.callees goals.impl-Held-new-uses uses) refl refl
+        λ no_limit (a, _) τ t _ suits. do
+          let instance unlimited = no_limit
+          let instance calm = entered B t suits
+          let has = use_among G B.callees goals.impl-Held-new-uses uses
+          let held = concrete_of types.Held-name
+          let means =
+              without_parameters types.Held-head definition (has contracts.Held-ownership refl)
+          let model = left_of a.models
+          have [ "pre" ] [ "value" ] (first _ ⨾ first _)
+          let allocate = alloc.alloc-allocate_one-contract
+          v ←
+              invoking τ t
+                (the_callee G B allocate (record { T = unsigned_source u64 })
+                  (has (calls_function allocate) refl) (tt, (for_ever, (finding G B met).1)))
+                (scalars []) [] "block" refl ⊑_static (passed_on B t _ suits) (calls_down B 1)
+                (only_starred itself λ _. asking_only B.wanted tt)
+          let p = pointer_of v
+          have [ "block" ] [ "place", "block" ]
+              (starred_part _ _ (λ q. room (concrete_of word) q ∗ mean (allocation word q 1)) v)
+          naming_latest_pointer refl as_raw
+          let as_ptr = core.ptr-impl-NonNull-T-as_ptr-contract
+          w ←
+              invoking τ t
+                (the_callee G B as_ptr (record { T = unsigned_source u64 })
+                  (has (calls_function as_ptr) refl) (tt, (for_ever, tt)))
+                (scalars [ ptr p ]) [] "raw" refl ⊑_static (passed_on B t _ suits) (calls_down B 1)
+                (only_starred (and_scalar G _ (ptr p) itself) λ _. asking_nothing B.wanted tt)
+          is_p ← obtain "raw" (starred_fact _ _ _ λ u. pointer_of u ≡ p)
+          naming_latest_pointer refl λ is_raw. is_raw
+          rewriting_latest refl (ap ptr is_p)
+          storing "place" refl itself
+          assigning refl
+          returning refl
+          leaving [ "place", "value", "block" ] refl (
+              choosing _ model (
+                assoc' _ _ _
+                ⨾ mono (place_in model p _ word) (allocation_defining word p 1)
+                ⨾ choosing _ (p, refl) itself
+                ⨾ owned_in means held model (holding held p)
+                ⨾ with_clause λ _. refl))
+
+  pub impl-Held-into_inner-by_hand : goals.impl-Held-into_inner
+  impl-Held-into_inner-by_hand G B x uses met _ =
+      implementing_plain src.impl-Held-into_inner [] contracts.impl-Held-into_inner-contract none B
+        x (known_by G B.callees goals.impl-Held-into_inner-uses uses) refl refl
+        λ no_limit (a, _) τ t _ suits. do
+          let instance unlimited = no_limit
+          let instance calm = entered B t suits
+          let instance builtins = G.runtime.builtins
+          let has = use_among G B.callees goals.impl-Held-into_inner-uses uses
+          let held = concrete_of types.Held-name
+          let means =
+              without_parameters types.Held-head definition (has contracts.Held-ownership refl)
+          let model = left_of a.models
+          z ← obtain "pre" (first _ ⨾ first _ ⨾ owned_out means held model (first_value a.values))
+          let p = z.0
+          rewriting 0 refl (sym z.1)
+          have [ "pre" ] [ "place", "block" ] itself
+          value ← obtain "place" itself
+          have [ "place" ] [ "place", "value" ] itself
+          is_model ← obtain "value" (scalar_out _ model value)
+          past_copies refl
+          assigning refl
+          let as_ptr = core.ptr-impl-NonNull-T-as_ptr-contract
+          w ←
+              invoking τ t
+                (the_callee G B as_ptr (record { T = unsigned_source u64 })
+                  (has (calls_function as_ptr) refl) (tt, (for_ever, tt)))
+                (scalars [ ptr p ]) [] "raw" refl ⊑_static (passed_on B t _ suits) (calls_down B 1)
+                (only_starred (and_scalar G _ (ptr p) itself) λ _. asking_nothing B.wanted tt)
+          is_p ← obtain "raw" (starred_fact _ _ _ λ u. pointer_of u ≡ p)
+          naming_latest_pointer refl λ is_raw. is_raw
+          rewriting_latest refl (ap ptr is_p)
+          loading _ value "place" refl itself
+          let free = alloc.alloc-deallocate_one-contract
+          _ ←
+              invoking τ t
+                (the_callee G B free (record { T = unsigned_source u64 })
+                  (has (calls_function free) refl) (finding G B met))
+                (scalars [ ptr p ]) [ "place", "block" ] "_" refl ⊑_static (passed_on B t _ suits)
+                (calls_down B 1)
+                (mono (points_room _ _ _) itself
+                  ⨾ only_starred (and_scalar G _ (ptr p) itself) λ _. asking_only B.wanted tt)
+          past_copies refl
+          returning refl
+          leaving [] refl (Written.plain_result G (Ty.int u64) _ value λ _. ap number_of is_model)

@@ -1,0 +1,29 @@
+{
+  "name": "RattlexLinuxHost",
+  "mounts": {
+    "RattlexAssertions": "../../assertions",
+    "RattlexCallTable": "../table",
+    "RattlexContracts": "../../contracts",
+    "RattlexDenotation": "../../semantics/denotation",
+    "RattlexDescriptions": "../../descriptions",
+    "RattlexGuarantees": "../../guarantees",
+    "RattlexIntegers": "../../semantics/integers",
+    "RattlexLanguage": "../../semantics/language",
+    "RattlexLinux": "../../linux/calls",
+    "RattlexLinuxInputs": "../inputs",
+    "RattlexMachine": "../../semantics/machine",
+    "RattlexMemory": "../../semantics/memory",
+    "RattlexOwnership": "../../ownership",
+    "RattlexSep": "../../sep",
+    "RattlexSpecs": "../../specs",
+    "RattlexStatements": "../../statements",
+    "RattlexTriples": "../../triples",
+    "native": "../../../antt/lib/native",
+    "std": "../../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

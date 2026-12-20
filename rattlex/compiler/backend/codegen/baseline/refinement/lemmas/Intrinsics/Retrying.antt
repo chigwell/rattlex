@@ -1,0 +1,83 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the code between two of a `fetch`'s compare-exchanges has to do.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattlex.assembler.specs.Assembler use Is, Placement
+from Rattlex.assembler.specs.Follows use Allows, Chip, Shows, Suits
+from Rattlex.assembler.specs.Lemmas.Bytes use load-lt, stored_writes
+from Rattlex.assembler.specs.Lemmas.Running use From, assume_valid, state_of, the_processor
+from Rattlex.assembler.specs.Loaded use IsUserAddress, Linked
+from Rattlex.assembler.specs.Machine use
+    CanExecute, Core, MayGive, access_of, byte_count, destination, effective, exchanged, execute,
+    load, set_flags, set_register, stored
+from Rattlex.x64_refinement.specs.Instructions use
+    Instruction, Load, Locked, LockedOp, Rax, Rdi, Rdx, Register, Width
+from Rattlex.x64_refinement.specs.Internal.Frame use above
+from Rattlex.x64_refinement.specs.Internal.Place use advanced
+from Rattlex.x64_refinement.specs.Lemmas.Activation use
+    Activation, Advances, Aim, At, DescribedIn, Heap, PublicIn, Shared, runner_of
+from Rattlex.x64_refinement.specs.Lemmas.Intrinsics.Fetches use spells_same
+from Rattlex.x64_refinement.specs.Lemmas.Intrinsics.Locked use
+    after_update, bind_done, fits_width, has_word_size, old_bytes, still_stands, with_frame
+from Rattlex.x64_refinement.specs.Lemmas.Intrinsics.Spelling use Spells
+from Rattlex.x64_refinement.specs.Lemmas.Intrinsics.Synchronizing use
+    IsHidden, afresh, is_hidden, synchronizing, world_on
+from Rattlex.x64_refinement.specs.Lemmas.Invariant use IsFrame, Kept, Ready, Scope, kept
+from Rattlex.x64_refinement.specs.Lemmas.Values use Represents, word_bytes-load, word_bytes-stored
+from RattlexDenotation.Expressions use Locals
+from RattlexDenotation.Operations use AtomicOp, Request, on_world
+from RattlexFunction.Agreement use Encodes, IsWellFormed
+from RattlexFunction.Operations use IsAtomic, at_builtin, is_readable, perform_atomic, resumed
+from RattlexFunction.Processor use Cpu, Processor, Rights, reads, updates
+from RattlexFunction.Proofs.Blocks use by_test
+from RattlexFunction.Proofs.Moves use from_done, public_is_shared
+from RattlexFunction.Simulation use
+    Executes, InSync, Reaches, State, Synchronizes, after_instruction, after_step, is_kept
+from RattlexLanguage.Bytes use Bytes, Range, in_range, range, read_number
+from RattlexLanguage.Options use is_some
+from RattlexLanguage.Proofs.Layout use has_bytes
+from RattlexLanguage.Syntax use Ordering
+from RattlexLanguage.Target use little_endian
+from RattlexLanguage.Value use Pointer, ptr
+from RattlexMachine.Thread use Computation, Thread
+from RattlexMemory.Memory use Memory, load_bytes, store_bytes
+from RattlexMemory.Result use done, require
+from native.Bool use eqb
+from std.Bool use Bool, cond, false, true
+from std.Option use some
+from std.Path use ap, fun_ext, refl, subst, subst⁻¹, sym, transport, ◌∙◌, ◌≡◌
+
+abbrev pub only_reading : {linked : Linked} → Activation linked → Heap → Rights
+only_reading this h =
+    Rights.plain (is_readable this.host.setting h.shared.memory h.touched) λ _. false
+
+mod _ (at : Placement) (rights : Rights) (goal : ℕ) (Then : Core → Type 0) where
+  -- At most `count` instructions, which write nothing, lead from `pc` to `goal`.
+  pub data Leads : (count pc : ℕ) → Core → Type 0 where
+    is_there : {count pc : ℕ} {u : Core} → pc ≡ goal → Then u → Leads count pc u
+    leads_on : {count pc to : ℕ} {u : Core} (i : Instruction)
+        → Is i at pc to
+        → ¬ (pc ≡ goal)
+        → CanExecute i to u
+        → Allows rights (access_of i u)
+        → ((result : ℕ) → (execute i to result u).bytes ≡ u.bytes)
+        → ((result : ℕ) → Leads count (destination i to u) (execute i to result u))
+        → Leads (suc count) pc u
+
+mod _ {linked : Linked} (this : Activation linked) (shared : Shared) (k : Kept) (w : Width)
+    (pointer : Pointer) (change : Bytes → Bytes) where
+  -- If the word is `expected`, then `rdx` is what to store.
+  pub record IsPrepared (expected : ℕ) (u : Core) : Type 0 where
+    pub is_kept : kept u ≡ k
+    pub points : Represents (PublicIn this shared) (u.register Rdi) (ptr pointer)
+    pub expects : u.register Rax % 256 ^ byte_count w ≡ expected
+    pub is_right : (later : Shared) (old : Bytes)
+        → Advances this shared later
+        → Spells (Encodes (DescribedIn this later.tables) later.memory) (byte_count w) old expected
+        → Spells
+            (Encodes (DescribedIn this later.tables) later.memory)
+            (byte_count w)
+            (change old)
+            (u.register Rdx)

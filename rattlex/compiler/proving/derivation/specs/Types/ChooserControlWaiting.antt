@@ -1,0 +1,8 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.derivation.specs.Types.Context use Context as Held0
+use Rattlex.derivation.types
+
+abbrev pub Waiting : Type 0
+Waiting = types.chooser-control-Waiting Held0

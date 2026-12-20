@@ -1,0 +1,17 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Weakening an observation of any level κ up to the logic's.
+mod Beside {κ (𝓁 ≥ κ)} where
+from RattlexAssertions.Assertion {𝓁} use Assertion, Resources, ◌∗◌, ◌⊢◌
+from RattlexOwnership.Ends use Ends
+from RattlexOwnership.Observations.Observing use observed
+from RattlexOwnership.Setting {𝓁} use Setting, the_base, the_notes
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use itself, mono
+from RattlexTypes.Observing use observed_mono
+
+pub beside_observed :
+    ⦃R : Resources⦄ ⦃S : Setting⦄ {Q : Ends → Type 𝓁} (F : Assertion) (P : Ends → Type κ)
+    → ((π : Ends) → P π → Q π)
+    → F ∗ observed P ⊢ F ∗ observed Q
+beside_observed _ _ follows = mono itself (observed_mono follows)

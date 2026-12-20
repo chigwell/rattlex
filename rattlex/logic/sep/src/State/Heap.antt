@@ -1,0 +1,18 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Lemmas about `triples/src/State.antt`.
+mod Heap {𝓁} where
+from RattlexAssertions.Assertion {𝓁} use Objective, Resources
+from RattlexMachine.History use History
+from RattlexMemory.Memory use Memory
+from RattlexSep.State.Blocks {𝓁} use blocks_objective
+from RattlexSep.State.Bytes {𝓁} use bytes_state_objective
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use both_objective
+from RattlexTriples.Memory {𝓁} use Machine
+from RattlexTriples.State {𝓁} use heap_state
+
+mod _ ⦃R : Resources⦄ ⦃M : Machine⦄ where
+  pub heap_objective : (memory : Memory) (history : History) → Objective (heap_state memory history)
+  unfolding heap_state
+  heap_objective memory history = both_objective (bytes_state_objective _ _) (blocks_objective _)

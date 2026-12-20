@@ -1,0 +1,9 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+from Rattlex.store.crate.needs use replace-needs
+
+pub replace {𝓁} : (generics : _) → replace-needs {𝓁} generics
+replace _ = record { returns = λ known. known.newer.ensures.value }

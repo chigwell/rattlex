@@ -1,0 +1,29 @@
+{
+  "name": "RattlexGlue",
+  "mounts": {
+    "RattlexAssertions": "../assertions",
+    "RattlexContracts": "../contracts",
+    "RattlexDenotation": "../semantics/denotation",
+    "RattlexDescriptions": "../descriptions",
+    "RattlexGenerated": "../generated",
+    "RattlexGuarantees": "../guarantees",
+    "RattlexIeee": "../semantics/ieee",
+    "RattlexIntegers": "../semantics/integers",
+    "RattlexLanguage": "../semantics/language",
+    "RattlexLinuxInputs": "../linux/inputs",
+    "RattlexLinuxSignatures": "../linux/signatures",
+    "RattlexOwnership": "../ownership",
+    "RattlexSep": "../sep",
+    "RattlexSpecs": "../specs",
+    "RattlexStatements": "../statements",
+    "RattlexTypes": "../types",
+    "RattlexTyping": "../typing",
+    "native": "../../antt/lib/native",
+    "std": "../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

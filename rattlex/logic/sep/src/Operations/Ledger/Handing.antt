@@ -1,0 +1,58 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- One thread takes over another's promise.
+--
+-- A promise's name says whose it is, so the new debtor makes one of its own. That costs a credit, as any
+-- promise that is waited for does, so threads can't pass a debt round forever.
+mod Handing {𝓁} where
+from RattlexAssertions.Assertion {𝓁} use Resources, ◌∗◌
+from RattlexAssertions.Derived {𝓁} use Update
+from RattlexAssertions.Quantifiers use exists
+from RattlexMemory.Memory use ThreadId
+from RattlexSep.Milestones {𝓁} use credit_below, public_twice, spend_credit
+from RattlexSep.Operations.Ledger {𝓁} use await_by_receipt, make_promise, supersede, withdraw_promise
+from RattlexSep.Script {𝓁} use ◌▸◌
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use itself, same, ◌⨾◌
+from RattlexSpecs.Proofs.SepDerived {𝓁} use on_left
+from RattlexSpecs.Proofs.SepObtaining use obtain
+from RattlexSpecs.Proofs.SepQuantifiers use choosing
+from RattlexSpecs.Proofs.SepScript {𝓁} use begin, by, entailed, finish, have, update, ◌>>=◌, ◌>>◌
+from RattlexTriples.Memory {𝓁} use Machine, obligations
+from RattlexTriples.Milestones {𝓁} use public, receipt
+from RattlexTriples.Obligations use Obligation, is_kept
+from RattlexTriples.State.Book use obligation
+from RattlexTriples.State.Ledger {𝓁} use ledger, promise
+from std.Bool use false, true
+from std.List use List, [], ◌∷◌
+from std.Path use refl
+
+mod _ ⦃R : Resources⦄ ⦃M : Machine⦄ where
+  -- Whoever is asleep on o counts on the new promise from now on. Nobody has to be woken.
+  pub hand_over : (old new : ThreadId) (o : Obligation) (mine theirs : List Obligation)
+      → Update ledger
+          (obligations old (o ∷ mine)
+            ∗ obligations new theirs
+            ∗ promise o true
+            ∗ credit_below o.futex.credits)
+          (exists λ name.
+            let it = obligation name o.futex in
+            obligations old mine
+            ∗ obligations new (it ∷ theirs)
+            ∗ promise it true
+            ∗ public o.futex.credits (is_kept it))
+  hand_over old new o mine theirs = by do
+    begin [ "mine", "theirs", "old", "credit" ]
+    update [ "theirs" ] [ "theirs" ] (make_promise new theirs o.futex)
+    name ← obtain "theirs" itself
+    let it = obligation name o.futex
+    have [ "theirs" ] [ "theirs", "new" ] itself
+    paid ← obtain "credit" itself
+    update [ "credit" ] [ "spent", "receipt" ] (
+        spend_credit _ (is_kept it)
+        ▸ entailed (choosing _ paid itself ⨾ public_twice o.futex.credits (is_kept it)))
+    have [ "receipt" ] [ "receipt" ] (on_left _ ⨾ same (receipt it))
+    update [ "new", "receipt" ] [ "new" ] (await_by_receipt it false)
+    update [ "old", "new" ] [ "old", "new" ] (supersede o it true refl)
+    update [ "mine", "old" ] [ "mine" ] (withdraw_promise old o mine)
+    finish [ "mine", "theirs", "new", "spent" ] (choosing _ name itself)

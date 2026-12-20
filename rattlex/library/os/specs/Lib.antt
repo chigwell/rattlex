@@ -1,0 +1,21 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What os's contracts say.
+pub mod Allows
+pub mod Lending
+pub mod Local
+pub mod Lock
+pub mod Locking
+pub mod Guarded
+pub mod Semaphore
+-- A reviewer can skip these.
+pub mod Lemmas
+pub use Rattlex.os.specs.Lending as lending
+pub use Rattlex.os.specs.Local as local
+pub use Rattlex.os.specs.Lock.Rows as lock_rows
+pub use Rattlex.os.specs.Lock.Whole as lock
+pub use Rattlex.os.specs.Locking as locking
+pub use Rattlex.os.specs.Semaphore.Rows as count_rows
+pub use Rattlex.os.specs.Semaphore.Whole as semaphore
+pub from RattlexOwnership.Formula.Binders use ftruth as fact

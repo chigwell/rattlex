@@ -4692,7 +4692,7 @@ fn a_modules_name_in_the_print_meets_odd_names() {
         text.contains("use Low\n") && text.contains("c = Low.two"),
         "{text}"
     );
-    // a last name that a text writes with an escape, primed or not (Rattle's `pub fn __x() {}`)
+    // a last name that a text writes with an escape, primed or not (Rattlex's `pub fn __x() {}`)
     for module in ["lib.a__b", "lib.__x"] {
         let mut c = Citing::of(&[(module, LOW)]);
         let two = c.item(module, "two");
@@ -5120,7 +5120,7 @@ const DO: &str = "pub data ℕ : Type 0 where\n  zero : ℕ\n  suc : ℕ → ℕ
 #[test]
 fn what_was_a_do_block_is_written_as_one() {
     for text in [
-        // (Rattle's `ensures { do w ← ⟦s⟧; returns … }`)
+        // (Rattlex's `ensures { do w ← ⟦s⟧; returns … }`)
         "do x ← zero; zero; suc x",
         "      do x ← zero\n         zero\n         suc x",
         "            do\n  x ← zero\n  zero\n  suc x",
@@ -5746,7 +5746,7 @@ fn two_variables_of_one_spelling_that_stretches_cite_are_told_apart() {
 }
 
 /// A name that an `open` line brings is a name in view for all that the print writes after the line, in a stretch or in what the host built. (The shapes
-/// are those of a contract's module as Rattle's driver builds one, where each parameter `x` of a function comes in by a line `open … use ask as x`.)
+/// are those of a contract's module as Rattlex's driver builds one, where each parameter `x` of a function comes in by a line `open … use ask as x`.)
 #[test]
 fn a_name_that_an_open_line_brings_is_in_view() {
     let files = [("lib.Nat", NAT), ("lib.Ask", ASK)];
@@ -8718,7 +8718,7 @@ fn constructors_that_share_a_name_and_are_applied_are_brought_once() {
 }
 
 /// A `let` among the statements of what was a `do` block is a statement again, and a block under a λ in the last statement is a block of its own. (The shape of a clause of
-/// Rattle's: `do w ← ⟦s⟧; returns λ r. do d ← dst; let n = now d; claim …`.)
+/// Rattlex's: `do w ← ⟦s⟧; returns λ r. do d ← dst; let n = now d; claim …`.)
 #[test]
 fn a_let_among_the_statements_is_a_statement() {
     let text = "do x ← zero; let y = suc x; z ← y; keep λ r. do w ← r; let v = suc w; suc v";
@@ -8849,7 +8849,7 @@ fn every_binder_of_a_statement_is_written() {
     assert!(print.ends_with(written), "{print}");
 }
 
-/// Nor of a chain of `◌>>◌` all of whose nodes a host has given one and the same place of its text. (Rattle's driver builds its `all-requires` so.)
+/// Nor of a chain of `◌>>◌` all of whose nodes a host has given one and the same place of its text. (Rattlex's driver builds its `all-requires` so.)
 #[test]
 fn a_chain_that_a_host_built_at_one_place_is_no_do_block() {
     let mut c = Citing::over("requires", &[("lib.Do", DO)], &[]);

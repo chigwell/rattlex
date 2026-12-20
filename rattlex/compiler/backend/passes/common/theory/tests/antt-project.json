@@ -1,0 +1,23 @@
+{
+  "name": "RattlexMirOptimizerTests",
+  "mounts": {
+    "RattlexBehavior": "../../../../refinement/behavior",
+    "RattlexBehaviorTests": "../../../../refinement/behavior/tests",
+    "RattlexDenotation": "../../../../../../logic/semantics/denotation",
+    "RattlexGuarantees": "../../../../../../logic/guarantees",
+    "RattlexIeee": "../../../../../../logic/semantics/ieee",
+    "RattlexIntegers": "../../../../../../logic/semantics/integers",
+    "RattlexLanguage": "../../../../../../logic/semantics/language",
+    "RattlexLinux": "../../../../../../logic/linux/calls",
+    "RattlexLinuxInputs": "../../../../../../logic/linux/inputs",
+    "RattlexMachine": "../../../../../../logic/semantics/machine",
+    "RattlexMachineTests": "../../../../../../logic/semantics/machine/tests",
+    "RattlexMemory": "../../../../../../logic/semantics/memory",
+    "RattlexMirOptimizer": "..",
+    "RattlexTables": "../../../../abi/tables/model",
+    "RattlexTrees": "../../../../../../logic/semantics/trees",
+    "native": "../../../../../../antt/lib/native",
+    "std": "../../../../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

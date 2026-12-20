@@ -1,0 +1,15 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+
+load("//bazel:rules.bzl", "rattlex_library")
+
+exports_files([
+    "compare.sh",
+    "run.sh",
+])
+
+rattlex_library(
+    name = "test_harness",
+    proved = False,
+    deps = ["//library/std"],
+)

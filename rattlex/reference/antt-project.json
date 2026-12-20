@@ -1,0 +1,27 @@
+{
+  "name": "RattlexReference",
+  "mounts": {
+    "Rattlex.base.specs": "mounts/base",
+    "Rattlex.body.specs": "mounts/body",
+    "Rattlex.limits.specs": "mounts/limits",
+    "Rattlex.syntax.specs": "mounts/syntax",
+    "RattlexDenotation": "../logic/semantics/denotation",
+    "RattlexIeee": "../logic/semantics/ieee",
+    "RattlexIntegers": "../logic/semantics/integers",
+    "RattlexLanguage": "../logic/semantics/language",
+    "RattlexTypeCheck": "../logic/guarantees/typecheck",
+    "RattlexMachine": "../logic/semantics/machine",
+    "RattlexMemory": "../logic/semantics/memory",
+    "RattlexTrees": "../logic/semantics/trees",
+    "std": "../antt/lib",
+    "native": "../antt/lib/native",
+    "text": "../antt/lib/native-text",
+    "Rattlex.syntax.types": "mounts/syntax_types",
+    "RattlexLemmas": "mounts/lemmas"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

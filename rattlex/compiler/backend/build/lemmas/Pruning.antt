@@ -1,0 +1,80 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Pruning first, in a program that has foreign code.
+
+from Prim.Native.Nat use ℕ
+from Rattlex.beside.specs.Beside use BuildsBeside, IsCompiledBeside, program_beside
+from Rattlex.beside.specs.Lemmas use still_closed, was_closed
+from Rattlex.codegen.specs.Crate use Crate
+from Rattlex.codegen.specs.Internal.Copies use with_foreign
+from Rattlex.codegen.specs.Program use code_of, program_of
+from Rattlex.link.specs.Loading use file_of
+from Rattlex.linux.specs.Executable use IsExecutableOf
+from Rattlex.object.specs.Object use Definition
+from Rattlex.pruned.specs.Lemmas.Closed use
+    KeepsRoots, adds_no_locals, from_main, has_same_rest, is_still_closed, keeps_main
+from Rattlex.pruned.specs.Lemmas.Crates use are_pruned
+from Rattlex.pruned.specs.Lemmas.Theorem use replaced_executable
+from Rattlex.pruned.specs.Pruned use Prunes
+from RattlexBehavior.Budget use RuntimeConfig
+from RattlexGuarantees.Crates use CrateCode
+from RattlexLanguage.Limits use CompilationConfig
+from RattlexLanguage.Syntax use Ty, u8
+from RattlexLanguage.Types use scalar
+from RattlexMirOptimizer.Foreign use Foreign, IsTame
+from RattlexPruning.Proofs.Crates use reached_without
+from RattlexPruning.Proofs.Theorem use pruning_composes, pruning_needs_no_more
+from RattlexPruning.Pruned use IsPruned, items_of, starting_at
+from RattlexPruning.Reaching use is_main
+from std.List use List, map
+from std.Path use refl, subst, ◌∙◌
+
+mod _ (limits : CompilationConfig) (old new : List CrateCode) (main : ℕ)
+    (it : KeepsRoots limits old new main) (foreign : Foreign) (is_tame : IsTame foreign) where
+  pruned : IsPruned (program_beside foreign limits old) main (items_of (program_of limits new))
+  pruned = record {
+    is_tame = is_tame;
+    keeps = λ id reached.
+        (keeps_main limits old new main it).keeps id
+          (reached_without (program_of limits old) foreign reached);
+  }
+
+  carries_back : (config : RuntimeConfig) (bytes : List ℕ)
+      → IsCompiledBeside foreign limits config new main bytes
+      → IsCompiledBeside foreign limits config old main bytes
+  carries_back config bytes built = record {
+    if_closed = λ closed.
+        let compiled = built.if_closed (
+          still_closed (program_of limits new) foreign (
+            is_still_closed limits old new main it
+              (was_closed (program_of limits old) foreign closed))) in
+        let status = scalar (Ty.int u8) in
+        record {
+          is_for_linux = (refl, refl);
+          has_signature =
+              λ f found. compiled.has_signature f ((pruned.keeps main is_main).function ∙ found);
+          is_executable =
+              replaced_executable _ _ (file_of bytes) refl
+                (λ _ _. pruning_composes _ _ main _ status pruned)
+                (λ _ _. pruning_needs_no_more _ _ main _ status pruned)
+                (adds_no_locals limits old new main it)
+                (subst
+                  (λ p.
+                    IsExecutableOf (starting_at config (with_foreign p foreign) main status)
+                      (file_of bytes))
+                  (has_same_rest limits old new main it) compiled.is_executable);
+        };
+  }
+
+pub pruned_beside :
+    {more : List Definition} {limits : CompilationConfig} {config : RuntimeConfig}
+    {old new : List Crate} {main : ℕ} {bytes : List ℕ}
+    → Prunes old main new
+    → BuildsBeside more limits config (map code_of new) main bytes
+    → BuildsBeside more limits config (map code_of old) main bytes
+pruned_beside {limits = limits} {old = old} {new = new} {main = main} it built = record {
+  each = λ foreign holds is_tame.
+      carries_back limits _ _ main (from_main limits _ _ main (are_pruned limits old new main it))
+        foreign is_tame _ _ (built.each foreign holds is_tame);
+}

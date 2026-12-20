@@ -1,0 +1,26 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+mod specs {𝓁} where
+from Rattlex.core.specs use value_at
+from Rattlex.core.specs.Threads.Atomic use definition_marked, only_latest
+from Rattlex.core.specs.Threads.AtomicWord use AtomicInvariant, Kind, only_updates, pointers
+from RattlexLanguage.Types use Concrete, Declarations
+from RattlexLanguage.Value use Pointer
+from RattlexOwnership.Formula {𝓁} use Definition, Formula
+from RattlexOwnership.Formula.Binders use fsome
+from RattlexOwnership.Model use Model
+from RattlexOwnership.Name {𝓁} use Name
+
+instance abbrev pub pointer_kind : Kind
+pointer_kind = pointers
+
+mod _ ⦃D : Declarations⦄ where
+  abbrev pub letter : Name → Pointer → Formula
+  letter T place = fsome Model (value_at T place)
+
+  abbrev pub has_a_letter : Name → AtomicInvariant {𝓁}
+  has_a_letter T = only_latest only_updates (letter T)
+
+  abbrev pub definition : (self : Concrete) → Name → Definition
+  definition self T = definition_marked self λ _. has_a_letter T

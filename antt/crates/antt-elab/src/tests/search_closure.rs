@@ -6,7 +6,7 @@
 use crate::elab::error::ElabErrorKind as EK;
 use crate::session::{Status, check_file};
 
-/// `E` is the enum of Rattle's plainest contract: `match p { P(y) => y, Q => 0 }` under `requires p ≡ P w ensures r ≡ w`. `Kind` and `code-of` are a table function's: in an arm of
+/// `E` is the enum of Rattlex's plainest contract: `match p { P(y) => y, Q => 0 }` under `requires p ≡ P w ensures r ≡ w`. `Kind` and `code-of` are a table function's: in an arm of
 /// `match k { .. }` the need is `zero ≡ code-of k`, and a hypothesis has the arm's equation. `endless` computes for longer than a call may take.
 const PRE: &str = r#"data ℕ : Type 0 where
   zero : ℕ

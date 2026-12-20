@@ -2465,7 +2465,7 @@ after both h = both (λ dear. ?) ?
     assert!(text.contains("h : Spin (power 17)\n"), "{text}");
 }
 
-/// Rattle's generic functions: a call that has fired is not taken for stuck because another part of the same variable is among its arguments.
+/// Rattlex's generic functions: a call that has fired is not taken for stuck because another part of the same variable is among its arguments.
 #[test]
 fn a_call_that_fired_beside_another_field_of_the_variable_is_computed() {
     let text = "data ℕ : Type 0 where
@@ -2848,7 +2848,7 @@ mod _ (m : ℕ) (q : Q m) (h : Id ℕ m m → Fires q zero) where
     );
 }
 
-/// A callee's clauses in Rattle: the stated type is a long projection, and what it computes to is a longer record type with labels. A type stays as stated if it has 184 bytes or fewer,
+/// A callee's clauses in Rattlex: the stated type is a long projection, and what it computes to is a longer record type with labels. A type stays as stated if it has 184 bytes or fewer,
 /// if its variable's fields are listed, if it is written as a record type, if the record names an implicit argument that the clause has not bound, or if other lines have used up the room.
 #[test]
 fn a_wide_type_gives_way_to_a_longer_record_type() {

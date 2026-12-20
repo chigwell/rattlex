@@ -2928,7 +2928,7 @@ j P n xs = elim n [ zero ↦ ? | suc m ↦ ? ]
 }
 
 /// A function's declared type can end in a name for a function type, so that a call has more arguments than the type has arrows. What stands before the name is chosen
-/// all the same. (Met in Rattle's logic: `name : List Val → ℕ → W 𝓤 Val`.)
+/// all the same. (Met in Rattlex's logic: `name : List Val → ℕ → W 𝓤 Val`.)
 #[test]
 fn a_declared_type_that_ends_in_a_name_for_a_function_type_is_read_as_far_as_it_goes() {
     let c = check(

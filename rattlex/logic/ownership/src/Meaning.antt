@@ -1,0 +1,35 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- `Stored/Meaning`, as one thread reads it.
+
+mod Meaning {𝓁} where
+from RattlexAssertions.Assertion {𝓁} use Assertion, Resources
+from RattlexLanguage.Value use Pointer, Value
+from RattlexOwnership.Formula {𝓁} use Formula, Subject, by_value
+from RattlexOwnership.Formula.Forms {𝓁} use fplace
+from RattlexOwnership.Lifetime use Lifetime
+from RattlexOwnership.Model use Model
+from RattlexOwnership.Name {𝓁} use Name
+from RattlexOwnership.Setting {𝓁} use Setting, here, the_base
+from RattlexOwnership.Shift {𝓁} use owning_home, sharing_home
+use RattlexOwnership.Stored.Meaning {𝓁} as stored
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  abbrev pub holds : Name → Model → Subject → Assertion
+  holds T = stored.holds (owning_home (S.mark T) S.home) T
+
+  abbrev pub shared : Name → Lifetime → Model → Pointer → Assertion
+  shared T = stored.shared (sharing_home (S.mark T) S.home) T
+
+  abbrev pub own : Name → Model → Value → Assertion
+  own T m v = holds T m (by_value v)
+
+  abbrev pub mean : Formula → Assertion
+  mean P = stored.mean (here P)
+
+  abbrev pub place : Name → Model → Pointer → Assertion
+  place T m p = mean (fplace T m p)
+
+  abbrev pub defining : Formula → Assertion
+  defining P = stored.defining (here P)

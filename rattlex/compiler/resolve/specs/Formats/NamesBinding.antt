@@ -1,0 +1,26 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Formats.ItemItemId use format as format_of_ItemId
+from Rattlex.encoding.specs.Primitives use text
+from Rattlex.resolve.specs.Formats.NamesBindingNamespace use format as format_of_Namespace
+from Rattlex.resolve.specs.Formats.NamesBindingTarget use format as format_of_Target
+from Rattlex.resolve.types use names-binding-Binding as Of-Binding
+from Rattlex.types.specs.Formats.Items.ItemVisibility use format as format_of_Visibility
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Binding
+format = do
+  parent ← format_of_ItemId
+  name ← text
+  namespace ← format_of_Namespace
+  target ← format_of_Target
+  visibility ← format_of_Visibility
+  return (record {
+    parent = parent;
+    name = name;
+    namespace = namespace;
+    target = target;
+    visibility = visibility;
+  })

@@ -1,0 +1,46 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The function that names the thread local. It shows that its destructor may run when the thread ends.
+from RattlexGenerated.Prelude use ThisTarget
+mod Access {𝓁} ⦃this_target : ThisTarget⦄ where
+from Rattlex.access.specs.Item {𝓁} use accesses
+from Rattlex.access.specs.Shape {𝓁} use ids_of
+use Rattlex.bottom.contracts {𝓁} as contracts
+use Rattlex.bottom.types {𝓁} as types
+from Rattlex.core.specs.Lemmas.Steps.ByHand {𝓁} use callee_floor
+from Rattlex.os.specs.Lemmas.Local {𝓁} use at_exit
+use Rattlex.right.crate.contracts {𝓁} as private
+use Rattlex.right.crate.goals {𝓁} as goals
+use Rattlex.right.crate.src
+from Rattlex.right.types {𝓁} use MARKER-stage, MARKER-staged
+from RattlexAssertions.Assertion {𝓁} use Resources
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexStatements.Proofs.Calls {𝓁} use called
+from RattlexStatements.Use {𝓁} use calls_function
+from RattlexTyping.Givens {𝓁} use use_among
+from std.Option use none
+from std.Path use refl
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  pub replace_marker-by_hand : goals.replace_marker
+  replace_marker-by_hand G B x uses met _ =
+      let has = use_among G B.callees goals.replace_marker-uses uses in
+      accesses G B goals.replace_marker-uses uses
+        (ids_of types.Marker-head src.replace_marker goals.replace_marker-uses)
+        (contracts.Marker-source S.declarations) contracts.impl-Drop-for-Marker-members
+        (refl, (refl, (refl, (refl, tt)))) private.replace_marker-contract none x 0
+        src.MARKER MARKER-stage 0 MARKER-staged.is met (λ _ _ _ _. tt) (refl, tt)
+        (record {
+          callee = _;
+          is_callable =
+              called G contracts.impl-Drop-for-Marker-drop-contract (record {})
+                (callee_floor (at_exit B 0 MARKER-stage 0) 0)
+                (has (calls_function contracts.impl-Drop-for-Marker-drop-contract) refl) tt tt;
+          is_found = refl;
+          is_for_the_type = refl;
+          has_default = ((refl, tt), refl);
+          always_returns = λ _. (λ _. tt, λ panics. panics.1.lower);
+        })

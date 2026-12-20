@@ -6,7 +6,7 @@
 #
 # ./devloop.sh is the gate, and builds with this file.
 #
-# Rattle links antt's library crates, built from these files, and checks its lock against
+# Rattlex links antt's library crates, built from these files, and checks its lock against
 # Cargo.lock. Tell its maintainers before changing a public item that its crates name, a dependency
 # of antt-elab, a version in Cargo.lock, or what crates/antt-elab/build.rs reads.
 

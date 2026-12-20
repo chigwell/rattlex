@@ -1,0 +1,23 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The ledger's static.
+mod Alloc {𝓁} where
+use Rattlex.alloc.crate.src
+from Rattlex.alloc.specs.Heap use Rest
+from RattlexDescriptions.Crate {𝓁} use StaticItem
+from RattlexIntegers.Integer use pos
+from RattlexLanguage.Syntax use u8
+from RattlexLanguage.Value use Value, aggregate, to_values
+from RattlexOwnership.Model use nil
+from RattlexOwnership.Name {𝓁} use concrete_of
+from std.List use [], ◌∷◌
+from std.Option use some
+
+abbrev pub alloc-LEDGER : StaticItem
+alloc-LEDGER = record {
+  mir = src.alloc-LEDGER;
+  type = λ _. Rest;
+  model = nil;
+  value = some λ _. aggregate (concrete_of Rest) 0 (to_values [ Value.int u8 (pos 0) ]);
+}

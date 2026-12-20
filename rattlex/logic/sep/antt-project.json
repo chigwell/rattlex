@@ -1,0 +1,26 @@
+{
+  "name": "RattlexSep",
+  "mounts": {
+    "RattlexAssertions": "../assertions",
+    "RattlexDenotation": "../semantics/denotation",
+    "RattlexGuarantees": "../guarantees",
+    "RattlexIeee": "../semantics/ieee",
+    "RattlexIntegers": "../semantics/integers",
+    "RattlexLanguage": "../semantics/language",
+    "RattlexMachine": "../semantics/machine",
+    "RattlexMemory": "../semantics/memory",
+    "RattlexOwnership": "../ownership",
+    "RattlexSpecs": "../specs",
+    "RattlexTrees": "../semantics/trees",
+    "RattlexTriples": "../triples",
+    "collections": "../../antt/port/collections",
+    "native": "../../antt/lib/native",
+    "seplogic": "../../antt/port/seplogic",
+    "std": "../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

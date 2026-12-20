@@ -1,0 +1,37 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Code that returns a value, and may call a routine on the way.
+
+from Prim.Native.Nat use ◌≤◌
+from Rattlex.mid.specs.Graph use Code
+from Rattlex.mid.specs.Meaning use meaning
+from Rattlex.o3_interface.specs.Lowered use MirState, Points
+from Rattlex.o3_tracking.specs.Known use IsSettled, Known, Run, Scope, Shows
+from Rattlex.o3_tracking.specs.Shared.Loans use AreAmong, Loans
+from Rattlex.o3_tracking.specs.Statements use At, Gives, IsLater
+from Rattlex.o3_tracking.specs.Within use Taken
+from RattlexDenotation.Context use has_type
+from RattlexDenotation.Expressions use read
+from RattlexLanguage.Syntax use Operand
+from RattlexLanguage.Value use Value
+from RattlexMachine.Thread use Computation
+from std.Bool use true
+from std.Option use some
+from std.Path use ◌≡◌
+
+pub record Returns (it : Run) (taken : Taken) (from : Code) (source : Operand) (static : Loans)
+    : Type 1 where
+  pub returns :
+      (points : Points (meaning it.graph)) (tree : Computation) (scope : Scope) (known : Known)
+      (now : MirState) (value : Value)
+      → (scope.depth ≤ taken.depth) × (taken.depth ≤ it.call.scene.area)
+      → AreAmong static known.loans
+      → IsSettled it scope known now
+      → read it.context known.locals source ≡ some value
+      → has_type it.context value it.call.function.result ≡ true
+      → ((last : Code) (later : MirState)
+          → IsLater it known now known later
+          → IsSettled it scope known later
+          → At it points tree later last (Gives it later last value))
+      → At it points tree now from (Shows it known now)

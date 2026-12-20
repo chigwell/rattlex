@@ -1,0 +1,17 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Idle {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌≤◌
+use Rattlex.goal_lemmas.specs.Loops as loops
+use Rattlex.simplify.crate.given {𝓁} as goal
+from Rattlex.simplify.specs.Bounds.Copying use OnlyListed
+from Rattlex.simplify.specs.TheConstants use walk-threading-COPIES as COPIES
+
+abbrev pub diamonds-idle-spare_idle : goal.diamonds-idle-spare_idle-given {0}
+diamonds-idle-spare_idle = record {
+  loop-k = λ now.
+      loops.Ranged now.k-initial (λ at. now.k-initial ≤ now.k-end → at ≤ now.k-end) now.k
+        λ k-at. (now.k-end ≤ COPIES) × OnlyListed now.copies-initial.old now.copies.old;
+}

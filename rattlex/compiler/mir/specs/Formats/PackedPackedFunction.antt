@@ -1,0 +1,11 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format
+use Rattlex.mir.specs.Internal.Grammar
+use Rattlex.mir.specs.Internal.Shapes
+from Rattlex.mir.specs.Internal.Sound use stored
+from Rattlex.mir.specs.Types.PackedPackedFunction use PackedFunction as Of-PackedFunction
+
+abbrev pub format : Format Of-PackedFunction
+format = stored Shapes.function Grammar.function

@@ -1,0 +1,15 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Formats.U64 use format as format_of_u64
+from Rattlex.object.specs.Formats.Symbol use format as format_of_Symbol
+from Rattlex.object.types use contents-Pointer as Of-Pointer
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Pointer
+format = do
+  offset ← format_of_u64
+  target ← format_of_Symbol
+  addend ← format_of_u64
+  return (record { offset = offset; target = target; addend = addend })

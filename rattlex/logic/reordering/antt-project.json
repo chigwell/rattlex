@@ -1,0 +1,21 @@
+{
+  "name": "RattlexReordering",
+  "mounts": {
+    "RattlexDenotation": "../semantics/denotation",
+    "RattlexGuarantees": "../guarantees",
+    "RattlexIntegers": "../semantics/integers",
+    "RattlexLanguage": "../semantics/language",
+    "RattlexMachine": "../semantics/machine",
+    "RattlexMemory": "../semantics/memory",
+    "RattlexTrees": "../semantics/trees",
+    "RattlexTypeCheck": "../guarantees/typecheck",
+    "native": "../../antt/lib/native",
+    "std": "../../antt/lib",
+    "text": "../../antt/lib/native-text"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

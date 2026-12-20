@@ -22,7 +22,7 @@ def main():
     if (action == "start") != bool(run):
         sys.exit("Only a manual release request can start a build")
     unit = f"rattle-build@{sha}.service"
-    path = Path("/var/lib/rattle-build") / sha / "rattle-linux-x86_64.tar.gz"
+    path = Path("/var/lib/rattle-build") / sha / "rattlex-linux-x86_64.tar.gz"
     state = subprocess.check_output(
         ["/usr/bin/systemctl", "show", "-p", "ActiveState", "--value", unit], text=True
     ).strip()

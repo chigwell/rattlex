@@ -1,0 +1,30 @@
+{
+  "name": "RattlexLinuxHostTests",
+  "mounts": {
+    "RattlexAssertions": "../../../assertions",
+    "RattlexCallTable": "../../table",
+    "RattlexDenotation": "../../../semantics/denotation",
+    "RattlexDescriptions": "../../../descriptions",
+    "RattlexGuarantees": "../../../guarantees",
+    "RattlexIntegers": "../../../semantics/integers",
+    "RattlexLanguage": "../../../semantics/language",
+    "RattlexLinux": "../../../linux/calls",
+    "RattlexLinuxHost": "../../../linux/host",
+    "RattlexLinuxSignatures": "../../signatures",
+    "RattlexMachine": "../../../semantics/machine",
+    "RattlexMachineTests": "../../../semantics/machine/tests",
+    "RattlexMemory": "../../../semantics/memory",
+    "RattlexSep": "../../../sep",
+    "RattlexSpecs": "../../../specs",
+    "RattlexStatements": "../../../statements",
+    "RattlexTriples": "../../../triples",
+    "native": "../../../../antt/lib/native",
+    "std": "../../../../antt/lib",
+    "text": "../../../../antt/lib/native-text"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

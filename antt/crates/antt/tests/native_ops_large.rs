@@ -9,7 +9,7 @@ use antt_elab::elab::error::ElabErrorKind;
 use antt_elab::report::note_kind;
 use antt_elab::session::{CheckOptions, DeclReport, Status, check_file_with};
 
-// Rattle's gate builds this test under Bazel from a list of exactly two files, this one and `big.rs`. A third file
+// Rattlex's gate builds this test under Bazel from a list of exactly two files, this one and `big.rs`. A third file
 // taken in here builds under Cargo and breaks their gate. So this test asks for itself most of what other tests ask through
 // `antt-elab/tests/common/internal.rs`.
 #[path = "../../antt-native/tests/nat_second_oracle/big.rs"]

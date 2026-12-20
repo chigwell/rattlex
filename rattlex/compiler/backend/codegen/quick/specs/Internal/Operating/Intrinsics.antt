@@ -1,0 +1,142 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the code for an intrinsic on scalars does.
+
+from Prim.Native.Nat use ℕ
+from Rattlex.flat.specs.Internal.Calls use ForEach
+from Rattlex.flat.specs.Internal.Data use
+    Holds, IsThere, KeepsLists, Lowers, NoVariable, Writes, made_of
+from Rattlex.flat.specs.Internal.Invoking use HoldEach
+from Rattlex.flat.specs.Internal.Types use IsType
+from Rattlex.flat.specs.Open use count
+from Rattlex.flat.specs.Ready use IsFormOf
+from Rattlex.flat.types use
+    data-Datum as Datum, data-Form as Form, data-Lowerer as Lowerer, data-Type as Data-Type
+from Rattlex.flat_rules.specs.Reading.Data use Regs
+from Rattlex.flat_rules.specs.Reading.Known use IsSettled, Run, reader_of, this
+from Rattlex.flat_rules.specs.Reading.Moving use Facts, IsWithin
+from Rattlex.mir.specs.Meaning use intrinsic_of
+from Rattlex.mir.specs.Types.OperatorIntrinsic use Intrinsic
+from Rattlex.mir.types use operator-Intrinsic as Intrinsic-variants, ty-Ty as Ty
+from Rattlex.o3_interface.specs.Lowered use MirState, Points
+from Rattlex.o3_tracking.specs.Homes use IsImage
+from Rattlex.o3_tracking.specs.Known use Known, Scope
+from Rattlex.o3_tracking.specs.Reading.Builtins.Assigning use running
+from Rattlex.o3_tracking.specs.Reading.Reader use IsLater, Shows
+from Rattlex.o3_tracking.specs.Reading.Statements use At
+from Rattlex.o3_tracking.specs.Shared.Loans use AreHidden
+from Rattlex.wide_run.specs.Run use Bytes
+from Rattlex.x64_backend.specs.SystemCalls use system_call_id
+from Rattlex.x64_refinement.specs.Convention use type_of
+from RattlexDenotation.Context use concrete
+from RattlexDenotation.Intrinsics use intrinsic_action
+use RattlexLanguage.Bytes as Mir
+use RattlexLanguage.Syntax
+from RattlexLanguage.Syntax use Operand
+from RattlexLanguage.Types use Concrete
+from RattlexLanguage.Value use Value
+from RattlexMachine.Thread use Computation
+from RattlexSpecializer.Leaves use intrinsic_parts
+from RattlexTrees.Tree use ◌>>=◌
+from native.List use get_elem?, length
+from std.Bool use true
+from std.List use List, []
+from std.Option use Option, Option as prelude-Option, none, none as None, some, some as Some
+from std.Path use ◌≡◌
+
+abbrev pub accessed_by : Intrinsic → prelude-Option Ty
+accessed_by (Intrinsic-variants.AtomicLoad _ ty) = Some ty
+accessed_by (Intrinsic-variants.AtomicStore _ ty) = Some ty
+accessed_by (Intrinsic-variants.Swap _ ty) = Some ty
+accessed_by (Intrinsic-variants.CompareExchange _ ty) = Some ty
+accessed_by (Intrinsic-variants.Fetch _ _ ty) = Some ty
+accessed_by _ = None
+
+-- The arguments are of these values.
+pub record AreGiven (it : Run) (l : Lowerer) : Type 0 where
+  pub values : List Value
+  pub address : (index : ℕ) → ℕ
+  pub image : (index : ℕ) → Mir.Bytes
+  pub has_count : length values ≡ length l.arguments
+  pub have_forms : ForEach l.arguments λ index own _.
+      (found : Value) × (get_elem? values index ≡ some found)
+      × IsImage it.context.declarations found (image index)
+      × IsFormOf it.context.declarations (type_of found) own.ty
+
+abbrev pub accessed_in : Syntax.Intrinsic → Option Syntax.Ty
+accessed_in (Syntax.atomic_load _ ty) = some ty
+accessed_in (Syntax.atomic_store _ ty) = some ty
+accessed_in (Syntax.swap _ ty) = some ty
+accessed_in (Syntax.compare_exchange _ ty) = some ty
+accessed_in (Syntax.fetch _ _ ty) = some ty
+accessed_in _ = none
+
+abbrev pub IsAccessed : Run → Syntax.Intrinsic → Data-Type → Type 0
+IsAccessed it performed accessed =
+    (ty : Syntax.Ty)
+    → accessed_in performed ≡ some ty
+    → (own : Concrete) × (concrete it.context ty ≡ some own)
+      × IsFormOf it.context.declarations own accessed
+
+-- They differ only in the types that they mention.
+abbrev pub IsLike : Syntax.Intrinsic → Intrinsic → Type 0
+IsLike performed name =
+    (intrinsic_parts performed).left ≡ (intrinsic_parts (intrinsic_of name)).left
+
+mod _ (old new : Lowerer) (name : Intrinsic) (accessed : Data-Type) (result : Datum) where
+  -- What MIR doesn't fault on is known to be such a value.
+  pub record ActsIf (IsKnown : Run → Value → Type 0) (it : Run) : Type 1 where
+    pub runs :
+        (scope : Scope) (known : Known) (now : MirState) (points : Points (this it).mid)
+        (First : Facts) (performed : Syntax.Intrinsic) (sources : List Operand)
+        (given : AreGiven it old) (next : Value → Computation)
+        → IsWithin it (made_of old) scope × IsSettled it scope known now × AreHidden known.loans
+        → (it.call.scene.host.linking.system_call_id ≡ system_call_id)
+          × IsLike performed name
+          × IsAccessed it performed accessed
+        → ((regs : Regs) (bytes : Bytes)
+            → First regs bytes
+            → Shows (reader_of it) known now regs bytes
+              × HoldEach it now old given.address given.image regs bytes)
+        -- MIR faults on a result of another type.
+        → ((own : Value) (later : MirState) (code : Option ℕ) (Then : Facts)
+            → (IsFormOf it.context.declarations (type_of own) result.ty × IsKnown it own
+                → At (reader_of it) points (next own) later code Then)
+            → At (reader_of it) points (next own) later code Then)
+        → ((own : Value) (image : Mir.Bytes) (later : MirState)
+            → IsImage it.context.declarations own image
+            → IsLater (reader_of it) known now known later × IsSettled it scope known later
+            → At (reader_of it) points (next own) later (some (count new.b)) λ regs bytes.
+              Shows (reader_of it) known later regs bytes
+              × Holds it later new result 0 image regs bytes)
+        → At
+            (reader_of it)
+            points
+            (running
+                (reader_of it)
+                performed sources
+                (intrinsic_action it.context performed given.values)
+              >>= next)
+            now
+            (some (count old.b))
+            First
+
+  abbrev pub WritesIf : (Given : Type 0) (IsKnown : Run → Value → Type 0) → Data-Type → Type 1
+  WritesIf Given IsKnown ty = Lowers old new (
+      Given
+      → IsType ty
+        × IsType accessed
+        × ForEach old.arguments (λ _ own _. IsType own.ty × IsThere old own)
+      → KeepsLists (record old { arguments = [] }) new
+        × ((result.ty ≡ ty) × IsThere new result)
+        × (ty.form ≡ Form.Memory → result.at ≡ 0xFFFF_FFFF)
+        × (new.b.is_reached ≡ old.b.is_reached)
+        × Writes (record old { arguments = [] }) new NoVariable (ActsIf IsKnown))
+
+  abbrev pub Acts : Run → Type 1
+  Acts = ActsIf λ _ _. Unit
+
+  -- For every intrinsic but `repeat`.
+  abbrev pub WritesIntrinsic : Data-Type → Type 1
+  WritesIntrinsic = WritesIf (old.b.is_reached ≡ true) λ _ _. Unit

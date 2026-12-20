@@ -1,0 +1,11 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What a `Vec` owns, and the words that its contracts use.
+pub mod Elements
+pub mod Buffer
+pub from Rattlex.core.specs.Traits.Clone use AreClones
+pub from Rattlex.vec.specs.Buffer use definition
+pub from Rattlex.vec.specs.Elements use All, Any, IsAt
+pub from RattlexOwnership.References use decode_list
+pub from native.List use set

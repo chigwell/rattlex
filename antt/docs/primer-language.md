@@ -95,10 +95,10 @@ One style holds in every library, the ports too. The checker does not enforce it
 - Words are spelled the American way: `fiber`, `normalize`, `center`.
 - There is one prime, `'`: `x'`, `ℓ'`, `filter-eq'`. The checker reads `′` as a letter too; write none.
 - A lemma that would have its function's name ends in `_lem`: `of_dual`, `of_dual_lem`.
-  The proof of a Rattle function `f` is `f_spec`.
-- A name from Rattle source keeps its spelling.
-  In a name that Rattle makes, a dash joins the parts: `loop-my_var-preserved`, `returns-in_ok`, `returns-2`, `the_row`.
-  A module that Rattle makes follows the first rule: `TheVariants`.
+  The proof of a Rattlex function `f` is `f_spec`.
+- A name from Rattlex source keeps its spelling.
+  In a name that Rattlex makes, a dash joins the parts: `loop-my_var-preserved`, `returns-in_ok`, `returns-2`, `the_row`.
+  A module that Rattlex makes follows the first rule: `TheVariants`.
 
 ### 4.2 Declarations, signatures, universe levels `{ℓ}`, binders, no type ascription
 

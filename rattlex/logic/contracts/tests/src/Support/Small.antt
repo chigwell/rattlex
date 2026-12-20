@@ -1,0 +1,36 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- For a test whose `main` returns one status, and that claims only that and safety.
+
+mod Small {𝓁} where
+from Prim.Native.Nat use ℕ
+from RattlexContracts.Crate {𝓁} use Crate
+from RattlexContracts.Main {𝓁} use
+    Executable, IsAdequate, guarantee_for, incorrect, main_call, program_for
+from RattlexContractsTests.Support.Harness {𝓁} use portable
+from RattlexContractsTests.Support.Targets use ValidTarget
+from RattlexContractsTests.Support.Twins use EndsWith, faults
+from RattlexLanguage.Syntax use u8
+from RattlexLanguage.Value use Value
+from RattlexMachine.Machine use Outcome
+from RattlexOwnership.Model use number
+from RattlexOwnership.References use scalar_model
+from RattlexOwnership.Values use int_type
+from RattlexTriples.Fold use partial_fold
+from std.List use List, []
+from std.Path use ◌≡◌
+
+abbrev pub HasNumber : ℕ → Value → Type 0
+HasNumber n v = scalar_model v ≡ number n
+
+abbrev pub gives_only : ValidTarget → List Crate → (status : ℕ) → Executable
+gives_only target crates status =
+    portable target crates 0 (int_type u8) partial_fold (HasNumber status)
+
+-- The equation is `refl`.
+pub by_a_fault : (e : Executable)
+    → EndsWith (program_for e) (main_call e) [] Outcome.faulted []
+    → ¬ (IsAdequate e)
+by_a_fault e run =
+    incorrect e (faults (program_for e) (main_call e) {events = []} [] run (guarantee_for e))

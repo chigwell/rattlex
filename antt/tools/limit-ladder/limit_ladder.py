@@ -6,7 +6,7 @@
 
 usage: limit_ladder.py fixtures --antt PROGRAM --work DIR [--tree TREE] [--jobs N] [--only GLOB] [--every K] [--timeout S]
        limit_ladder.py choices --antt PROGRAM --work DIR [--jobs N] [--every K] [--timeout S]
-       limit_ladder.py projects --antt PROGRAM --work DIR [--tree TREE] [--project DIR]... [--rattle-logic DIR] [--jobs N]
+       limit_ladder.py projects --antt PROGRAM --work DIR [--tree TREE] [--project DIR]... [--rattlex-logic DIR] [--jobs N]
                                 [--threads J] [--process-memory SIZE] [--timeout S]
        limit_ladder.py --cases
 
@@ -595,12 +595,12 @@ def lay_the_control(work):
     return folder, wrong, imports
 
 
-def lay_rattles_logic(work, tree, logic):
-    """Rattle's logic as a project that can be checked over this tree. Its project file names antt's libraries as ../antt/…, so its texts are copied
+def lay_rattlexs_logic(work, tree, logic):
+    """Rattlex's logic as a project that can be checked over this tree. Its project file names antt's libraries as ../antt/…, so its texts are copied
     to a folder of their own beside a link "antt" to the tree. Gives the copy's folder."""
     if not os.path.isfile(os.path.join(logic, "antt-project.json")):
         raise CannotRun("%s has no antt-project.json" % logic)
-    top = os.path.join(work, "rattle")
+    top = os.path.join(work, "rattlex")
     for at, _, files in os.walk(logic):
         to = os.path.join(top, "logic", os.path.relpath(at, logic))
         os.makedirs(to, exist_ok=True)
@@ -713,7 +713,7 @@ def sweep(options):
         or os.path.realpath(work) == tree
     ):
         raise CannotRun("--work lies in the tree")
-    for sub in ("control", "rattle", "choices", "out"):
+    for sub in ("control", "rattlex", "choices", "out"):
         shutil.rmtree(os.path.join(work, sub), ignore_errors=True)
     os.makedirs(os.path.join(work, "out", "kept"))
     folder, wrong, imports = lay_the_control(work)
@@ -768,12 +768,12 @@ def sweep(options):
                 (os.path.basename(os.path.normpath(p)), os.path.realpath(p))
                 for p in options.project
             ]
-            if options.rattle_logic:
+            if options.rattlex_logic:
                 projects.append(
                     (
-                        "Rattle's logic",
-                        lay_rattles_logic(
-                            work, tree, os.path.realpath(options.rattle_logic)
+                        "Rattlex's logic",
+                        lay_rattlexs_logic(
+                            work, tree, os.path.realpath(options.rattlex_logic)
                         ),
                     )
                 )
@@ -1052,7 +1052,7 @@ def cases():
                 tree,
                 "--jobs",
                 "4",
-                "--rattle-logic",
+                "--rattlex-logic",
                 "",
             ]
             status, line = run_and_say(
@@ -1113,7 +1113,7 @@ def cases():
                 work,
                 "--tree",
                 tree,
-                "--rattle-logic",
+                "--rattlex-logic",
                 logic,
             ],
             quiet=True,
@@ -1126,17 +1126,17 @@ def cases():
             wrong.append("the counts of a clean sweep of projects: " + line)
         laid = sorted(
             os.path.relpath(os.path.join(at, f), work)
-            for at, _, fs in os.walk(os.path.join(work, "rattle"))
+            for at, _, fs in os.walk(os.path.join(work, "rattlex"))
             for f in fs
         )
         hold(
-            "Rattle's logic as laid",
+            "Rattlex's logic as laid",
             laid,
-            ["rattle/logic/antt-project.json", "rattle/logic/src/L.antt"],
+            ["rattlex/logic/antt-project.json", "rattlex/logic/src/L.antt"],
         )
         hold(
             "the link",
-            os.path.realpath(os.path.join(work, "rattle", "antt")),
+            os.path.realpath(os.path.join(work, "rattlex", "antt")),
             os.path.realpath(tree),
         )
         status, line = run_and_say(
@@ -1227,7 +1227,7 @@ def parsed(argv):
     parser.add_argument("--only", default="*")
     parser.add_argument("--every", type=int, default=1)
     parser.add_argument("--project", action="append", default=[])
-    parser.add_argument("--rattle-logic", default=os.environ.get("ANTT_RATTLE_LOGIC"))
+    parser.add_argument("--rattlex-logic", default=os.environ.get("ANTT_RATTLEX_LOGIC"))
     parser.add_argument("--process-memory", default=None)
     parser.add_argument("--timeout", type=int)
     options = parser.parse_args(argv)

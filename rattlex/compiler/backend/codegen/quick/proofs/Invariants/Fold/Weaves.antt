@@ -1,0 +1,28 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Weaves {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌<◌, ◌≤◌
+use Rattlex.flat.crate.given {𝓁} as goal
+from Rattlex.flat.specs.Internal.Existing use ValueExists
+from Rattlex.flat.specs.Passes.Weaving use ByteFrom, HasBytes
+from Rattlex.flat.specs.View use program_of
+use Rattlex.goal_lemmas.specs.Loops as loops
+
+abbrev pub fold-weaves-has_bytes : goal.fold-weaves-has_bytes-given {0}
+fold-weaves-has_bytes = record {
+  loop-index = λ now.
+      loops.Ranged now.index-initial (λ at. now.index-initial ≤ now.index-end → at ≤ now.index-end)
+        now.index
+        λ index-at.
+          HasBytes (program_of now.args.b.now) now.args.low now.args.high now.args.woven index-at;
+}
+
+abbrev pub fold-weaves-origin : goal.fold-weaves-origin-given {0}
+fold-weaves-origin = record {
+  steps = λ now.
+      ByteFrom (program_of now.args.b.now) now.args.word now.args.at now.from.0 now.from.1
+      × ValueExists now.args.b.now now.from.0
+      × (now.from.1 < 8);
+}

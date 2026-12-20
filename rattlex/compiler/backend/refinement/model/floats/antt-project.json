@@ -1,0 +1,17 @@
+{
+  "name": "RattlexX86Floats",
+  "mounts": {
+    "RattlexFloats": "../../../../../logic/floats",
+    "RattlexIeee": "../../../../../logic/semantics/ieee",
+    "RattlexIntegers": "../../../../../logic/semantics/integers",
+    "RattlexLemmas": "../../../../lemmas",
+    "RattlexLists": "../../../../base/lists",
+    "RattlexSep": "../../../../../logic/sep",
+    "RattlexX86Arithmetic": "../arithmetic",
+    "RattlexX86Words": "../words",
+    "X86": "../source/x86",
+    "native": "../../../../../antt/lib/native",
+    "std": "../../../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

@@ -11,8 +11,9 @@ from pathlib import Path
 
 REPO = "chigwell/rattlex"
 VERSION = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
-REQUEST = re.compile(r"<!-- rattle-build:([1-9][0-9]*) -->\r?\n")
-ARCHIVE = "rattle-linux-x86_64.tar.gz"
+REQUEST = re.compile(r"<!-- rattlex-build:([1-9][0-9]*) -->\r?\n")
+PAUSED = re.compile(r"<!-- rattlex-paused:([1-9][0-9]*) -->\r?\n")
+ARCHIVE = "rattlex-linux-x86_64.tar.gz"
 CHECKSUM = "SHA256SUMS"
 INITIAL = "v0.0.0"
 
@@ -71,11 +72,22 @@ def select_request(releases, manual):
     if tag is None:
         report(f"{sha} already has a version. Nothing to release.")
         return None
-    require(all(r["tag_name"] != tag for r in releases), f"{tag} is already reserved.")
+    # An explicitly paused, empty workflow draft can be retargeted only by a
+    # fresh manual request. Never change an active build or a maintainer draft.
+    reserved = [r for r in releases if r["tag_name"] == tag]
+    if reserved:
+        old = reserved[0]
+        require(len(reserved) == 1 and old["draft"] and not old["prerelease"]
+                and old["author"]["login"] == "github-actions[bot]" and not old["assets"]
+                and PAUSED.match(old["body"] or ""), f"{tag} is already reserved.")
     run = os.environ["GITHUB_RUN_ID"]
     notes = api("releases/generate-notes", "POST", tag_name=tag, target_commitish=sha)
-    return api("releases", "POST", draft=True, tag_name=tag, target_commitish=sha,
-               name=tag, body=f"<!-- rattle-build:{run} -->\n\n{notes['body']}")
+    endpoint = f"releases/{reserved[0]['id']}" if reserved else "releases"
+    draft = api(endpoint, "PATCH" if reserved else "POST", draft=True, tag_name=tag,
+                target_commitish=sha, name=tag, body=f"<!-- rattlex-build:{run} -->\n\n{notes['body']}")
+    require(draft["draft"] and draft["target_commitish"] == sha and draft["tag_name"] == tag,
+            "GitHub did not pin the requested version and commit.")
+    return draft
 
 
 def builder(command, output=None):
@@ -102,7 +114,7 @@ def upload(release_id, path):
         with path.open("rb") as data:
             connection.request("POST", f"/repos/{REPO}/releases/{release_id}/assets?name={path.name}",
                                body=data, headers={
-                                   "User-Agent": "rattle-release",
+                                   "User-Agent": "rattlex-release",
                                    "Authorization": "Bearer " + os.environ["GH_TOKEN"],
                                    "Content-Type": "application/octet-stream",
                                    "Content-Length": str(path.stat().st_size),
@@ -121,7 +133,7 @@ def digest(path):
 
 def verify_archive(path, sha):
     with tarfile.open(path, "r:gz") as package:
-        compiler = package.getmember("rattle")
+        compiler = package.getmember("rattlex")
         commit = package.getmember("COMMIT")
         require(compiler.isfile() and compiler.size > 0 and compiler.mode & 0o111,
                 "Invalid compiler file.")

@@ -1,0 +1,10 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format
+from Rattlex.encoding.specs.Formats.Name use format as format_of_Name
+from Rattlex.encoding.specs.Primitives use list_of
+from Rattlex.mir_library.specs.Types.Foreign use Foreign as Of-Foreign
+
+abbrev pub format : Format Of-Foreign
+format = list_of format_of_Name

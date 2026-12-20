@@ -1355,8 +1355,8 @@ fn what_is_learned_of_a_body_in_the_middle_of_a_run_reaches_every_shape_around_i
     }
 }
 
-/// Places where a body stands in the terms of Rattle, a host that links antt with a plug-in of its own: `%s` is a body.
-const RATTLES_PLACES: [(&str, &str); 21] = [
+/// Places where a body stands in the terms of Rattlex, a host that links antt with a plug-in of its own: `%s` is a body.
+const RATTLEXS_PLACES: [(&str, &str); 21] = [
     ("do", "λ r. do v ← (⟦%s⟧).entry; ⌜ r ≡ v ⌝"),
     (
         "do2",
@@ -1389,9 +1389,9 @@ const RATTLES_PLACES: [(&str, &str); 21] = [
     ("dom", "do v ← (⟦%s⟧).entry; ⌜ v ⌝ -- c"),
 ];
 
-/// Bodies that Rattle writes at [`RATTLES_PLACES`], in its own language. To [`Breaks`] they differ only in their length and in where they are broken. They are kept whole for what
+/// Bodies that Rattlex writes at [`RATTLEXS_PLACES`], in its own language. To [`Breaks`] they differ only in their length and in where they are broken. They are kept whole for what
 /// antt's lexer has to pass over unread: quotes, braces and comment signs, which outside a body would mean something to it.
-const RATTLES_BODIES: [(&str, &str); 31] = [
+const RATTLEXS_BODIES: [(&str, &str); 31] = [
     ("let", "{ let q = x; q }"),
     ("lets", "{ let q = x; let p = q; p + q }"),
     ("nested", "{ let q = { let p = x; p }; q }"),
@@ -1431,14 +1431,14 @@ const RATTLES_BODIES: [(&str, &str); 31] = [
     ("index", "a[{ let q = x; q }]"),
 ];
 
-/// Each of Rattle's bodies at each of Rattle's places is settled in one pass: as a declaration's value in a file, and as a term that a host has laid
+/// Each of Rattlex's bodies at each of Rattlex's places is settled in one pass: as a declaration's value in a file, and as a term that a host has laid
 /// out by itself ([`fmt::format_term`]: "laid out again at the same place, the text does not change").
 #[test]
-fn rattles_bodies_at_rattles_places_are_settled_in_one_pass() {
+fn rattlexs_bodies_at_rattlexs_places_are_settled_in_one_pass() {
     let stack = antt_terms::StackBudget::UNLIMITED;
     let mut reshaped = 0;
     for ((place, term), (body, text)) in
-        (RATTLES_PLACES.iter()).flat_map(|p| RATTLES_BODIES.iter().map(move |b| (*p, *b)))
+        (RATTLEXS_PLACES.iter()).flat_map(|p| RATTLEXS_BODIES.iter().map(move |b| (*p, *b)))
     {
         let (label, term) = (format!("{body} at {place}"), term.replace("%s", text));
         let uses = term.matches('⟦').count();

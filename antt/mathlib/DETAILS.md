@@ -17,7 +17,7 @@ The translation has 1.4 GB of proof terms, so it is made on your machine and not
 | `tools/run.sh`, `tools/check.py` | translate, check, and print a verdict |
 | `grh/` | both hypotheses over AnTT's reals, and the bridge to them from the Lean proof; it has no project file, since it imports the translation. `tools/run.sh grh` copies `grh/src` to `WORK/bridge` and checks it there |
 
-AnTT's `port/collections` is a small library on no axiom, ported by hand from Mathlib, on which `port/seplogic` and Rattle's logic stand. Its types are not this library's; a project can mount both.
+AnTT's `port/collections` is a small library on no axiom, ported by hand from Mathlib, on which `port/seplogic` and Rattlex's logic stand. Its types are not this library's; a project can mount both.
 
 ## Run it
 

@@ -1,0 +1,10 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.base.specs.Types.Name use Name as Of-Name
+from Rattlex.encoding.specs.Format use Format
+from Rattlex.encoding.specs.Primitives use text
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Name
+format = text

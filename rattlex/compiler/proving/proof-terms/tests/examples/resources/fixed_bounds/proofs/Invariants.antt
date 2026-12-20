@@ -1,0 +1,20 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattlex.fixed_bounds.contracts use starred-contract
+use Rattlex.fixed_bounds.crate.given as given
+from RattlexChecker.Starred use RestAfterCall
+from RattlexGenerated.Prelude use ⊤
+from RattlexLanguage.Types use Declarations
+from RattlexOwnership.Formula use ftrue
+
+abbrev pub spend {𝓁} : (generics : _) → given.spend-given {𝓁, _} generics
+spend _ = record { returns*-requires = λ _. ⊤ }
+
+abbrev pub starred {𝓁} : (generics : _) → given.starred-given {𝓁, _} generics
+starred _ = record { spend*-ensures = λ _. ⊤ }
+
+abbrev pub starred-spend*-rest {𝓁} : ⦃D : Declarations⦄ → RestAfterCall (starred-contract {𝓁})
+starred-spend*-rest _ _ _ = ftrue

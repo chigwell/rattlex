@@ -1,0 +1,127 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+
+load(":limits.bzl", "LIMITS", "limit")
+load(":logic.bzl", "logic")
+load(":proofs.bzl", "checked_logic")
+
+# The compiler that the rules run.
+label_flag(
+    name = "rattlex",
+    build_setting_default = "//:bootstrapped",
+    tags = ["manual"],
+    visibility = ["//visibility:public"],
+)
+
+[
+    limit(
+        name = name,
+        build_setting_default = "",
+        visibility = ["//visibility:public"],
+    )
+    for name in LIMITS
+]
+
+exports_files([
+    "antt.BUILD.bazel",
+    "check_antt.sh",
+    "checked.sh",
+    "hash_library.sh",
+    "hash_sources.sh",
+    "lay_out.sh",
+    "run_tests.sh",
+])
+
+# What MIR and a claim mean. The compiler's own proofs are about these.
+logic(
+    name = "compiler_logic",
+    libraries = {
+        "//antt:std": "std",
+        "//antt:native": "native",
+        "//antt:collections": "collections",
+        "//antt:seplogic": "seplogic",
+        "//logic/semantics/integers": "RattlexIntegers",
+        "//logic/semantics/trees": "RattlexTrees",
+        "//logic/semantics/ieee": "RattlexIeee",
+        "//logic/semantics/language": "RattlexLanguage",
+        "//logic/guarantees/typecheck": "RattlexTypeCheck",
+        "//logic/semantics/memory": "RattlexMemory",
+        "//logic/semantics/denotation": "RattlexDenotation",
+        "//logic/semantics/machine": "RattlexMachine",
+        "//logic/guarantees": "RattlexGuarantees",
+        "//logic/linux/inputs": "RattlexLinuxInputs",
+        "//logic/assembly": "RattlexAssembly",
+        "//logic/routines": "RattlexRoutines",
+    },
+)
+
+# What a verdict and a contract are stated with. The compiler accepts no others, and editing one rebuilds it.
+# The axioms about foreign code also cite linux/host's record, whose fields have to be the statement's.
+logic(
+    name = "stated_logic",
+    base = ":compiler_logic",
+    libraries = {
+        "//logic/linux/table": "RattlexCallTable",
+        "//logic/linux/calls": "RattlexLinux",
+        "//logic/assertions": "RattlexAssertions",
+        "//logic/triples": "RattlexTriples",
+        "//logic/ownership": "RattlexOwnership",
+        "//logic/specs": "RattlexSpecs",
+        "//logic/linux/signatures": "RattlexLinuxSignatures",
+        "//logic/descriptions": "RattlexDescriptions",
+        "//logic/generated": "RattlexGenerated",
+        "//logic/sep": "RattlexSep",
+        "//logic/types": "RattlexTypes",
+        "//logic/contracts": "RattlexContracts",
+        "//logic/statements": "RattlexStatements",
+        "//logic/coroutines": "RattlexCoroutines",
+        "//logic/typing": "RattlexTyping",
+        "//logic/futures": "RattlexFutures",
+        "//logic/glue": "RattlexGlue",
+        "//antt:reals": "reals",
+        "//logic/floats": "RattlexFloats",
+        "//logic/foreign": "RattlexForeign",
+        "//logic/swapping": "RattlexSwapping",
+    },
+)
+
+filegroup(
+    name = "compiler_hashes",
+    srcs = [":stated_logic"],
+    output_group = "hashes",
+    visibility = ["//compiler/proving/logic-hashes:__pkg__"],
+)
+
+# All that a crate's proofs can import.
+logic(
+    name = "logic",
+    base = ":stated_logic",
+    libraries = {
+        "//antt:text": "text",
+        "//logic/checker": "RattlexChecker",
+        "//logic/linux/descriptors": "RattlexLinuxDescriptors",
+        "//logic/reordering": "RattlexReordering",
+    },
+    visibility = ["//visibility:public"],
+)
+
+# A program's verdict also needs the proofs about its platform.
+logic(
+    name = "linux_logic",
+    base = ":logic",
+    libraries = {"//logic/linux/host": "RattlexLinuxHost"},
+    visibility = ["//visibility:public"],
+)
+
+checked_logic(
+    name = "checked_logic",
+    logic = ":logic",
+    visibility = ["//visibility:public"],
+)
+
+checked_logic(
+    name = "checked_linux_logic",
+    base = ":checked_logic",
+    logic = ":linux_logic",
+    visibility = ["//visibility:public"],
+)

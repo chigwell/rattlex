@@ -1,0 +1,29 @@
+{
+  "name": "RattlexMini",
+  "mounts": {
+    "Rattlex.assembler": "../../build/mounts/assembler",
+    "Rattlex.base": "../../build/mounts/base",
+    "Rattlex.limits": "../../build/mounts/limits",
+    "Rattlex.link": "../../build/mounts/link",
+    "Rattlex.object": "../../build/mounts/object",
+    "Rattlex.runtime": "../../build/mounts/runtime",
+    "Rattlex.x64_refinement": "../../build/mounts/x64_refinement",
+    "RattlexBehavior": "../../compiler/backend/refinement/behavior",
+    "RattlexDenotation": "../../logic/semantics/denotation",
+    "RattlexGuarantees": "../../logic/guarantees",
+    "RattlexIeee": "../../logic/semantics/ieee",
+    "RattlexIntegers": "../../logic/semantics/integers",
+    "RattlexLanguage": "../../logic/semantics/language",
+    "RattlexLemmas": "../../compiler/lemmas",
+    "RattlexListing": "../../build/mounts/listing",
+    "RattlexLinux": "../../logic/linux/calls",
+    "RattlexMachine": "../../logic/semantics/machine",
+    "native": "../../antt/lib/native",
+    "std": "../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

@@ -1,0 +1,32 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+
+load("//bazel:proofs.bzl", "rattlex_logic")
+load("//bazel:rules.bzl", "rattlex_library")
+
+rattlex_logic(
+    name = "with_x86",
+    libraries = {
+        "//compiler/backend/abi/layout/usable": "RattlexUsable",
+        "//compiler/backend/abi/tables/model": "RattlexTables",
+        "//compiler/base/lists": "RattlexLists",
+        "//compiler/lemmas": "RattlexLemmas",
+        "//compiler/backend/refinement/model/source:x86": "X86",
+        "//compiler/backend/refinement/model/source:x86-user": "X86User",
+        "//compiler/backend/refinement/model/words": "RattlexX86Words",
+        "//compiler/backend/refinement/model/decoding": "RattlexX86Decoding",
+        "//compiler/backend/refinement/model/execution": "RattlexX86Execution",
+        "//compiler/backend/refinement/model/arithmetic": "RattlexX86Arithmetic",
+        "//compiler/backend/refinement/model/floats": "RattlexX86Floats",
+        "//compiler/backend/refinement/model/instructions": "RattlexX86Instructions",
+        "//compiler/backend/refinement/model/process": "RattlexX86Process",
+        "//examples/exprc/logic": "RattlexX86Thread",
+    },
+    visibility = [":__subpackages__"],
+)
+
+rattlex_library(
+    name = "exprc",
+    logic = ":with_x86",
+    deps = ["//library/std"],
+)

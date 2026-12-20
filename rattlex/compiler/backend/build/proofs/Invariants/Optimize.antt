@@ -1,0 +1,17 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Optimize {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattlex.backend.crate.given {𝓁} as goal
+from Rattlex.beside.specs.Beside use LacksAll
+from Rattlex.codegen.specs.Internal.Index use Every
+from Rattlex.goal_lemmas.specs.Loops use Yielded
+from Rattlex.rewrite.specs.Rewrite use Rewrite
+
+abbrev pub optimize-check_ids : goal.optimize-check_ids-given {0}
+optimize-check_ids = record {
+  loop-run = λ now.
+      Yielded now.run-iterator-initial now.run-iterator
+        λ done. Every (λ (it : Rewrite). LacksAll now.program.assembly.now it.changed) done;
+}

@@ -1,0 +1,22 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Prim.Native.Nat use ℕ, ◌≤◌
+from RattlexDescriptions.Callable use Callable
+pub from RattlexDescriptions.Locking use Debt
+from RattlexDescriptions.Rows use Rows
+from RattlexLanguage.Types use Declarations
+from RattlexLanguage.Value use Value
+from RattlexOwnership.Formula use Formula, fown
+from RattlexOwnership.Lifetime use Lifetime
+pub from RattlexOwnership.Model use Model
+from RattlexOwnership.Name use Name
+
+pub zero_is_small : 0 ≤ 255
+zero_is_small = omega
+
+abbrev pub owning {𝓁} : ⦃D : Declarations⦄ → Name {𝓁} → Lifetime → Model → Value → ℕ → Formula {𝓁}
+owning T _ model value _ = fown T model value
+
+abbrev pub rows_of {𝓁} : ⦃D : Declarations⦄ → Callable {𝓁} → Rows {𝓁}
+rows_of _ _ _ = Unit

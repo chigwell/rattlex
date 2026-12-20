@@ -1,0 +1,71 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The queue program, and what is claimed of it.
+mod Claim {𝓁} where
+from RattlexContracts.Ambient {𝓁} use only_statics
+from RattlexContracts.Crate {𝓁} use Crate
+from RattlexContracts.Main {𝓁} use Executable
+from RattlexContractsTests.Io.Protocol {𝓁} use received, sent
+from RattlexContractsTests.Memory.Heap.Closing {𝓁} use with_heap
+from RattlexContractsTests.Memory.Heap.Impls {𝓁} use box_impls
+from RattlexContractsTests.Memory.Heap.Interface {𝓁} use plain_heap
+from RattlexContractsTests.Queue.Answer use Complete, InputEnded, OnCourse
+from RattlexContractsTests.Queue.CoreInterface {𝓁} use a_byte, standard_streams
+from RattlexContractsTests.Queue.Mir.Ids use main_id
+from RattlexContractsTests.Queue.Proofs.App {𝓁} use app_crate
+from RattlexContractsTests.Queue.Proofs.Core {𝓁} use streams_crate
+from RattlexContractsTests.Queue.Proofs.TaskImpls {𝓁} use task_impls
+from RattlexContractsTests.Queue.Proofs.Tasks {𝓁} use tasks_crate
+from RattlexContractsTests.Queue.Proofs.TreeImpls {𝓁} use tree_impls
+from RattlexContractsTests.Queue.Proofs.Trees {𝓁} use trees_crate
+from RattlexContractsTests.Support.Files use events_of
+from RattlexContractsTests.Support.Impls {𝓁} use Earned, rules_of
+from RattlexContractsTests.Support.Io {𝓁} use on_calls
+from RattlexContractsTests.Support.Platform {𝓁} use all_prompt, on_linux
+from RattlexContractsTests.Support.Targets use Chip
+from RattlexContractsTests.Threads.Sync.JoinProof {𝓁} use join_crate
+from RattlexContractsTests.Types.Objects.DynBox {𝓁} use dyn_boxes
+from RattlexContractsTests.Types.SendAndSync.CellImpls {𝓁} use mutex_impls
+from RattlexLanguage.Syntax use u8
+from RattlexOwnership.Setting {𝓁} use the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexOwnership.Values use int_type
+from RattlexSep.Memory {𝓁} use no_permissions
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexTriples.Fold use partial_fold
+from std.Bool use false
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use Lift
+from std.Option use none, some
+from std.Path use ◌≡◌
+
+abbrev pub own_impls : List Earned
+own_impls = box_impls ++ mutex_impls ++ task_impls ++ tree_impls
+
+-- The program, before the library is linked. The twins replace two of its crates.
+abbrev pub queue_alone : (joins queueing : Crate) → Chip → Executable
+queue_alone joins queueing word = record {
+  platform = on_linux word;
+  crates = [ joins, dyn_boxes plain_heap, queueing, trees_crate, app_crate, streams_crate ];
+  globals = only_statics [];
+  main = main_id;
+  result = int_type u8;
+  fold = partial_fold;
+  permissions = no_permissions;
+  outside = all_prompt;
+  protocol = on_calls (standard_streams OnCourse);
+  Returns = λ v calls.
+      let events = events_of calls in
+      Lift {0, 𝓁} ((a_byte 0 ≡ v) × InputEnded events × Complete (received events) (sent events));
+  Exits = λ _ _. Lift {0, 𝓁} ⊥;
+  rules = some (rules_of own_impls);
+  shares_log = false;
+  retires_main = false;
+  started = none;
+}
+
+abbrev pub queue_with : (joins queueing : Crate) → Chip → Executable
+queue_with joins queueing word = with_heap (queue_alone joins queueing word)
+
+abbrev pub queue_program : Chip → Executable
+queue_program = queue_with join_crate tasks_crate

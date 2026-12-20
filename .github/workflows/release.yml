@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: rattle-release
+  group: rattlex-release
   queue: max
 
 jobs:

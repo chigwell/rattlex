@@ -1,0 +1,14 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+pub from Rattlex.core.specs.Numbers.Int.Duration use nanos
+from Rattlex.std.specs.System.Fs.Control use clock
+pub from Rattlex.std.specs.System.Io use Own
+from Rattlex.std.specs.System.Io use Exchange
+from Rattlex.std.specs.System.Linux use Appends
+pub from Rattlex.std.specs.System.Time use Asks, NeverGoesBack, Reads, instant, system
+from std.Bool use Bool
+from std.List use List
+
+abbrev pub AsksLast : List Exchange → Type 0
+AsksLast calls = (is_monotonic : Bool) × (before : List Exchange) × Appends (clock is_monotonic) before calls

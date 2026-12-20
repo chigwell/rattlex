@@ -1,0 +1,34 @@
+{
+  "name": "RattlexCheckerTests",
+  "mounts": {
+    "RattlexAssertions": "../../assertions",
+    "RattlexChecker": "..",
+    "RattlexContracts": "../../contracts",
+    "RattlexCoroutines": "../../coroutines",
+    "RattlexDenotation": "../../semantics/denotation",
+    "RattlexDescriptions": "../../descriptions",
+    "RattlexIeee": "../../semantics/ieee",
+    "RattlexIntegers": "../../semantics/integers",
+    "RattlexLanguage": "../../semantics/language",
+    "RattlexMachine": "../../semantics/machine",
+    "RattlexMachineTests": "../../semantics/machine/tests",
+    "RattlexMemory": "../../semantics/memory",
+    "RattlexOwnership": "../../ownership",
+    "RattlexSpecs": "../../specs",
+    "RattlexStatements": "../../statements",
+    "RattlexStatementsTests": "../../statements/tests",
+    "RattlexTrees": "../../semantics/trees",
+    "RattlexTriples": "../../triples",
+    "RattlexTypeCheck": "../../guarantees/typecheck",
+    "RattlexTypes": "../../types",
+    "RattlexTyping": "../../typing",
+    "native": "../../../antt/lib/native",
+    "seplogic": "../../../antt/port/seplogic",
+    "std": "../../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

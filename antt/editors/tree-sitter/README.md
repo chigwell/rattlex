@@ -1,7 +1,7 @@
 # AnTT for tree-sitter
 
 A grammar for `.antt` files: tokens, brackets and declarations, with queries for colors and for the names that a file declares.
-It also reads one term alone, as in a clause of Rattle, a language built on AnTT.
+It also reads one term alone, as in a clause of Rattlex, a language built on AnTT.
 It does not read the kernel's own format (`.core.antt`).
 Text inside imported syntax, such as `⟦ ⟧`, is read as AnTT.
 Its reserved words come from `tools/words/words.json`.

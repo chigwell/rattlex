@@ -1,0 +1,30 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What a `Cell<T>` means.
+mod PlainCell {𝓁} where
+from RattlexLanguage.Types use Concrete, Declarations
+from RattlexLanguage.Value use Value
+from RattlexOwnership.Formula {𝓁} use Definition, fborrow, fhere, fown
+from RattlexOwnership.Formula.Binders use fgiven, fsome
+from RattlexOwnership.Formula.Forms {𝓁} use fplace
+from RattlexOwnership.Model use Model
+from RattlexOwnership.Name {𝓁} use Name
+from RattlexOwnership.Values use IsPlace, field_pointer, first_value, values_in
+from RattlexSpecs.Threads {𝓁} use fthread_cell
+from std.Option use none
+
+abbrev pub content_in : (cell : Value) → Value
+content_in v = first_value (values_in (first_value (values_in v)))
+
+-- Its owner has a T, on any thread. Behind a `&`, only the thread that holds the `&` can open it.
+abbrev pub definition : ⦃D : Declarations⦄ → Concrete → Name → Definition
+definition c T = record {
+  owned = λ _ v. fsome Model λ m. fown T m (content_in v);
+  lent = λ β _ p.
+      let content = field_pointer c 0 0 p in
+      fgiven (IsPlace c p) (
+        fhere λ thread.
+          fthread_cell thread content.address (fborrow β (fsome Model λ m. fplace T m content)));
+  pinned = none;
+}

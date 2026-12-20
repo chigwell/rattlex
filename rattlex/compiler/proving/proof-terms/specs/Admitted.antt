@@ -1,0 +1,23 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the generator asks of a body that it is given.
+
+from Rattlex.known.specs.Handles use items_of, local_of
+from Rattlex.known.types use items-handles-Body as Body
+from Rattlex.types.specs.Closure.Closed use sort_at
+from Rattlex.types.specs.Layout.Lookup use Items
+from Rattlex.types.specs.Types.ItemHeader use Header
+from Rattlex.types.types use closed-Sort as Sort
+from RattlexLemmas.Quantifiers use All
+from std.List use List
+from std.Option use some as Some
+from std.Path use ◌≡◌
+
+mod _ (items : Items) where
+  -- Each of a function's own items stands for a type of the crate.
+  abbrev pub AreCopies : (local : List Header) → Type 0
+  AreCopies = All λ (it : Header). sort_at items it.path.id ≡ Some Sort.Data
+
+  abbrev pub IsAmong : Body → Type 0
+  IsAmong body = (items_of body ≡ items) × AreCopies (local_of body)

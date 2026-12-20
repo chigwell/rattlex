@@ -21,7 +21,7 @@
 //! `open◌close`, or a word before one, `quote {◌}` ([`shape`]), whose hole holds raw text, not an antt term.
 //!
 //! ```text
-//! use Rattle.hello.copy_in.{syntax ⟦◌⟧, function, spec}
+//! use Rattlex.hello.copy_in.{syntax ⟦◌⟧, function, spec}
 //! lemma : … ⟦len⟧ … ⟦*src⟧ …
 //! ```
 //!
@@ -714,8 +714,8 @@ fn root_of(module: &str) -> &str {
 /// - how a group was checked: whether it was installed from a record ([`Submitted::installed`]), and what its reports say of records, memory and the
 ///   clock ([`Submitted::reports`]).
 pub trait Plugin: Send + Sync {
-    /// The root it owns: one segment of a module name, `Rattle`. It is the name of a library, which the host's project lists
-    /// with [`crate::project::Source::Plugin`] for its source, and every module of that library, `Rattle` and `Rattle.…`, is
+    /// The root it owns: one segment of a module name, `Rattlex`. It is the name of a library, which the host's project lists
+    /// with [`crate::project::Source::Plugin`] for its source, and every module of that library, `Rattlex` and `Rattlex.…`, is
     /// the plug-in's to supply. It must not change.
     fn root(&self) -> &str;
 
@@ -743,7 +743,7 @@ pub trait Plugin: Send + Sync {
     /// The children of the module `name` (dotted, beginning with the root; the root itself is the library's root module):
     /// what the `mod` lines of a file's header say. A module is there because its parent declares it, and a child that is not
     /// `pub` can be named by its parent and the modules below that, and by nobody else: by a `use` line, by a path in a file's text,
-    /// and by an import that is stated for a module ([`PluginModule::built`]). Of a path `Rattle.a.b.c` the module is the
+    /// and by an import that is stated for a module ([`PluginModule::built`]). Of a path `Rattlex.a.b.c` the module is the
     /// longest beginning to which children lead, step by step, from the root.
     ///
     /// `Some`: these are its children, all of them. (A `mod` line in its text is then allowed if the child can be had, and

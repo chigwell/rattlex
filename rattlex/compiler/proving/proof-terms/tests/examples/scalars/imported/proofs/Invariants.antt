@@ -1,0 +1,13 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattlex.imported.crate.given use double-given
+from Rattlex.imported.crate.proofs.Double.Progress use IsOnTheWay
+
+abbrev pub double {𝓁} : double-given {𝓁, _}
+double = record {
+  loop-left = λ now. IsOnTheWay now.args.count now.left now.sum;
+  loop-left-measure = λ now. now.left;
+}

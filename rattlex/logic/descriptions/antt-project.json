@@ -1,0 +1,23 @@
+{
+  "name": "RattlexDescriptions",
+  "mounts": {
+    "RattlexAssertions": "../assertions",
+    "RattlexDenotation": "../semantics/denotation",
+    "RattlexGuarantees": "../guarantees",
+    "RattlexIeee": "../semantics/ieee",
+    "RattlexIntegers": "../semantics/integers",
+    "RattlexLanguage": "../semantics/language",
+    "RattlexLinuxInputs": "../linux/inputs",
+    "RattlexMachine": "../semantics/machine",
+    "RattlexOwnership": "../ownership",
+    "RattlexSpecs": "../specs",
+    "RattlexTriples": "../triples",
+    "native": "../../antt/lib/native",
+    "std": "../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

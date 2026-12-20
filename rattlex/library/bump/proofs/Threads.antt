@@ -1,0 +1,23 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What each `Send` or `Sync` type owns and lends names no thread.
+from RattlexGenerated.Prelude use ThisTarget
+mod Threads {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattlex.bump.crate.goals {𝓁} as goals
+from Rattlex.bump.specs use no_backing
+from Rattlex.core.specs.Unsafe.Allocator.Receipt use book
+from Rattlex.core.specs.Unsafe.Allocator.Static use backing_of
+from Rattlex.core.specs.Lemmas.Threads.Threadless {𝓁} use in_core
+from RattlexLanguage.Value use Value, ptr
+from RattlexOwnership.Marking {𝓁} use Threadless
+from RattlexOwnership.Model use Model
+from RattlexTypes.Rules.Threadless {𝓁} use by_shape
+
+pub Chunks-threads-by_hand : goals.Chunks-threads
+unfolding book
+Chunks-threads-by_hand D K a =
+    let instance declarations = D in
+    let backing : (m : Model) (v : Value) → Threadless K (backing_of no_backing m v) =
+      λ _. elim [ ptr _ ↦ hlevel by_shape | _ ↦ hlevel by_shape ] in
+    (hlevel (by_shape, backing), hlevel (by_shape, in_core), hlevel (by_shape, backing))

@@ -1,0 +1,11 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, ◌>>=◌
+from Rattlex.encoding.specs.Primitives use list_of
+from Rattlex.object.specs.Formats.ItemDefinition use format as format_of_Definition
+from Rattlex.object.specs.Types.Batch use Batch as Of-Batch
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Batch
+format = list_of format_of_Definition

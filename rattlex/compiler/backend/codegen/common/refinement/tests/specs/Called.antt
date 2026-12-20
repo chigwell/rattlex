@@ -1,0 +1,42 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What it is for the refutations' premise to be met.
+
+from Rattlex.layout.specs.Layouts use IsFor
+from Rattlex.mir.specs.Items use function_of
+from Rattlex.o3_interface.specs.Compiled use Input
+from Rattlex.o3_refinement_tests.specs.Effects use clobbering_code, fence_once, only_returns
+from Rattlex.o3_refinement_tests.specs.Subtract use
+    aborting_code, code, spinning_code, subtract, swapped_code
+from Rattlex.o3_refinement_tests.specs.Witness use Call
+from Rattlex.object.specs.Code use Code
+from RattlexFunction.Operations use number
+from RattlexLanguage.Syntax use Function, FunctionId, u64
+from RattlexLanguage.Target use x86_64
+from RattlexLanguage.Types use Declarations
+from RattlexLanguage.Value use Value
+from std.List use List, [], ◌∷◌
+from std.Option use none
+from std.Path use ◌≡◌
+
+abbrev pub no_declarations : Declarations
+no_declarations = record {
+  target = x86_64;
+  limits = record { max_type_depth = 128 };
+  types = λ _. none;
+  impls = λ _. none;
+  any_trait = 0;
+  thread_locals = λ _. none;
+}
+
+abbrev pub IsCalled : Function → List Value → Code → Type 1
+IsCalled f arguments loaded =
+    (input : Input)
+    → function_of input.function ≡ f
+    → IsFor input.layouts no_declarations f.generics
+    → ((id : FunctionId) → input.known id ≡ none)
+    → (it : Call f arguments loaded) × (it.input ≡ input)
+
+abbrev pub Subtracts : Code → Type 1
+Subtracts = IsCalled subtract [ number u64 5, number u64 3 ]

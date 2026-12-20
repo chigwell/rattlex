@@ -201,7 +201,7 @@ impl Plugin for Texts {
         Ok(())
     }
     fn children(&self, name: &str) -> Option<Vec<crate::session::Child>> {
-        // (of a library that is not at hand nothing is stated, as by Rattle's plug-in for such a crate)
+        // (of a library that is not at hand nothing is stated, as by Rattlex's plug-in for such a crate)
         if self.modules.is_empty() {
             return None;
         }

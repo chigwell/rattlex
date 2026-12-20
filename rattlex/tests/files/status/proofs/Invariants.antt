@@ -1,0 +1,11 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattlex.status.crate.given use is_directory-given
+from Rattlex.status.specs use Any
+from Rattlex.std.specs.Lemmas.Fs use ghost_for
+
+abbrev pub is_directory {𝓁} : is_directory-given {𝓁}
+is_directory = record { File-ghosts = record { allows = ghost_for Any } }

@@ -1,0 +1,16 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Places {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌
+from Rattlex.layout.specs.Internal.Functions use IsCurrent
+use Rattlex.to_mid.crate.given {𝓁} as goal
+from Rattlex.to_mid.specs.Internal.Typing use shape_at_end
+from RattlexLemmas.Options use IfSome
+
+abbrev pub typing-places-follow : goal.typing-places-follow-given {0}
+typing-places-follow = record {
+  loop-projection =
+      λ now. IfSome (shape_at_end now.end) (IsCurrent now.args.context.now.layouts.now);
+}

@@ -708,7 +708,7 @@ enum Layout {
     /// In the directory of the runs without the flag, as antt's own command does.
     OneDirectory,
     /// In a directory of their own, of the same name with `-holes` after it. That of the runs without the flag is a directory below it, which they read and never write. A run without
-    /// the flag never looks into theirs. (A host's layout: Rattle's.)
+    /// the flag never looks into theirs. (A host's layout: Rattlex's.)
     TwoFolders,
 }
 

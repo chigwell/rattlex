@@ -1,0 +1,27 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What a `&Queue` holds names no thread.
+from RattlexGenerated.Prelude use ThisTarget
+mod Sync {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattlex.tasks.crate.goals {𝓁} as goals
+from Rattlex.tasks.specs.Jobs use Holder, a_task, a_worker, the_caller
+from Rattlex.tasks.specs.Queue use holder_in, names_from
+from Rattlex.tasks.specs.Workers use Names, fholder
+from RattlexOwnership.Lifetime use Lifetime
+from RattlexOwnership.Marking {𝓁} use Threadless
+from RattlexOwnership.Model use right_of
+from RattlexTypes.Rules.Threadless {𝓁} use by_shape, in_both
+
+pub Queue-threads-by_hand : goals.Queue-threads
+Queue-threads-by_hand D K a =
+    let instance declarations = D in
+    let holder = λ (q : Names) (who : Holder) (β : Lifetime).
+      elim who as (λ it. Threadless K (fholder q it β)) [
+        | a_worker ↦ hlevel by_shape
+        | the_caller ↦ hlevel by_shape
+        | a_task _ ↦ hlevel by_shape
+      ] in
+    (hlevel by_shape,
+      λ β m _. in_both _ _ (hlevel by_shape) (holder (names_from (right_of m)) (holder_in m) β),
+      hlevel by_shape)

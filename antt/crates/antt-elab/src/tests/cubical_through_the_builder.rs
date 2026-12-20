@@ -1650,7 +1650,7 @@ fn the_ported_predicate_transformers_by_import() {
 }
 
 /// A library of the front end's own over the port and over antt's own library, which is named `std`: here
-/// that library's modules are `std.Identity`, `std.Path` and so on. Rattle's own unit is named `std` too.
+/// that library's modules are `std.Identity`, `std.Path` and so on. Rattlex's own unit is named `std` too.
 /// The text's first module is `std.Prelude`, which is none of antt's: no module of the text can have the
 /// name of one that the import lines load.
 const OVER_THE_PORT_AND_THE_LIBRARY: Home = Home {
@@ -1703,9 +1703,9 @@ const SHARES: &str = "
   (fn q (tuple (proj 0 (PosShare.mem_left_op_right q)) (path_to_id (proj 1 (PosShare.mem_left_op_right q))))))
 ";
 
-/// The entry is opened the way Rattle opens its own: it records, installs on the caller's grant, allows
-/// holes, and holds several modules, named as Rattle names a file's module. But it has import lines, and
-/// Rattle's has none.
+/// The entry is opened the way Rattlex opens its own: it records, installs on the caller's grant, allows
+/// holes, and holds several modules, named as Rattlex names a file's module. But it has import lines, and
+/// Rattlex's has none.
 #[test]
 fn the_ported_tree_share_laws_by_the_inductive_identity_fresh_and_from_records() {
     let run = |text: &str, earlier: &[ModuleRecords]| {

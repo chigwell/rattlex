@@ -4,7 +4,7 @@
 //! The incremental oracle's edits, made under a HOST.
 //!
 //! `crates/antt/tests/incremental_oracle.rs` holds a cached check to a fresh one after each of some sixty kinds of edit, over FILES. A host, such as
-//! Rattle, builds its modules through the surface builder, places what it builds as it likes, and leans on the same cache: on the
+//! Rattlex, builds its modules through the surface builder, places what it builds as it likes, and leans on the same cache: on the
 //! records of its groups. That oracle has no host, and cannot have one: what turns a text into calls of the builder is this crate's own test
 //! code (`tests/build.rs`, `tests/entry.rs`). So the edits come here, as data: the oracle writes every edit of its `incr` fixture to the
 //! fixture's `EDITS.jsonl`, and holds that file to what it would write today (`the_edits_of_the_fixture_are_written_down`).
@@ -279,7 +279,7 @@ fn every_third_edit_with_one_ticket_for_each_group() {
     the_edits_under_a_host(AtTickets::One, 3);
 }
 
-/// An author's right sides under a host's signatures and patterns: Rattle's shape.
+/// An author's right sides under a host's signatures and patterns: Rattlex's shape.
 #[test]
 #[ignore = "a minute or more: devloop.sh runs it without --landing"]
 fn every_third_edit_with_written_bodies_under_tickets() {

@@ -24,7 +24,7 @@
 //! [`antt_terms`]: ../antt_terms/index.html
 
 // (Cargo's lint table says so too, for the whole workspace. A build that does not go through Cargo never reads that table,
-// and Rattle's Bazel build compiles this crate.)
+// and Rattlex's Bazel build compiles this crate.)
 #![forbid(unsafe_code)]
 // (these macros panic when a write fails: a line for standard error goes through `report::say`)
 #![cfg_attr(

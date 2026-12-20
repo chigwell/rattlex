@@ -7,7 +7,7 @@ sha=${1:?commit required}
 # One bootstrap at a time, independent of SSH and Actions job lifetimes.
 exec 9</usr/local/libexec/rattle-build.lock
 flock 9
-archive=rattle-linux-x86_64.tar.gz
+archive=rattlex-linux-x86_64.tar.gz
 if [[ -f $archive ]]; then exit 0; fi
 
 work=$(mktemp -d "$PWD/work.XXXXXXXX")
@@ -23,21 +23,21 @@ git checkout --quiet --detach "$sha"
 test "$(git rev-parse HEAD)" = "$sha"
 
 (cd antt && rustup target add x86_64-unknown-linux-musl && rustc --version)
-(cd rattle && JOBS=9 ./bootstrap.sh)
-test -x rattle/build/rattle
-cmp rattle/build/stage4/rattle rattle/build/stage5/rattle
-cmp rattle/build/stage5/rattle rattle/build/rattle
-rattle/build/rattle --help >/dev/null
-install -Dm755 rattle/build/rattle "$work/package/rattle"
+(cd rattlex && JOBS=9 ./bootstrap.sh)
+test -x rattlex/build/rattlex
+cmp rattlex/build/stage4/rattlex rattlex/build/stage5/rattlex
+cmp rattlex/build/stage5/rattlex rattlex/build/rattlex
+rattlex/build/rattlex --help >/dev/null
+install -Dm755 rattlex/build/rattlex "$work/package/rattlex"
 printf '%s\n' "$sha" > "$work/package/COMMIT"
 # Carry the project's and dependencies' notices with the standalone compiler.
 mkdir "$work/package/licenses"
-find antt rattle x86-model -type f \( -iname 'license*' -o -iname 'licence*' \
+find antt rattlex x86-model -type f \( -iname 'license*' -o -iname 'licence*' \
     -o -iname 'notice*' -o -iname 'copyright*' -o -iname 'copying*' \) -print0 |
     xargs -0 -r cp --parents -t "$work/package/licenses"
 cp LICENSE NOTICE "$work/package/"
 tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 -C "$work/package" \
-    -czf "$work/$archive" rattle COMMIT LICENSE NOTICE licenses
+    -czf "$work/$archive" rattlex COMMIT LICENSE NOTICE licenses
 cd "$STATE_DIRECTORY"
 mv -T "$work/$archive" "$archive"
 sha256sum "$archive"

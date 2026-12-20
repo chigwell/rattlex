@@ -1,0 +1,5 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+pub use Rattlex.core.specs.Numbers.Writing as writing
+pub use Rattlex.std.specs.Debug as debug

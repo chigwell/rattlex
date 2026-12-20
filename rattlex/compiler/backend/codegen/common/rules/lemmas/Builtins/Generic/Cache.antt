@@ -1,0 +1,43 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Reading a word of the cache.
+
+from Prim.Native.Nat use ℕ
+use Rattlex.mid.specs.Graph as Mid
+from Rattlex.mid.specs.Graph use Code
+from Rattlex.mid.specs.Meaning use operand
+from Rattlex.mid.types use Operand
+from Rattlex.o3_interface.specs.Lowered use MirState
+from Rattlex.o3_interface.specs.Names use atomic, atomic_load
+from Rattlex.o3_rules.specs.Lemmas.Builtins.Generic.Words use Claim, FindsSure, executable
+from Rattlex.o3_rules.specs.Lemmas.Builtins.Operating use IsFresh, mid_access
+use Rattlex.o3_rules.specs.Lemmas.Reading.Builtins.Generic.Cache as Reading
+pub from Rattlex.o3_rules.specs.Lemmas.Reading.Builtins.Generic.Cache use filled_is_loaded, past_slot
+from Rattlex.o3_rules.specs.Lemmas.Reading.Mid use mid_obeys
+pub from Rattlex.o3_tracking.specs.Builtins.Finding use LoadsFilled, MayHold, ReadsCache
+from Rattlex.o3_tracking.specs.Known use Known, Run
+from Rattlex.o3_tracking.specs.Within use Taken
+from RattlexFunction.Cache use no_updates
+from RattlexMachine.Thread use Computation
+from RattlexTables.Executable use IsPlaced
+from std.List use [], ◌∷◌
+from std.Path use ◌≡◌
+
+pub is_placed : (it : Run) → IsPlaced (executable it)
+is_placed it = (it.call.scene.host.has_table_runtime.data_agree.are_tables _ no_updates).is_placed
+
+pub reads_cache :
+    {it : Run} {taken : Taken} {known : Known} {now : MirState} {tree : Computation}
+    (number register : ℕ) (pointer : Operand) (at : ℕ) (Holds : Claim) (to : Code)
+    → (it.call.scene.names.callee number).action ≡ atomic atomic_load 8
+    → IsFresh it taken register
+    → FindsSure it taken
+        (Mid.call number [ pointer ] [ register ] ∷ to.0, to.1)
+        to known now tree
+        (λ regs _. (operand regs pointer ≡ at) × MayHold it now.tables.view at Holds)
+        (Operand.Reg (record { id = register }))
+        Holds
+reads_cache {it} {taken} number register pointer at Holds to is_action fresh =
+    Reading.reads_cache number pointer _ at Holds is_action
+      (mid_access it taken number [ pointer ] (record { id = register }) 8 to fresh)

@@ -1,0 +1,27 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The parts of a statement that gives a local what an intrinsic gives.
+
+from Rattlex.mid.specs.Graph use Code
+from Rattlex.mid.types use Operand
+from Rattlex.o3_tracking.specs.Known use Run
+use Rattlex.o3_tracking.specs.Reading.Builtins.Assigning as Reading
+pub from Rattlex.o3_tracking.specs.Reading.Builtins.Assigning use TakeWords
+from Rattlex.o3_tracking.specs.Statements use reader_of
+from Rattlex.o3_tracking.specs.Within use Taken
+from RattlexDenotation.Context use Action
+from RattlexDenotation.Operations use Call, Op
+use RattlexLanguage.Syntax as Mir
+from RattlexLanguage.Syntax use Intrinsic, Local
+from RattlexLanguage.Value use Value
+from RattlexTrees.Node use ◌⊕◌
+from RattlexTrees.Tree use Tree
+from std.List use List
+from std.Option use Option
+
+abbrev pub running : Run → Intrinsic → List Mir.Operand → Option Action → Tree (Op ⊕ Call) Value
+running it = Reading.running (reader_of it)
+
+abbrev pub SetsFromWord : Run → Taken → (from to : Code) → Local → (word : Operand) → Type 0
+SetsFromWord it = Reading.SetsFromWord (reader_of it)

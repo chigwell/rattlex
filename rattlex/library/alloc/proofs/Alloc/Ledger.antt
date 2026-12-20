@@ -1,0 +1,83 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- `Global`'s ledger.
+from RattlexGenerated.Prelude use ThisTarget
+mod Ledger {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ
+use Rattlex.alloc.contracts {𝓁} as contracts
+use Rattlex.alloc.crate.goals {𝓁} as goals
+use Rattlex.alloc.crate.invariants {𝓁} as invariants
+use Rattlex.alloc.mir
+from Rattlex.alloc.specs.Heap use Rest, backing, ledger, ledger_static
+use Rattlex.alloc.types {𝓁} as types
+from Rattlex.core.specs.Lemmas.Unsafe.Allocator.Static {𝓁} use HasLedger, ledger_starts
+from Rattlex.core.specs.Lemmas.Steps.Wrappers {𝓁} use without_parameters
+from RattlexAssertions.Assertion {𝓁} use Resources
+from RattlexContracts.Threads.Start {𝓁} use HasStatic
+from RattlexDescriptions.Crate {𝓁} use as_described
+from RattlexDescriptions.Derived {𝓁} use arguments_of
+from RattlexDescriptions.Use {𝓁} use Basics, Use, UsesHold, marker_rule, mir_type
+from RattlexGenerated.Linking {𝓁} use static_use
+from RattlexLanguage.Types use no_args
+from RattlexOwnership.Model use nil
+from RattlexOwnership.Name {𝓁} use concrete_of
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexSep.Places.Offsets {𝓁} use first_field
+from RattlexSep.Places.Typing use declared_variants
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Marking {𝓁} use always
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use itself
+from RattlexTyping.Givens use find_use, key_of_use, use_among
+from std.List use List
+from std.Option use Option, some
+from std.Path use refl, ◌≡◌
+
+abbrev pub ledger_layout : Use
+ledger_layout = mir_type types.alloc-Ledger-head.id mir.alloc-Ledger
+
+abbrev pub ledger_markers : Use
+ledger_markers = marker_rule types.alloc-Ledger-head.id always
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  abbrev pub HasOurs : Type (𝓁 + 2)
+  HasOurs =
+      HasLedger ledger_static backing (concrete_of Rest) types.alloc-Ledger-head.id
+        (arguments_of Rest)
+
+  -- In these two, the equation is `refl`.
+  pub ledger_used : (G : Basics) (callees : ℕ) (uses : List Use)
+      → UsesHold G callees uses
+      → ◌≡◌ {A = Option Use × Option Use × Option Use}
+          (find_use (key_of_use contracts.alloc-Ledger-ownership) uses,
+            find_use (key_of_use ledger_layout) uses, find_use (key_of_use ledger_markers) uses)
+          (some contracts.alloc-Ledger-ownership, some ledger_layout, some ledger_markers)
+      → HasOurs
+  ledger_used G callees uses hold e = record {
+    means =
+        without_parameters types.alloc-Ledger-head (λ _. ledger)
+          (use_among G callees uses hold contracts.alloc-Ledger-ownership λ i. (e i).0);
+    fields =
+        declared_variants (use_among G callees uses hold ledger_layout λ i. (e i).1).lower no_args
+          refl;
+    can_own = λ _ _ _. itself;
+    is_send = λ i.
+        ((use_among G callees uses hold ledger_markers λ j. (e j).2).as_item (concrete_of Rest)
+          (arguments_of Rest) i).is_send;
+  }
+
+  pub ledger_listed : (G : Basics) (callees : ℕ) (uses : List Use)
+      → UsesHold G callees uses
+      → let it = static_use (as_described invariants.alloc-LEDGER) in
+        find_use (key_of_use it) uses ≡ some it
+        → HasStatic ⦃G = G.runtime.globals⦄ ledger_static Rest nil
+  ledger_listed G callees uses hold e = record {
+    listed = (use_among G callees uses hold (static_use (as_described invariants.alloc-LEDGER)) e).found;
+  }
+
+  pub alloc-LEDGER-by_hand : goals.alloc-LEDGER
+  alloc-LEDGER-by_hand G callees uses =
+      let it = ledger_used G callees goals.alloc-LEDGER-uses uses refl in
+      let is_declared = use_among G callees goals.alloc-LEDGER-uses uses ledger_layout refl in
+      ledger_starts it (λ laid. first_field laid it.fields is_declared.lower refl) _

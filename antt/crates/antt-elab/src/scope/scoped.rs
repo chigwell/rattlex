@@ -556,7 +556,7 @@ impl<'a> Toks<'a> {
     }
 
     /// The binder `id` in words, for a message to whoever built the tree: "named at byte 12 of this
-    /// text", "named `x`, a name Rattle generated, anchored at bytes 3..9".
+    /// text", "named `x`, a name Rattlex generated, anchored at bytes 3..9".
     pub(crate) fn described(&self, id: BinderId) -> String {
         match (id.unwritten_number()).and_then(|n| self.toks.nth_generated(n)) {
             Some(g) => {

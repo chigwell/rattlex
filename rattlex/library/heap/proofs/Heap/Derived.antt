@@ -1,0 +1,142 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The `Drop` that `Heap` derives, which drops only the pointer.
+from RattlexGenerated.Prelude use ThisTarget
+mod Derived {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattlex.core.contracts {𝓁} as core
+from Rattlex.core.specs.Lemmas.Steps.ByHand {𝓁} use
+    callee_floor, calls_down, nth_pointer, passing_in, scalar_owned, with_plain
+from Rattlex.core.specs.Lemmas.Threads.Cells {𝓁} use in_cell, struct_fields
+from Rattlex.core.specs.Lemmas.Steps.Entering {𝓁} use entered, passed_on
+from Rattlex.core.specs.Lemmas.Steps.Invoking use invoking
+from Rattlex.core.specs.Lemmas.Steps.Unlimited {𝓁} use implementing_plain
+from Rattlex.core.specs.Lemmas.Steps.Wrappers {𝓁} use known_struct
+from Rattlex.core.specs.Lemmas.Written use with_clause
+use Rattlex.core.types {𝓁} as core_types
+use Rattlex.heap.contracts {𝓁} as contracts
+use Rattlex.heap.crate.goals {𝓁} as goals
+from Rattlex.heap.crate.proofs.Heap.Cell {𝓁} use CellType, HeapType
+use Rattlex.heap.crate.src
+from RattlexAssertions.Assertion {𝓁} use Resources
+from RattlexAssertions.Shares use whole
+from RattlexContracts.Forms.Facts use by_fact
+from RattlexContracts.Proofs.Parts {𝓁} use known_part_is
+from RattlexContracts.Steps {𝓁, 𝓁} use leaving
+from RattlexContracts.Witness {𝓁} use unpinned
+from RattlexDescriptions.Derived {𝓁} use arguments_of
+from RattlexDescriptions.Use {𝓁} use copy_impl
+from RattlexLanguage.Syntax use Ty
+from RattlexLanguage.Types use to_args, witness_of
+from RattlexLanguage.Value use Pointer, Value, ptr
+from RattlexOwnership.Model use nil
+from RattlexOwnership.Place {𝓁} use points
+from RattlexOwnership.Proofs.Lifetime use ⊑_static
+from RattlexOwnership.References use scalar_model
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexOwnership.Source {𝓁} use pointer_source
+from RattlexOwnership.Values use field_pointer, raw_pointer_type
+from RattlexSep.Obtaining use learn
+from RattlexSep.Places.Fields {𝓁} use points_fields, rooms_room
+from RattlexSep.Places.Laws {𝓁} use points_place, points_typed
+from RattlexSep.Statements.Effects {𝓁} use addressing, known_variant
+from RattlexSep.Statements.Steps {𝓁} use returning
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Markers {𝓁} use IsCopy, IsScalar, Preserves, by_listed, or_no_impl, unconditional
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use alone, along, first, itself, mono, ◌⨾◌
+from RattlexSpecs.Proofs.SepObtaining use obtain
+from RattlexSpecs.Proofs.SepQuantifiers use choosing
+from RattlexSpecs.Proofs.SepScript {𝓁} use have, ◌>>=◌, ◌>>◌
+from RattlexStatements.Proofs.Calls {𝓁} use by_impl, called, declared_at, known_by
+from RattlexStatements.Use {𝓁} use calls_function
+from RattlexTypes.Lifetime use ⊑_meet
+from RattlexTypes.Pin {𝓁} use pin
+from RattlexTypes.Rules.Ownership {𝓁} use pack
+from RattlexTyping.Givens {𝓁} use use_among
+from std.List use [], ◌∷◌
+from std.Option use none
+from std.Path use ap, refl, subst, sym, ◌∙◌
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  pub Current-impl-Drop-drop-by_hand : goals.Current-impl-Drop-drop
+  Current-impl-Drop-drop-by_hand G B x uses _ _ =
+      let has = use_among G B.callees goals.Current-impl-Drop-drop-uses uses in
+      let K = known_by G B.callees goals.Current-impl-Drop-drop-uses uses in
+      let Raw = pointer_source Ty.raw_pointer in
+      let Cell = core_types.cell-UnsafeCell-name Raw.name in
+      let is_copy : IsCopy G.markers Raw.name =
+        subst (λ o. Preserves (IsCopy G.markers) (or_no_impl o))
+          (has (copy_impl 0 λ _. unconditional IsScalar) refl).found
+          (λ _ covers parts. record {
+            steps = by_listed 0 λ i. (parts i).steps;
+            derives = (covers, λ i. (parts i).derives);
+          })
+          Raw.name (record { lower = (refl, refl) }) λ i. absurd i in
+      let drop_raw = core.ops-impl-Drop-for-T-drop-contract {𝓁, 𝓁} in
+      let drop_cell = core.cell-UnsafeCell-impl-Drop-drop-contract in
+      let drops_raw =
+        called G drop_raw (record { T = Raw }) (callee_floor B 0)
+          (has (calls_function drop_raw) refl) tt (record { satisfied = by_fact is_copy }, tt) in
+      let say_plain = core.ops-impl-Drop-for-T-drops_nothing-contract {𝓁, 𝓁} in
+      let says_plain =
+        called G say_plain (record { T = Raw }) (callee_floor B 0)
+          (has (calls_function say_plain) refl) tt (record { satisfied = by_fact is_copy }, tt) in
+      implementing_plain src.Current-impl-Drop-drop []
+        contracts.Current-impl-Drop-drop-contract none B x K refl refl
+        λ no_limit g τ t _ suits. do
+          let instance unlimited = no_limit
+          let instance calm = entered B t suits
+          let p = nth_pointer g.0.values 0
+          let q = field_pointer HeapType 0 0 p
+          let only = known_variant {types = [ CellType ]} K HeapType 0 refl
+          v ←
+              obtain "pre"
+                (first _ ⨾ first _ ⨾ unpinned _ _ _ p (has contracts.Current-ownership refl) λ _. refl)
+          typed ← learn [ "pre" ] (first _ ⨾ points_typed _ _ _ v)
+          is_place ← learn [ "pre" ] (first _ ⨾ points_place _ _ _ v)
+          let cell = struct_fields (known_struct {types = [ CellType ]} K HeapType refl) typed
+          let inside =
+              struct_fields (known_struct {types = [ raw_pointer_type ]} K CellType refl) cell.2.0
+          let raw = inside.0.0
+          let m = scalar_model raw
+          have [ "pre" ] [ "cell", "padding" ] (
+              first _
+              ⨾ along (points HeapType whole p) (sym (ap (in_cell HeapType) inside.1 ∙ cell.1))
+              ⨾ points_fields whole p only (in_cell CellType raw, tt))
+          have [] [ "raw" ] (
+              choosing _ (raw, refl) (scalar_owned G Ty.raw_pointer raw)
+              ⨾ pack m (in_cell CellType raw) (has core.cell-UnsafeCell-ownership refl) CellType
+                  (arguments_of Cell))
+          addressing refl is_place
+          let w = witness_of _ (to_args [ raw_pointer_type ])
+          _ ←
+              invoking τ t
+                (declared_at B.wanted (
+                  called G drop_cell
+                    (record {
+                      T = Raw;
+                      T-Drop-witness = w;
+                      T-Drop = core.ops-impl-Drop-for-T-members Pointer;
+                    })
+                    (callee_floor B 1) (has (calls_function drop_cell) refl) tt
+                    (record {
+                      satisfied = by_fact (known_part_is K w 0 raw_pointer_type refl);
+                    },
+                      (by_impl G B.wanted.is_total K w _ 0 drops_raw refl,
+                        (by_impl G B.wanted.is_total K w _ 1 says_plain refl, tt)))))
+                (passing_in [] [ m ] [ ptr q ]) [ "cell", "raw" ] "post" refl
+                (⊑_meet ⊑_static ⊑_static) (passed_on B t _ suits) (calls_down B 2)
+                (choosing _ (in_cell CellType raw) itself
+                  ⨾ pin Cell m q
+                  ⨾ alone
+                  ⨾ with_plain λ _. (tt, λ _. ((λ _. tt, tt), tt), grind, tt))
+          _ ← obtain "post" itself
+          have [ "post", "padding" ] [ "room" ]
+              (mono (first _ ⨾ first _) itself ⨾ rooms_room p only)
+          returning refl
+          leaving [ "room" ] refl (
+              choosing _ nil
+                (alone
+                  ⨾ mono itself (scalar_owned G _ Value.unit)
+                  ⨾ with_clause λ _. tt))

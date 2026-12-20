@@ -1223,7 +1223,7 @@ fn a_library_of_lines_alone_decides_what_of_two_others_can_be_named() {
 }
 
 /// A whole path in a term leads into a plug-in's module with no `use` line, and is held to what a `use` line is held to. The
-/// libraries declare one another as Rattle's driver has it: `Specs` declares nothing, `Proofs` declares `Specs`. So a proof names a spec by its path,
+/// libraries declare one another as Rattlex's driver has it: `Specs` declares nothing, `Proofs` declares `Specs`. So a proof names a spec by its path,
 /// and a spec names no proof. A child that is not `pub` is open below its parent alone. And the checked file of a text that names a plug-in's item by
 /// a path alone is held to that module: it is kept while the module stands, and read again when the item goes.
 #[test]

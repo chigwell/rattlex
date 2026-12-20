@@ -1,0 +1,18 @@
+{
+  "name": "RattlexAssemblerSpecs",
+  "mounts": {
+    "Rattlex.assembler.specs": ".",
+    "Rattlex.base.specs": "../base",
+    "Rattlex.object.specs": "../object",
+    "std": "../../../antt/lib",
+    "native": "../../../antt/lib/native",
+    "Rattlex.assembler.types": "../assembler_types",
+    "RattlexLemmas": "../lemmas",
+    "RattlexIntegers": "../../../logic/semantics/integers"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

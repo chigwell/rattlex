@@ -1,0 +1,25 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+from Rattlex.scoped.contracts {𝓁} use seven-contract
+from Rattlex.scoped.crate.given {𝓁} use seven-given
+from Rattlex.scoped.specs {𝓁} use will_be_seven
+from Rattlex.std.specs.Concurrency.Thread use handle_of
+from RattlexChecker.Starred {𝓁} use RestAfterCall
+from RattlexLanguage.Types use Declarations
+from RattlexOwnership.Formula {𝓁} use ftrue
+from std.Path use ◌≡◌
+
+abbrev pub seven : seven-given
+seven = record {
+  spawn-worker*-ensures = λ now. handle_of now.rest ≡ now.result;
+  join*-ensures = λ now. now.result ≡ 7;
+}
+
+abbrev pub seven-spawn-worker*-rest : ⦃D : Declarations⦄ → RestAfterCall seven-contract
+seven-spawn-worker*-rest _ _ = will_be_seven
+
+abbrev pub seven-join*-rest : ⦃D : Declarations⦄ → RestAfterCall seven-contract
+seven-join*-rest _ _ _ = ftrue

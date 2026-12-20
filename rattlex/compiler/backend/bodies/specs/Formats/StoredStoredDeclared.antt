@@ -1,0 +1,15 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Formats.ItemItemId use format as format_of_ItemId
+from Rattlex.encoding.specs.Formats.SharedSharedText use format as format_of_SharedText
+from Rattlex.mir.specs.Formats.StoredStoredDeclaration use format as format_of_StoredDeclaration
+from Rattlex.mir_library.types use stored-StoredDeclared as Of-StoredDeclared
+
+abbrev pub format : Format Of-StoredDeclared
+format = do
+  id ← format_of_ItemId
+  name ← format_of_SharedText
+  declaration ← format_of_StoredDeclaration
+  return (record { id = id; name = name; declaration = declaration })

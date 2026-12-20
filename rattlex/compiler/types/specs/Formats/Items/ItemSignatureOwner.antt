@@ -1,0 +1,15 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Formats.ItemItemId use format as format_of_ItemId
+from Rattlex.encoding.specs.Formats.U32 use format as format_of_u32
+from Rattlex.encoding.specs.Primitives use one_of
+from Rattlex.types.types use item-signature-Owner as Of-Owner, item-signature-Owner as Owner
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Owner
+format = one_of [ return Owner.Module,
+    do first ← format_of_ItemId; second ← format_of_u32; return (Owner.Trait first second),
+    do it ← format_of_ItemId; return (Owner.Impl it),
+    do it ← format_of_ItemId; return (Owner.Final it) ]

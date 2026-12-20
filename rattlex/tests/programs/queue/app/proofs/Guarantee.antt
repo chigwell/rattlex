@@ -1,0 +1,22 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the verdict claims. This fails if `main` loses a mark or a clause.
+from RattlexGenerated.Prelude use ThisTarget
+mod Guarantee ⦃this_target : ThisTarget⦄ where
+
+from Rattlex.app.contracts use main-guarantee
+from RattlexGuarantees.Guarantee use NoIo
+from std.Bool use false, true
+from std.Option use none
+from std.Path use refl, ◌≡◌
+
+its_claim {𝓁} : main-guarantee {𝓁} ≡ λ _. record {
+  always = NoIo;
+  ensures = λ status _. status ≡ 15;
+  may_panic = false;
+  total = none;
+  detaches = true;
+  limit = none;
+}
+its_claim = refl

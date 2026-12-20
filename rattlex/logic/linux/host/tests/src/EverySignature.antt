@@ -1,0 +1,22 @@
+-- What crates assume of each call is what Linux's table has.
+
+mod EverySignature {𝓁} where
+from Prim.Native.String use String
+from RattlexDescriptions.Linking.HostFacts {𝓁} use makes_system_call
+from RattlexDescriptions.Use {𝓁} use of_the_host
+from RattlexLanguage.Limits use CompilationConfig
+from RattlexLinux.Proofs use call_table
+from RattlexLinuxHost.Host {𝓁} use linux_host
+from RattlexLinuxHost.Proofs {𝓁} use known_linux
+from RattlexLinuxSignatures.Signatures use all_shapes, named
+from RattlexStatements.Linking.Programs {𝓁} use HostFact
+from std.List use drop, map
+from std.Path use refl, ◌≡◌
+
+every_signature : (limits : CompilationConfig)
+    → map (λ (it : String × _). makes_system_call it.0 (named it.0)) all_shapes
+      ≡ map
+          (λ (it : HostFact (linux_host limits)). of_the_host it.id it.Holds)
+          (drop 7 (known_linux limits).facts)
+unfolding call_table
+every_signature _ = refl

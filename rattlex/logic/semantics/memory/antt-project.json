@@ -1,0 +1,11 @@
+{
+  "name": "RattlexMemory",
+  "mounts": {
+    "RattlexIeee": "../ieee",
+    "RattlexIntegers": "../integers",
+    "RattlexLanguage": "../language",
+    "native": "../../../antt/lib/native",
+    "std": "../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

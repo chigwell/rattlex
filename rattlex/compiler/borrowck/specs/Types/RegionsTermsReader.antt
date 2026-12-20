@@ -1,0 +1,8 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.borrowck.specs.Types.Tables use Tables as Held0
+use Rattlex.borrowck.types
+
+abbrev pub Reader : Type 0
+Reader = types.regions-terms-Reader Held0

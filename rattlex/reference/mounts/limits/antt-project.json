@@ -1,0 +1,11 @@
+{
+  "name": "RattlexLimitsSpecs",
+  "mounts": {
+    "Rattlex.limits.specs": "."
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

@@ -32,7 +32,7 @@ python3 tools/limit-ladder/limit_ladder.py --cases
 
 `PROGRAM` is a build of AnTT; take one with debug assertions, since the texts meet AnTT in states that no other run reaches.
 Everything is written under `DIR`, which must lie outside the tree.
-A run first empties `DIR/control`, `DIR/rattle`, `DIR/choices` and `DIR/out`.
+A run first empties `DIR/control`, `DIR/rattlex`, `DIR/choices` and `DIR/out`.
 No run takes anything from a cache, and the tree is only read.
 
 | option | meaning |
@@ -45,7 +45,7 @@ No run takes anything from a cache, and the tree is only read.
 | `--every K` | `fixtures`: only every K-th fixture: a quick sample |
 | `--threads J` | `projects`: antt's `-j` (default 6) |
 | `--project DIR` | `projects`: one more project, which must be right and stand by itself; once for each |
-| `--rattle-logic DIR` | `projects`: the folder that holds the `antt-project.json` of Rattle's logic; default: what `ANTT_RATTLE_LOGIC` names; with neither, it is not swept |
+| `--rattlex-logic DIR` | `projects`: the folder that holds the `antt-project.json` of Rattlex's logic; default: what `ANTT_RATTLEX_LOGIC` names; with neither, it is not swept |
 
 With the defaults, all the runs of `projects` together may take `--jobs` times `--process-memory`, 96 GiB, and use `--jobs` times `--threads` threads.
 
@@ -72,8 +72,8 @@ Each is run as a fixture is, under fixed ladders of steps and memory. A limit ma
 
 ## What `projects` runs
 
-Whole projects that are right, by `antt check .` in the project's folder: `lib`, `lib/native`, `lib/native-text`, `port/cubical`, `port/collections`, `port/seplogic`, what `--project` names, and Rattle's logic.
-Rattle's project file names AnTT's libraries as `../antt/…`, so its texts are copied to `DIR/rattle/logic`, beside a link `antt` to the tree.
+Whole projects that are right, by `antt check .` in the project's folder: `lib`, `lib/native`, `lib/native-text`, `port/cubical`, `port/collections`, `port/seplogic`, what `--project` names, and Rattlex's logic.
+Rattlex's project file names AnTT's libraries as `../antt/…`, so its texts are copied to `DIR/rattlex/logic`, beside a link `antt` to the tree.
 
 Each is run at the default limits, where it must end in 0, and then under each rung of three ladders: `--memory-limit`, `--arena-nodes` and `--step-limit` (`RUNGS` in the script).
 AnTT refuses an `--arena-nodes` under 65536 as a usage error, so that is the lowest rung there.

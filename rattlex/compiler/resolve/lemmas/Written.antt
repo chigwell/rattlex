@@ -1,0 +1,22 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.resolve.specs.Steps.Contracts use IsStep
+from Rattlex.resolve.specs.Steps.Written use IsFound, IsFrame, IsNext, IsTask, Outcome
+from Rattlex.resolve.types use scope-written-Frame as Frame, scope-written-Task as Task
+from Rattlex.stack.specs.Machine use or_error
+from Rattlex.stack.types use step-Step as Step
+from Rattlex.types.specs.Layout.Lookup use Items
+from Rattlex.types.specs.Layout.Storage use Table
+from Rattlex.types.types use table-Ty as Ty
+from RattlexGenerated.Prelude use Err, Ok
+from std.Path use ◌≡◌
+
+pub step_or_error :
+    (items : Items) (table : Table) (next : Outcome (Step Task Frame (Outcome Ty)))
+    (step : Step Task Frame (Outcome Ty))
+    → step ≡ or_error next
+    → IsNext items table next
+    → IsStep IsTask IsFrame IsFound items table step
+step_or_error _ _ (Ok _) _ same is = rw same is
+step_or_error _ _ (Err _) _ same is = rw same is

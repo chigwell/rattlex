@@ -1,0 +1,8 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.recipes.specs.Types.Few use Few as Held0
+use Rattlex.recipes.types
+
+abbrev pub Ask : Type 0
+Ask = types.slots-Ask Held0

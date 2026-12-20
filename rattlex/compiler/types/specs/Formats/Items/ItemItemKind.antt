@@ -1,0 +1,22 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Primitives use one_of
+from Rattlex.types.specs.Formats.Definitions.Definition use format as format_of_Definition
+from Rattlex.types.specs.Formats.Items.ItemImpl use format as format_of_Impl
+from Rattlex.types.specs.Formats.Items.ItemSignature use format as format_of_Signature
+from Rattlex.types.specs.Formats.Items.ItemTrait use format as format_of_Trait
+from Rattlex.types.specs.Formats.TableTy use format as format_of_Ty
+from Rattlex.types.types use item-ItemKind as ItemKind, item-ItemKind as Of-ItemKind
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-ItemKind
+format = one_of [ do it ← format_of_Definition; return (ItemKind.Type it),
+  do it ← format_of_Trait; return (ItemKind.Trait it),
+    do it ← format_of_Impl; return (ItemKind.Impl it),
+    do it ← format_of_Signature; return (ItemKind.Function it),
+    do it ← format_of_Ty; return (ItemKind.Alias it),
+    do it ← format_of_Ty; return (ItemKind.Const it),
+    do it ← format_of_Ty; return (ItemKind.Static it),
+    do it ← format_of_Ty; return (ItemKind.ThreadLocal it) ]

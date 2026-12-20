@@ -1,0 +1,22 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+
+load("//bazel:proofs.bzl", "rattlex_logic")
+load("//bazel:rules.bzl", "rattlex_library")
+
+# The checks run small programs, and close theorems about them, with the logic's own test libraries.
+rattlex_logic(
+    name = "logic",
+    libraries = {
+        "//logic/semantics/language/tests": "RattlexLanguageTests",
+        "//logic/semantics/machine/tests": "RattlexMachineTests",
+        "//logic/contracts/tests": "RattlexContractsTests",
+    },
+)
+
+rattlex_library(
+    name = "allocator",
+    logic = ":logic",
+    threads = 4,
+    deps = ["//library/std"],
+)

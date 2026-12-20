@@ -1,0 +1,15 @@
+{
+  "name": "RattlexStage0",
+  "mounts": {
+    "Rattlex.syntax.specs": "../mounts/syntax",
+    "RattlexLanguage": "../../logic/semantics/language",
+    "RattlexMini": "../../bootstrap/backend",
+    "RattlexReference": "..",
+    "std": "../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

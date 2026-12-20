@@ -1,0 +1,9 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format
+from Rattlex.encoding.specs.Primitives use byte_string
+from Rattlex.encoding.specs.Types.SharedSharedBytes use SharedBytes as Of-SharedBytes
+
+abbrev pub format : Format Of-SharedBytes
+format = byte_string

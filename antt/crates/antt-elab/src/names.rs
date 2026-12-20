@@ -724,7 +724,7 @@ pub enum Origin<'a> {
     Given {
         /// the name itself
         name: &'a str,
-        /// who gave it: a noun phrase of the maker's choosing ("Rattle's plug-in"), for messages
+        /// who gave it: a noun phrase of the maker's choosing ("Rattlex's plug-in"), for messages
         by: &'a str,
         /// the place that messages about it point at; nothing is read there
         anchor: Span,
@@ -734,7 +734,7 @@ pub enum Origin<'a> {
         /// what antt shows for it; where two names in scope would read alike, antt tells them
         /// apart as it does for any two binders (`x`, `x'`)
         hint: &'a str,
-        /// who made it: a noun phrase of the maker's choosing ("Rattle's plug-in"), for messages
+        /// who made it: a noun phrase of the maker's choosing ("Rattlex's plug-in"), for messages
         by: &'a str,
         /// the place in the front end's text that messages about the name point at. Nothing is
         /// read there, and any number of generated names may share one.

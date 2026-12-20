@@ -1,0 +1,10 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.layout.specs.Types.Environment use Environment as Held0
+from Rattlex.layout.specs.Types.Interner use Interner as Held1
+from Rattlex.layout.specs.Types.Kept use Kept as Held2
+use Rattlex.layout.types
+
+abbrev pub Table : Type 0 → Type 0
+Table R = types.table-Table Held0 Held1 (Held2 R)

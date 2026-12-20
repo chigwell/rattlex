@@ -1,0 +1,24 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Formats.Option use format as format_of_Option
+from Rattlex.encoding.specs.Formats.U32 use format as format_of_u32
+from Rattlex.mir.specs.Formats.StoredStoredFunction use format as format_of_StoredFunction
+from Rattlex.mir_library.specs.Formats.SummaryHint use format as format_of_Hint
+from Rattlex.mir_library.types use stored-StoredSource as Of-StoredSource
+
+abbrev pub format : Format Of-StoredSource
+format = do
+  function ← format_of_StoredFunction
+  hint ← format_of_Hint
+  size ← format_of_Option format_of_u32
+  loop_depth ← format_of_u32
+  references ← format_of_StoredFunction
+  return (record {
+    function = function;
+    hint = hint;
+    size = size;
+    loop_depth = loop_depth;
+    references = references;
+  })

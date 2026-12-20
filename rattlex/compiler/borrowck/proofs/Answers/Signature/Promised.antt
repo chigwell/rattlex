@@ -1,0 +1,14 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Promised {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌
+use Rattlex.borrowck.crate.needs {𝓁} as goal
+from Rattlex.goal_lemmas.specs.Bridge {𝓁} use usual
+from RattlexLemmas.Proofs.Rules use common_steps
+
+pub signature-promised-take_real-returns-then-is_around_hidden-clause-walk :
+    goal.signature-promised-take_real-returns-then-is_around_hidden-clause-walk-goal
+signature-promised-take_real-returns-then-is_around_hidden-clause-walk known =
+    grind (usual, common_steps)

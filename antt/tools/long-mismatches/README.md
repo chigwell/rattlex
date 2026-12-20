@@ -7,7 +7,7 @@ It needs Python 3.10 or later, and `tools/paste-back/paste_back.py` beside it, w
 ## Why
 
 A refusal's quoted terms can lose their middles just where its two sides differ, or a side "could not be computed".
-Authors of hand-written proofs in Rattle's logic met that.
+Authors of hand-written proofs in Rattlex's logic met that.
 Every design for refusals had been judged on short ones: a planted `refl` gives a refusal of 437 to 496 bytes at the median.
 This tool gives long ones, each with what is true of it, so that a new way of wording or cutting can be judged by running the tool on two builds.
 
@@ -114,10 +114,10 @@ The figures marked * were counted again by separate code. The tables were made b
 
 | texts | slips | minutes | refusals that tell two sides | a side over 1,224 bytes | over 4,096 |
 |---|---|---|---|---|---|
-| Rattle's logic (637 files): steps everywhere, the other kinds in one definition of three, `--deep 2` | 39,001 | 32 | 25,097 | 1,504*, from 478 definitions of 191 files | 345*, from 164 definitions |
+| Rattlex's logic (637 files): steps everywhere, the other kinds in one definition of three, `--deep 2` | 39,001 | 32 | 25,097 | 1,504*, from 478 definitions of 191 files | 345*, from 164 definitions |
 | `lib` and the three ports (556 files): steps in one definition of two, the others in one of eight | 24,528 | 9 | 17,102 | 3 | 0 |
 
-So long mismatches are a matter of Rattle's logic, and there of the libraries whose proofs walk a program step by step.
+So long mismatches are a matter of Rattlex's logic, and there of the libraries whose proofs walk a program step by step.
 Long, of the refusals that tell two sides: numerals in proofs 350 of 918, doubled steps 348 of 1,141, dropped steps 331 of 1,144; over both runs, swaps of two arguments whose types are written alike 155 of 1,656, of two neighbors 11 of 4,761, and a planted `refl` 0 of 5,002. (The extra slips of `--deep` raise these shares.)
 
 | the larger side, in bytes | rows | POINTED | IN VIEW | COMPUTED PAIR | CUT AWAY | NOTHING | NOT KNOWN |

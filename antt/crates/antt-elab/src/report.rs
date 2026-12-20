@@ -5440,7 +5440,7 @@ pub(crate) const WAITING_SHOWN: usize = 5;
 pub(crate) const READS_THE_SAME: &str = "the normal form reads as the type does: ";
 
 /// The room of a goal's display by shape ([`Goal::by_shape`]). Authors' sessions cut the lines of a check, and `antt check` sets a
-/// goal's lines four columns in, which at the line of the `⊢` are six bytes: with those a line has 190 bytes at most, which is what Rattle's gate counts by. A display takes no more bytes than `antt check` shows of one text ([`WHOLE_IN_TEXT`]): a longer type is shown equally far down
+/// goal's lines four columns in, which at the line of the `⊢` are six bytes: with those a line has 190 bytes at most, which is what Rattlex's gate counts by. A display takes no more bytes than `antt check` shows of one text ([`WHOLE_IN_TEXT`]): a longer type is shown equally far down
 /// each branch. One with too many lines is filled, if it fits the room so, and else shown likewise.
 pub const BY_SHAPE: antt_text::show::Room = antt_text::show::Room {
     lines: 400,
@@ -8334,7 +8334,7 @@ mod tests {
     }
 
     /// A sentence of a note that does not fit its line is taken apart at each dash and semicolon outside backticks and brackets, and the label ends the last
-    /// part. These are the notes that a check of Rattle's logic prints: one sentence each, with short terms. One that fits is left whole.
+    /// part. These are the notes that a check of Rattlex's logic prints: one sentence each, with short terms. One that fits is left whole.
     #[test]
     fn a_long_sentence_of_a_note_is_taken_apart() {
         let label = " (in `t`)";

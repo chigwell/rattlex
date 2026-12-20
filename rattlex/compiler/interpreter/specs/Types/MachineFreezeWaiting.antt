@@ -1,0 +1,8 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.interpreter.specs.Types.Types use Types as Held0
+use Rattlex.interpreter.types
+
+abbrev pub Waiting : Type 0
+Waiting = types.machine-freeze-Waiting Held0

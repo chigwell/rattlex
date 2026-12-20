@@ -1,0 +1,23 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Intrinsics {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌, ◌≤◌
+use Rattlex.flat.crate.given {𝓁} as goal
+from Rattlex.flat.specs.Internal.Flow use KeepsFlow
+from Rattlex.flat.specs.Internal.Holding use StaysListed, ValuesExist
+from Rattlex.flat.specs.Lemmas.Readers.Operating.Operands use IsTaking
+use Rattlex.goal_lemmas.specs.LargeLoops as loops
+
+abbrev pub scalars-intrinsics-operands : goal.scalars-intrinsics-operands-given {1}
+scalars-intrinsics-operands = record {
+  loop-index = λ now.
+      loops.Ranged now.index-initial (λ at. now.index-initial ≤ now.index-end → at ≤ now.index-end)
+        now.index
+        λ index-at. record {
+          meaning : IsTaking now.args.l.old now.l.old now.values index-at;
+          flows : KeepsFlow now.args.l.old.b now.l.old.b;
+          exists : StaysListed now.args.l.old now.l.old × ValuesExist now.l.old now.values;
+        };
+}

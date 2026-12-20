@@ -11,7 +11,7 @@
 //! right by the body. The reference text is the module's source with the operation names changed
 //! and its comments, marks and unneeded declarations dropped, so it cannot drift.
 
-// (Rattle's gate builds this test under Bazel from this one file. A second file taken in here builds under Cargo and
+// (Rattlex's gate builds this test under Bazel from this one file. A second file taken in here builds under Cargo and
 // breaks their gate.)
 use antt_elab::session::{CheckOptions, Status, check_file_with};
 

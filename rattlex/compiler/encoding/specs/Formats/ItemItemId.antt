@@ -1,0 +1,11 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.base.specs.Types.ItemItemId use ItemId as Of-ItemId
+from Rattlex.encoding.specs.Format use Format
+from Rattlex.encoding.specs.Primitives use little_endian
+from RattlexLemmas.Widths use w64
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-ItemId
+format = little_endian w64

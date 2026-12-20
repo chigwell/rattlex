@@ -1,0 +1,45 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A `char` is a `u32` in MIR, so making one only changes what is owned.
+from RattlexGenerated.Prelude use ThisTarget
+mod Making {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattlex.core.contracts {𝓁} as contracts
+use Rattlex.core.crate.goals {𝓁} as goals
+use Rattlex.core.crate.src
+from Rattlex.core.specs.Lemmas.Written use asked_possible, with_clause
+from RattlexAssertions.Assertion {𝓁} use Resources
+from RattlexContracts.Steps use implementing
+from RattlexContracts.Steps {𝓁, 𝓁} use leaving
+from RattlexOwnership.Model use left_of
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexSep.Obtaining use learn
+from RattlexSep.Statements.Copies {𝓁} use past_copies
+from RattlexSep.Statements.Known use nothing_known
+from RattlexSep.Statements.Steps {𝓁} use returning
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use first, second, ◌⨾◌
+from RattlexSpecs.Proofs.SepQuantifiers use choosing
+from RattlexSpecs.Proofs.SepScript {𝓁} use ◌>>=◌, ◌>>◌
+from RattlexStatements.Proofs.Calls {𝓁} use goal_contract
+from RattlexTypes.Builtin.Chars {𝓁} use char_in
+from RattlexTypes.Builtin.Owned {𝓁} use scalar_out
+from std.List use [], ◌∷◌
+from std.Option use none
+from std.Path use refl
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  pub char-impl-char-from_u32_unchecked-by_hand : goals.char-impl-char-from_u32_unchecked
+  char-impl-char-from_u32_unchecked-by_hand G B g _ _ _ =
+      implementing src.char-impl-char-from_u32_unchecked []
+        (goal_contract contracts.char-impl-char-from_u32_unchecked-contract none B g) nothing_known
+        refl refl
+        λ a _ _ _ _. do
+          let m = left_of a.0.models
+          is_model ← learn [ "pre" ] (first _ ⨾ first _ ⨾ scalar_out ⦃B = G.runtime.builtins⦄ _ m _)
+          facts ← learn [ "pre" ] (second _ ⨾ asked_possible _)
+          let owned = char_in ⦃B = G.runtime.builtins⦄ m _ (is_model, facts.1.0)
+          past_copies refl
+          returning refl
+          leaving [] refl (choosing _ m (owned ⨾ with_clause λ _. refl))

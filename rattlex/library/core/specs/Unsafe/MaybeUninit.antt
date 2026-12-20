@@ -1,0 +1,35 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What a `MaybeUninit<T>` owns. Its models are a slot's.
+mod MaybeUninit {𝓁} where
+from Rattlex.core.specs.Lemmas.Unsafe.Memory.SlotLayout {𝓁} use IsSlotFor
+from Rattlex.core.specs.Unsafe.Slot.Owning use ReadsAs, if_full
+from RattlexLanguage.Types use Concrete, Declarations
+from RattlexLanguage.Value use Pointer, Value
+from RattlexOwnership.Builtin {𝓁} use freadable
+from RattlexOwnership.Formula {𝓁} use Definition, Formula, fown, fshared
+from RattlexOwnership.Formula.Binders use fsome
+from RattlexOwnership.Lifetime use Lifetime
+from RattlexOwnership.Model use Model, number, pair
+from RattlexOwnership.Name {𝓁} use Name, concrete_of
+from RattlexOwnership.Values use IsPlace
+from std.Option use none
+
+mod _ ⦃D : Declarations⦄ where
+  abbrev pub Holds : (self inner : Concrete) (room : Value) → Type 0
+  Holds self inner room = (v : Value) × ReadsAs inner room v × IsSlotFor self inner
+
+  -- One with no value lends its bytes, so that it can be copied.
+  abbrev pub lent : Concrete → Name → Lifetime → Model → Pointer → Formula
+  lent self T κ (pair value _) p =
+      fsome (IsSlotFor self (concrete_of T) × IsPlace self p) λ _. fshared T κ value p
+  lent self _ κ (number _) p = fsome Value λ v. freadable self κ p v
+
+  abbrev pub definition : (self : Concrete) → Name → Definition
+  definition self T = record {
+    owned = λ m room. if_full m λ value.
+        fsome (Holds self (concrete_of T) room) λ z. fown T value z.0;
+    lent = lent self T;
+    pinned = none;
+  }

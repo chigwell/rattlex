@@ -1,0 +1,12 @@
+{
+  "name": "RattlexLinux",
+  "mounts": {
+    "RattlexCallTable": "../table",
+    "RattlexDenotation": "../../semantics/denotation",
+    "RattlexIntegers": "../../semantics/integers",
+    "RattlexLanguage": "../../semantics/language",
+    "native": "../../../antt/lib/native",
+    "std": "../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

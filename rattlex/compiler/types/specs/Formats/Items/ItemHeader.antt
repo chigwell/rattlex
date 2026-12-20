@@ -1,0 +1,45 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Formats.ItemItemId use format as format_of_ItemId
+from Rattlex.encoding.specs.Formats.Option use format as format_of_Option
+from Rattlex.encoding.specs.Formats.Pair use format as format_of_Pair
+from Rattlex.encoding.specs.Formats.U32 use format as format_of_u32
+from Rattlex.encoding.specs.Primitives use compact
+from Rattlex.types.specs.Formats.FullName use format as format_of_FullName
+from Rattlex.types.specs.Formats.Items.ItemGenerics use format as format_of_Generics
+from Rattlex.types.specs.Formats.Items.ItemInitializer use format as format_of_Initializer
+from Rattlex.types.specs.Formats.Items.ItemItemKind use format as format_of_ItemKind
+from Rattlex.types.specs.Formats.Items.ItemSignatureOwner use format as format_of_Owner
+from Rattlex.types.specs.Formats.Items.ItemVisibility use format as format_of_Visibility
+from Rattlex.types.specs.Formats.LangLangItem use format as format_of_LangItem
+from Rattlex.types.specs.Formats.Table use format as format_of_Table
+from Rattlex.types.specs.Types.ItemHeader use Header as Of-Header
+from RattlexLemmas.Widths use w64
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Header
+format = do
+  path ← format_of_FullName
+  visibility ← format_of_Visibility
+  lang ← format_of_Option format_of_LangItem
+  table ← format_of_Table
+  generics ← format_of_Generics
+  kind ← format_of_ItemKind
+  constant ← format_of_Option (format_of_Pair format_of_Owner format_of_Initializer)
+  stage ← compact w64
+  defines ← format_of_Option format_of_ItemId
+  variant ← format_of_Option (format_of_Pair format_of_u32 format_of_u32)
+  return (record {
+    path = path;
+    visibility = visibility;
+    lang = lang;
+    table = table;
+    generics = generics;
+    kind = kind;
+    constant = constant;
+    stage = stage;
+    defines = defines;
+    variant = variant;
+  })

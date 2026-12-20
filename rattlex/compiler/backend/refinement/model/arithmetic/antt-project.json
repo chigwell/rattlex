@@ -1,0 +1,15 @@
+{
+  "name": "RattlexX86Arithmetic",
+  "mounts": {
+    "RattlexDenotation": "../../../../../logic/semantics/denotation",
+    "RattlexIntegers": "../../../../../logic/semantics/integers",
+    "RattlexLanguage": "../../../../../logic/semantics/language",
+    "RattlexLemmas": "../../../../lemmas",
+    "RattlexLists": "../../../../base/lists",
+    "RattlexX86Words": "../words",
+    "X86": "../source/x86",
+    "native": "../../../../../antt/lib/native",
+    "std": "../../../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

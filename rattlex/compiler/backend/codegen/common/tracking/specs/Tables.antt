@@ -1,0 +1,17 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What code finds in the tables of types.
+
+from Rattlex.mid.specs.Graph use Code
+from Rattlex.mid.types use Operand
+from Rattlex.o3_tracking.specs.Known use Run
+use Rattlex.o3_tracking.specs.Reading.Tables as Reading
+from Rattlex.o3_tracking.specs.Statements use reader_of
+from Rattlex.o3_tracking.specs.Within use Taken
+from RattlexIntegers.Integer use ℤ
+from RattlexLanguage.Syntax use TermIndex
+
+mod _ (it : Run) (taken : Taken) (from to : Code) (term : TermIndex) where
+  abbrev pub ReadsTerm : (offset : ℤ) (result : Operand) → Type 1
+  ReadsTerm = Reading.ReadsTerm (reader_of it) taken from to term

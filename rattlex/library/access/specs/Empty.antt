@@ -1,0 +1,49 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A `ThreadLocal` owns its zeros.
+from RattlexGenerated.Prelude use ThisTarget
+mod Empty {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ
+use Rattlex.core.contracts {𝓁} as contracts
+from Rattlex.core.specs.Lemmas.Unsafe.Slices {𝓁} use from_fields
+from Rattlex.os.specs.Lemmas.Local {𝓁} use empty_local, local_meaning, no_value
+from Rattlex.os.specs.Local use in_a_cell, local_name, stored
+use Rattlex.os.types {𝓁} as os_types
+from RattlexAssertions.Assertion {𝓁} use Resources, emp, ◌⊢◌
+from RattlexDescriptions.DataType {𝓁} use DataType, owning_fields
+from RattlexDescriptions.Derived {𝓁} use arguments_of
+use RattlexGenerated.Logic.Types.Forms {𝓁} as Forms
+from RattlexOwnership.Builtin {𝓁} use HasBuiltins
+from RattlexOwnership.Meaning {𝓁} use own
+from RattlexOwnership.Model use number
+from RattlexOwnership.Name {𝓁} use Name, concrete_of
+from RattlexOwnership.References use variant
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexOwnership.Stored.Setting {𝓁} use Defines
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use alone, mono, ◌⨾◌
+from RattlexSpecs.Proofs.SepDerived {𝓁} use on_left
+from RattlexSpecs.Proofs.SepQuantifiers use choosing, give
+from RattlexTypes.Rules.Ownership {𝓁} use pack
+from std.List use []
+from std.Path use refl
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  abbrev pub option_data : DataType
+  option_data = contracts.option-Option-type Forms.no_layout
+
+  mod _ ⦃builtins : HasBuiltins⦄ (T : Name)
+      (options : Defines option_data.head.id (owning_fields option_data S.declarations)) where
+    pub owns_none : emp ⊢ own (stored T) (variant 0 []) (no_value (in_a_cell T))
+    owns_none = from_fields option_data options (arguments_of (stored T)) 0 [] [] refl λ _. tt
+
+    pub starts_empty :
+        Defines os_types.thread_local-ThreadLocal-head.id local_meaning
+        → (stage : ℕ) → emp ⊢ own (local_name T) (number stage) (empty_local T)
+    starts_empty defines stage =
+        choosing _ (variant 0 [])
+          (alone ⨾ mono owns_none (alone ⨾ mono (give refl ⨾ on_left _) (give refl ⨾ on_left _)))
+        ⨾ pack (number stage) (empty_local T) defines (concrete_of (local_name T))
+            (arguments_of (local_name T))

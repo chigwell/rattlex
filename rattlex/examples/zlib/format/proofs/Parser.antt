@@ -1,0 +1,15 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Parser {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattlex.format.crate.needs {𝓁} as needs
+from Rattlex.format.specs.Parser use if◌then◌else◌, ◌leaving◌
+from std.Logic use inl, inr
+
+pub parser-require-returns : needs.parser-require-returns-goal
+unfolding if◌then◌else◌ ◌leaving◌
+parser-require-returns known input = elim known.if-holds.branch [
+  | inl way ↦ rw (way.value-is, way.if-holds.is)
+  | inr way ↦ rw (way.value-is, way.if-holds.is)
+]

@@ -1997,7 +1997,7 @@ fn a_line_is_advised_only_where_it_can_serve() {
     }
 }
 
-/// What the texts of the tests below begin with: Rattle's shapes, made up. A record of one field that states a bound; what an operation asks, behind a
+/// What the texts of the tests below begin with: Rattlex's shapes, made up. A record of one field that states a bound; what an operation asks, behind a
 /// projection that computes; a list of claims that computes to `Unit`, or to nested pairs; a callee's lifetimes.
 const SHAPES: &str = "\
 record Fits (b n : ℕ) : Type 0 where\n  fits : n < b\n\n\

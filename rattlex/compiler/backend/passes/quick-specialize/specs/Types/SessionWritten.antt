@@ -1,0 +1,9 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.specializer.specs.Types.Table use Table as Held0
+from Rattlex.specializer.specs.Types.TermsSlots use Slots as Held1
+use Rattlex.specializer.types
+
+abbrev pub Written : Type 0
+Written = types.session-written-Written Held0 Held1

@@ -1,0 +1,9 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format
+from Rattlex.encoding.specs.Primitives use text
+from Rattlex.encoding.specs.Types.SharedSharedText use SharedText as Of-SharedText
+
+abbrev pub format : Format Of-SharedText
+format = text

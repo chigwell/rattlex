@@ -1,0 +1,37 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Places {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌
+use Rattlex.flat.crate.given {𝓁} as goal
+from Rattlex.flat.specs.Internal.Existing use AddressExists
+from Rattlex.flat.specs.Internal.Flow use KeepsFlow
+from Rattlex.flat.specs.Internal.Locals use GoesOn
+from Rattlex.flat.specs.Internal.Mir use ReadsPlace
+use Rattlex.goal_lemmas.specs.LargeLoops as loops
+from Rattlex.layout.specs.Internal.Functions use IsCurrent
+from Rattlex.mir.specs.Meaning use operand_of, project, ty_of
+from Rattlex.tables.specs.Lemmas.Lists use HasGiven
+from RattlexLanguage.Syntax use deref
+from RattlexLemmas.Options use IfSome
+from std.Path use ◌≡◌
+
+abbrev pub from_mir-places-place : goal.from_mir-places-place-given {1}
+from_mir-places-place = record {
+  loop-projection = λ now.
+      loops.Yielded now.projection-iterator-initial now.projection-iterator λ projection-yielded.
+        record {
+          meaning :
+              ((now.layouts.now ≡ now.args.r.old.layouts.now)
+                × HasGiven now.projection-iterator-initial projection-yielded
+                    now.projection-iterator)
+              × ReadsPlace now.args.r.old now.r.old
+                  (project (deref (operand_of now.args.place.pointer) (ty_of now.args.place.ty))
+                    projection-yielded)
+                  now.address now.known;
+          current : IfSome now.known (IsCurrent now.layouts.now);
+          flows : KeepsFlow now.args.r.old.l.b now.r.old.l.b;
+          exists : GoesOn now.args.r.old now.r.old × AddressExists now.r.old.l.b now.address;
+        };
+}

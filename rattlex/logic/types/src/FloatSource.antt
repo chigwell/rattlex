@@ -1,0 +1,24 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What a clause sees of a float. A `MaybeNan`'s NaN is the canonical one.
+mod FloatSource {𝓁} where
+from RattlexLanguage.Floats use FloatTy
+from RattlexLanguage.Types use Declarations
+from RattlexLanguage.Value use Value
+from RattlexOwnership.Builtin {𝓁} use modeled_float
+from RattlexOwnership.Model use Model
+from RattlexOwnership.References use scalar_model
+from RattlexOwnership.Values use HasType
+from RattlexSep.Places.Floats use float_type, typed_float
+from RattlexSep.Proofs.Floats use Denotes
+from RattlexTypes.Builtin.Floats {𝓁} use models_float
+from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
+
+pub denotes_its_model : ⦃D : Declarations⦄ {v : Value} {m : Model} (ty : FloatTy)
+    → HasType (float_type ty) v
+    → scalar_model v ≡ m
+    → Denotes ty v (modeled_float ty.format m)
+denotes_its_model {v} ty typed is =
+    let it = typed_float ty typed in
+    subst (Denotes ty v) (sym (models_float it) ∙ ap (modeled_float ty.format) is) it

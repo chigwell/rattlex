@@ -5,7 +5,7 @@ It was first counted on 2026-11-24. Nearly all rows were found by AI agents that
 A *wrong yes* is a text that AnTT accepted and should have refused, or that meant another term than it reads.
 Faults cured before 2026-11-02 were not all kept, so the counts are lower bounds.
 Paths are under `docs/` and `crates/`; dates are of 2026.
-The figures on Rattle come from an earlier, unpublished version of it.
+The figures on Rattlex come from an earlier, unpublished version of it.
 **"The kernel" on this page is the old one** (not published), which gave the verdicts until December; section 1a has the main one (`kernels/judge`), which the rows call new, and the proved one (`kernels/proved`).
 The reference checker is not published.
 Rows that name `rw`, `simp`, `grw`, `search`, `omega`, `cc`, `grind`, `grind_qf` and `first_of` were drawn on those tactics as they stood until Dec 15. They have been replaced since. The rows' texts were run again on the new ones: five open rows are shut by that, and no cured row on limits, axioms or seals is back; the others are left as they stood. Known of the new tactics, with no row and not counted: where a goal or a premise asks for data, `grind` and `grind_qf` above all, and calls that go through them, can take a value or an instance that nothing forces, or another value past a count, in part with no note. It shows where others read the term: in a statement, an `abbrev`, or a body that an `unfolding` line opens.
@@ -70,7 +70,7 @@ The proved kernel rechecks finished files in `antt-core`. The old kernel decides
 | how it was written | in hours, from the rule pages, the source of the reference checker and of `antt-native`, three pages on the old kernel's devices for cost, a one-page design, and half of the suite below; it keeps the old kernel's trait for extensions and its kinds of error |
 | a rival | another kernel was written from the same pages, with a compiled machine and a collector; it is not in this folder, and serves as a second judge in our tests. Eight wrong yeses were drawn from it |
 | a second judge | the old kernel, whose rules and strategy it shares, and it was tested against the old kernel's verdicts while it was written; not the reference checker |
-| real items | all of `lib`, the ports, Rattle's logic, a model of a processor, seven ports of Lean libraries (250,000) and two large proofs by reflection with their libraries (470,000 and more), and parts of Rattle's crates: all accepted, as by the old kernel |
+| real items | all of `lib`, the ports, Rattlex's logic, a model of a processor, seven ports of Lean libraries (250,000) and two large proofs by reflection with their libraries (470,000 and more), and parts of Rattlex's crates: all accepted, as by the old kernel |
 | questions | 1.4 million with the old kernel's verdicts, half of them not in view while it was written: 2,287 fixtures and probes, mutants, 394,000 instances of the laws, 27,000 from texts of past attacks, and sets aimed at its devices; then 5.1 million random ones, 240,000 random programs, and 96,316 made-up texts checked from source (203 declarations newly pass and 3 newly stop, all at limits); then some 50 million random questions more, judged by their generators or by two other kernels, with each difference put to the old one: no wrong verdict (six jobs were dropped unread) |
 | what the suite sees, before the compiler to bytecode | 1,537 of 1,553 faults planted in the old kernel that can move a verdict; in the new one 4,710 of 7,081 (1,021 of the 1,121 planted by hand); of the rest 579 are caught by texts written since (218 gave a wrong yes), some 1,770 are argued harmless, and about 160 are open (these groups overlap) |
 | found in its drafts, past the suite | twelve wrong yeses: a name that was taken, decided by the order of threads; a huge power cut to zero; two lists out of step after a limit; a closure over the wrong frame; a missing body counted as an axiom; a stale head form; five in the compiler to bytecode, which was added last; and, in a later device, a seal whose stated type was not typed (by a host's calls); all mended or dropped. Three more devices for speed let ⊥ be proved in their drafts (one from core text, two by a host's calls), and were dropped. Some 120 other finds: a limit, no answer or much memory where the old kernel answers, two crashes, a deadlock, two races; some 60 kinds are open, all of cost; in one, a limit turns on the order of threads |
@@ -85,7 +85,7 @@ The proved kernel (`kernel/proved.md` has the theorem, its limits and what it tr
 | how it was written | from the new kernel's code and the rule pages; so it is no independent judge where its theorem is silent: exact levels, sealing, annotations |
 | the proof, checked by us | translated again from the Rust, byte for byte the same; built with Lean 4.33.1; three standard axioms; replayed by Lean's own rechecker; two planted faults caught |
 | the statement, read by us | two audits of an earlier version, before η at an empty type (one saw no translation, one read no proof), found no input within its premises that proves ⊥. They found what it leaves out: items on trust or under an axiom, a live `antt check`, one statement from bytes to verdict (since added), a proof that a real run meets the premises (an unproved census tests them) |
-| real items | `lib`, the ports, all of Mathlib as translated terms, and, by an earlier version, Rattle's folder and compiler (130 million items, counted for each unit of the build, over 703 axioms and what other units judged): all accepted |
+| real items | `lib`, the ports, all of Mathlib as translated terms, and, by an earlier version, Rattlex's folder and compiler (130 million items, counted for each unit of the build, over 703 axioms and what other units judged): all accepted |
 | questions | the new kernel's 1.4 million, with mutants of levels, seals, annotations and records among them: no other verdict, 8 unanswered. Of 9,109 accepted texts of past attacks it refuses none, and meets a limit on 3 |
 | its `unsafe` code | Miri passes the store and small sessions under both aliasing models; a build whose heaps move at each reset gave no crash and no other verdict on 36 sets and five libraries at up to 16 threads (run only by the code's writer) |
 | where it parted from the rules | an earlier version accepted an extension type whose last clause is `⊥ ↦ []` (nothing false followed), and refused two kinds of right text; and its filter of the grammar gave up after a count, so an edited file with an ill-formed term passed (nothing false followed); all mended. Open: a forged file can keep it running past its limits; and a made twin of a 64-bit hash makes it refuse a true text; and a count that wraps lets a crafted file skip the class check of its variables (a file of 4 GiB; nothing false followed) |
@@ -99,7 +99,7 @@ Its core (`crates/antt-refiner`, over `crates/antt-values`) and the tactics (`cr
 |---|---|
 | how it was written | the core in a day, from the specification and the tests; the tactics as a port |
 | what rests on it | which term a text means; nothing that the kernel decides. Its evaluator is a copy of the new kernel's, with one file of `unsafe`, on which Miri ran small tests and found one fault of borrowing |
-| against the old one | item by item, by conversion: no type, declaration or readable body differs in `lib`, the ports, Rattle's logic and `core`, a model of a processor and seven ports of Lean libraries (4.5 million types), and in 264 of Rattle's crates (36 million items); the old kernel passes its files of twelve projects; the reference checker refuses none of 101,767 items of `lib` and the ports and 142,220 of Rattle's logic (1,328 unanswered, and 9,733 rest on those) |
+| against the old one | item by item, by conversion: no type, declaration or readable body differs in `lib`, the ports, Rattlex's logic and `core`, a model of a processor and seven ports of Lean libraries (4.5 million types), and in 264 of Rattlex's crates (36 million items); the old kernel passes its files of twelve projects; the reference checker refuses none of 101,767 items of `lib` and the ports and 142,220 of Rattlex's logic (1,328 unanswered, and 9,733 rest on those) |
 | texts of past attacks | 94,552, with 3.1 million declarations: some 17,000 newly pass and 6,000 are newly refused, three fifths of the refusals since a call no longer goes past a blank that is open; of the terms that moved some 40,000 convert, some 840 don't, each through a tactic's call, and some 500 were not judged |
 | cured faults | of the 101 cured wrong yeses outside the cache that have a written description, 94 were written out again and hold; 7 need a host |
 | open faults | of the 60 wrong yeses that were open before these attacks began, 33 stand, 6 stand in a kin's form, 9 are gone, and 12 could not be run |
@@ -311,7 +311,7 @@ Not counted: a fault of the formatter (it gave another program; cured Nov 13); t
 | C7-8 | Oct 31 | a constructor's type; an `open` line's field (2) | S | Oct 31 |
 | C9-12 | Oct 31 | roads that only a plug-in takes (3 + 1) | S | Oct 31 |
 | C13-14 | Nov 3 | whole paths: privacy and `deps` unrecorded (2), closed in three hours | N | Nov 3 |
-| C15 | Nov 5 | a stale part taken; 17 hours on the trunk; no landed host could reach it (found with Rattle) | S | Nov 5 |
+| C15 | Nov 5 | a stale part taken; 17 hours on the trunk; no landed host could reach it (found with Rattlex) | S | Nov 5 |
 | C16 | Nov 7 | two builds, one key, two proofs | S | Nov 7 |
 | C17 | Nov 12 | a record without a stopped run's reads; read, never drawn | S | Nov 13 |
 | C18 | Nov 14 | two checks at once record a refused module as accepted | S | Nov 14 |
@@ -449,20 +449,20 @@ Outputs of two states of the sources, mixed by a build, are left to the build.
 | E14 | Nov 14 | order of two `use` lines gives two terms (no harm mark, counted here) | S | Nov 14 |
 | E15 | Nov 10 | A host's hole under a false face gives no goal where its text shares a place with earlier dead text | N | Nov 10 |
 | E16 | Nov 8 | A module may hold `«data_types»` beside a child `data_types`: paths, the cache and prints go astray | S | Nov 12 |
-| E17 | Nov 11 | A reader's file isn't warned where its path ends at a name that a type's member covers (found with Rattle) | S | Nov 12 |
-| E18 | Nov 12 | The scope checker holds a plain spelling, `a_b`, against a marked one, `«a_b»`: some rules miss (found with Rattle) | S | Nov 13 |
+| E17 | Nov 11 | A reader's file isn't warned where its path ends at a name that a type's member covers (found with Rattlex) | S | Nov 12 |
+| E18 | Nov 12 | The scope checker holds a plain spelling, `a_b`, against a marked one, `«a_b»`: some rules miss (found with Rattlex) | S | Nov 13 |
 | E19 | Nov 13 | A `use` line that begins with an alias is read again from the top, and can mean other than the term | S | Nov 14 |
 | E20 | Nov 13 | Where `as` gives two constructors of a mutual block one name, the order of `use` lines moves a value | S | Nov 14 |
 | E21 | Nov 13 | An axiom behind a name that a module only passes on by `pub use` isn't listed or refused there | S | Nov 15 |
 | E22 | Nov 13 | An operator that a `×` binder binds isn't the one that the rest of the same sequence uses | S | Nov 13 |
 | E23 | Nov 13 | A section of a `where` operator whose type begins with an implicit puts its open place there | S | Nov 13 |
 | E24 | Nov 14 | The order of two `use` lines moves what `search` finds, where two constructors share a name | S | Nov 14 |
-| E25 | Nov 17 | `my_n` and `«my_n»` are two names, so a binder `«my_n»` doesn't hide an import `my_n` (met by users, in an audit of Rattle's; a false clause was proved) | S | Nov 19 |
+| E25 | Nov 17 | `my_n` and `«my_n»` are two names, so a binder `«my_n»` doesn't hide an import `my_n` (met by users, in an audit of Rattlex's; a false clause was proved) | S | Nov 19 |
 | E26 | Nov 17 | The port's `⊎` and `∨₁` stand level with `×`, so `A × B ⊎ C` is read as `A × (B ⊎ C)` | S | Nov 17 |
 | E27 | Nov 17 | In a λ, `{n = z}` binds a variable spelled like a constructor, where a clause would match it | S | Nov 17 |
 | E28 | Nov 18 | A later field can mention a numbered field before a dot, against the stated rule | N | Nov 24 |
 | E29 | by Oct 30 | elim x is a fold, not a case split: uses of x by other names in cases compute unexpected values | S | open (as designed) |
-| E30 | Nov 6 | A pattern's word can bind a variable where a constructor was meant; the warning misses some cases (found in Rattle's review; users met it on Nov 24, and a nested case on Nov 27) | S | open (as designed): it warns and admits; those cases are warned of since Nov 25 and 27, but a misspelled pattern abbreviation gets no warning inside a block or under the file's own `mod` line |
+| E30 | Nov 6 | A pattern's word can bind a variable where a constructor was meant; the warning misses some cases (found in Rattlex's review; users met it on Nov 24, and a nested case on Nov 27) | S | open (as designed): it warns and admits; those cases are warned of since Nov 25 and 27, but a misspelled pattern abbreviation gets no warning inside a block or under the file's own `mod` line |
 | E31 | Oct 26 | Implicit found only inside a term of a type like Unit passes the check but no use infers it | N | Dec 10: a signature need not determine its implicits |
 | E32 | Oct 31 | Some recursive calls get the wrong verdict: a right sketch refused, wrong sketches accepted | N | open (listed) |
 | E33 | Nov 6 | A signature is admitted whose implicit path has a face that holds everywhere, and no use infers it | N | Dec 10: a signature need not determine its implicits |
@@ -471,13 +471,13 @@ Outputs of two states of the sources, mixed by a build, are left to the build.
 | E36 | Nov 13 | A λ handed to a function or a tactic can bind an implicit position; two right sections are refused | S | open (as designed): implicits stand in declared signatures alone |
 | E37 | Nov 13 | A name that the prelude brings is still passed over, in silence, for an operator with that part | S | open (listed) |
 | E38 | Nov 14 | A prelude name above an `open` line that brings that spelling still means the prelude's, unsaid | S | Nov 25 for the prelude's names; found wider that day, and cured for any name |
-| E39 | Nov 17 | `search` and `grind` choose a term at a goal that is data, so a statement can misread (met by users, in an audit of Rattle's) | S | open (listed) |
+| E39 | Nov 17 | `search` and `grind` choose a term at a goal that is data, so a statement can misread (met by users, in an audit of Rattlex's) | S | open (listed) |
 | E40 | Nov 17 | A name that a declaration binds elsewhere means an outer item of that name, with no word | S | open (listed) |
 | E41 | Nov 18 | A longer operator that repeats its first part takes a chain from the shorter one, in silence | S | open (listed) |
 | E42 | Nov 18 | In a few corners two readings of a tactic's call in a type can still give two terms | S | open (listed): one corner is left since Nov 25 |
 | E43 | Nov 26 | the parameters of a block that holds only a `ruleset` are never elaborated, so a hole or ill-typed text there passes | N | Nov 27 |
 | E44 | Nov 27 | inside a `module _` block a constructor hides a like-named one from above, so an ambiguous name is read as the nearer | N | Nov 27 |
-| E45 | Nov 27 | in a host's term a path through a definition that shares a child's name is read as a field, where a file reads the child's item (met by users, in an audit of Rattle's; a clause that reads false was proved, on made-up text) | S | Nov 27 |
+| E45 | Nov 27 | in a host's term a path through a definition that shares a child's name is read as a field, where a file reads the child's item (met by users, in an audit of Rattlex's; a clause that reads false was proved, on made-up text) | S | Nov 27 |
 | E46 | Nov 27 | in a signature ill-typed text in a binder's annotation, in an argument that is dropped, passes unread beside a pattern that waits; on the trunk for 101 minutes | N | Nov 27 |
 | E47 | Nov 27 | a recursive call is handed an outer hypothesis unchanged, and the function computes otherwise than a clause that the check passes over | S | Nov 27 |
 | E48 | Nov 27 | a path through a renamed module is a mount's item or a field, by the route of its `use` line | S | Nov 28 |
@@ -500,9 +500,9 @@ Outputs of two states of the sources, mixed by a build, are left to the build.
 | E65 | Nov 27 | in a host's tree a variable that binds twice makes a plain `let` count as an instance | S | Nov 28 |
 | E66 | Nov 27 | `rw` and `simp` go on while a listed term's type is open, so a value differs from that of the form with the implicit written | S | open (listed): narrowed on Dec 11 |
 | E67 | Nov 27 | a later run passes a tried call over by its place, so a value moves with the side of a face | S | Dec 8 |
-| E68 | Nov 27 | a hole that a plug-in's tactic leaves unread has the declaration compiled as a sketch and admitted, so a clause's blank passes (found with Rattle) | N | Nov 28 |
+| E68 | Nov 27 | a hole that a plug-in's tactic leaves unread has the declaration compiled as a sketch and admitted, so a clause's blank passes (found with Rattlex) | N | Nov 28 |
 | E69 | Nov 27 | in a host's term below a module, a name that it has both private and `pub` is read as the one or the other, by what else is named | S | open (listed): narrowed on Nov 28 |
-| E70 | Nov 27 | a call inside a term that a plug-in's tactic tries can't wait, so the other term is taken, and a value moves with a written implicit (found with Rattle) | S | open (listed): narrowed on Nov 28 |
+| E70 | Nov 27 | a call inside a term that a plug-in's tactic tries can't wait, so the other term is taken, and a value moves with a written implicit (found with Rattlex) | S | open (listed): narrowed on Nov 28 |
 | E71 | Nov 27 | a signature with a tactic's call states another type if the body holds an `unfold … in` | S | Nov 27 |
 | E72 | Nov 27 | beside an `unfold … in`, `search` orders terms by the numbers of solved blanks, so a value or a statement turns on written implicits | S | Dec 11: gone with the old elaborator |
 | E73 | Nov 27 | after a case that is left open, a clause's blank passes that only another clause's face fills; on the trunk since that day, brought in by a change of ours, as argued | N | open (listed): narrowed on Nov 28 |
@@ -750,18 +750,18 @@ Figures marked "night" are of the night to 2026-12-07, read from that night's lo
 | fixtures accept / refuse | **2,071 / 1,716** on Nov 24 (`overview.md` has today's; core 919 / 1,022; native 37 / 42; surface 1,115 / 652); matches 2,139 files, calls 123 |
 | Rust tests | 9,982 `#[test]` (kernel 1,280; 44 ignored) |
 | reference checker | 9,805 lines (kernel 25,539), no dependency, from the docs; 68 logged limits to its independence; **18 wrong yeses of its own**, two shared with AnTT (T5, K4), one a proof of `Empty`; sees "bugs in the kernel's code, not in the rules" |
-| the same, a night's run | yes: `std` and the ports **100,661**, Rattle's logic 181,777 (AnTT's own beneath included); **refused 0**; unanswered 1,318, and 11,123 rest on those; the four libraries in `lib`'s folders, in a second run, repeated that day at the same commit, refused 0, unanswered 15; two texts 34,402 of 34,404; seven of eight crates whole (the night before), 961,240 items, refused 0, unanswered 3,691, and 254,759 rest on those. By a second road, over `std`, the ports, the four libraries in `lib`'s folders, the built-in modules and the accepted fixtures that stand alone: 125,574 of 125,605 accepted, 17 axioms assumed, 14 items let go unanswered, no difference |
-| the same, over Rattle's crates | four nights to Nov 25, eight crates a night: 15 of 32 runs whole (14 crates; **1,210,015** items, **refused 0**; unanswered 3,830, and 106,013 rest on those); 17 cut at their hour |
+| the same, a night's run | yes: `std` and the ports **100,661**, Rattlex's logic 181,777 (AnTT's own beneath included); **refused 0**; unanswered 1,318, and 11,123 rest on those; the four libraries in `lib`'s folders, in a second run, repeated that day at the same commit, refused 0, unanswered 15; two texts 34,402 of 34,404; seven of eight crates whole (the night before), 961,240 items, refused 0, unanswered 3,691, and 254,759 rest on those. By a second road, over `std`, the ports, the four libraries in `lib`'s folders, the built-in modules and the accepted fixtures that stand alone: 125,574 of 125,605 accepted, 17 axioms assumed, 14 items let go unanswered, no difference |
+| the same, over Rattlex's crates | four nights to Nov 25, eight crates a night: 15 of 32 runs whole (14 crates; **1,210,015** items, **refused 0**; unanswered 3,830, and 106,013 rest on those); 17 cut at their hour |
 | laws, nine families (subject reduction, equivalence, substitution, faces, congruence and more) | **13,462,181 decided, 0 violated**, 358,362 undecided and 493,318 skipped, the two libraries of reals included; 122,880,655 more on altered texts, with no find; the laws of matches on 39,996 conversion and 30,959 substitution pairs, one of them flagged and not yet traced |
 | altered texts, nightly since Nov 14 | 199,431 edited texts, 73,625 respellings, 282,878 values; 24 of 24 controls fired (night) |
-| cache oracles | 627 + 212 scenarios, 0 failures; 30 edits of the logic and 16 trials through Rattle's driver, no difference; 13,144 warm checks; of 9,554 edits of `lib` 18 left a header line or rows that a fresh check doesn't, with no verdict moved (mended that day; new seeds still find a few such differences, none in a verdict) (night) |
+| cache oracles | 627 + 212 scenarios, 0 failures; 30 edits of the logic and 16 trials through Rattlex's driver, no difference; 13,144 warm checks; of 9,554 edits of `lib` 18 left a header line or rows that a fresh check doesn't, with no verdict moved (mended that day; new seeds still find a few such differences, none in a verdict) (night) |
 | the kernel's two locks | Nov 26: 78 planted points in 21 scenes, 2,560 real limits, races; no wrong yes from anything that can unwind; three with planted panics alone, refused since then |
 | the rules against the code | Nov 26, read both ways: 364 of 376 rows of the map, 621 texts on two builds; nothing false admitted |
 | cache, attacked under threads | Nov 25: some 47,000 compared runs and steps, 3,300 kills; no wrong yes; of seven planted faults six caught, one masked (argued) |
 | cache, its listed faults turned round | Nov 25, 39 faults, 11 of them not tried: some 9,900 checks over a cache held against fresh ones; one wrong yes |
 | cache, beside the week's cures | Nov 27, two hours: 41,000 comparisons by hosts, 19,000 steps on the command line; five wrong yeses; five planted faults caught |
-| instances of admitted lemmas | Nov 27, by program: 83,000 instances (a variable replaced in statement and proof; 23,000 of them in proofs by clauses or recursion) over the libraries, Rattle's logic, writers' texts and made-up texts; no panic; with no tactic none of 5,300 falls in the libraries; in fresh writers' proofs `rw` and `simp` fall at four in a hundred, `grind` and `grind_qf` at two, the other tactics at one in two hundred |
-| cache, honest use alone | Nov 27, ninety minutes, on where look-ups fall back while a module is stopped, refused, absent or half loaded: some 70,000 comparisons under test hosts, 9,600 edits on the command line, 3,100 racing checks; no false report in an accepted run, one stale module in a refused run, one difference of order at a count of steps; eight of nine planted faults caught. Not tried: Rattle's driver, the editor's road, a row's axiom mark |
+| instances of admitted lemmas | Nov 27, by program: 83,000 instances (a variable replaced in statement and proof; 23,000 of them in proofs by clauses or recursion) over the libraries, Rattlex's logic, writers' texts and made-up texts; no panic; with no tactic none of 5,300 falls in the libraries; in fresh writers' proofs `rw` and `simp` fall at four in a hundred, `grind` and `grind_qf` at two, the other tactics at one in two hundred |
+| cache, honest use alone | Nov 27, ninety minutes, on where look-ups fall back while a module is stopped, refused, absent or half loaded: some 70,000 comparisons under test hosts, 9,600 edits on the command line, 3,100 racing checks; no false report in an accepted run, one stale module in a refused run, one difference of order at a count of steps; eight of nine planted faults caught. Not tried: Rattlex's driver, the editor's road, a row's axiom mark |
 | slips on the left of clauses and in declarations | Nov 27, by program: 77,000 and 133,000 altered texts; one internal error. Of 4,108 texts with an altered declaration that pass, the second checker refuses none; 26 have an item without an answer, 5 weren't printed |
 | who read and attacked | agents of one family of models; from Oct 14 to Nov 27 the attacks went less deep by our reading (not measured), while a third of the kernel's lines changed. A reread of whole mechanisms began on Nov 27; it and the attacks and trials that followed drew rows K4, T7 to T9, C45 to C68 and E46 to E156 |
 | what is left, guessed | Nov 28, three separate estimates: 150 to 200 wrong yeses (their ranges run from 60 to 600); one to eight false statements through the cache or hosts; none to two faults in the kernel |
@@ -793,11 +793,11 @@ No proof of the old or the new kernel exists (`kernel/proved.md` is of another),
 - That `lem` and `ac` are consistent with the theory is expected, not proved; the model that the rest leans on does not serve them (`soundness-ledger.md`, item (vi)).
 - Outside every published theorem (`soundness-ledger.md`): decidability and canonicity of the rules for V and composite types, the combination of the logics, η at an empty type, arbitrary boundaries, injectivity and unique types, tubes without validity that are more than equations.
 
-## 5. Rattle's audit
+## 5. Rattlex's audit
 
-Rattle's standing audit attacks AnTT through Rattle's driver, with false contracts, damaged folders, killed runs and oracles.
+Rattlex's standing audit attacks AnTT through Rattlex's driver, with false contracts, damaged folders, killed runs and oracles.
 Against AnTT it found a known fault and another's case, both of what a text means, and one fault in a draft; it has found no wrong yes in the kernel, and it missed one draft's wrong yes.
-This record covers AnTT alone: a host's own front end, Rattle's included, is outside it.
+This record covers AnTT alone: a host's own front end, Rattlex's included, is outside it.
 
 ## 6. The public record of other systems
 

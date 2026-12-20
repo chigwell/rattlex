@@ -1,0 +1,49 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The parts of a statement that gives a local what an intrinsic gives.
+
+from Prim.Native.Nat use ◌<◌, ◌^◌
+from Rattlex.o3_interface.specs.Lowered use MirState
+from Rattlex.o3_tracking.specs.Known use Known
+from Rattlex.o3_tracking.specs.Reading.Builtins.Operating use IsIn
+from Rattlex.o3_tracking.specs.Reading.Reader use Reader, Taken
+from Rattlex.o3_tracking.specs.Reading.Within use Sets
+from Rattlex.x64_refinement.specs.Convention use in_word, type_of, word_passing
+from RattlexDenotation.Context use Action
+from RattlexDenotation.Denotation use run_rvalue
+from RattlexDenotation.Operations use Call, Op
+use RattlexLanguage.Syntax as Mir
+from RattlexLanguage.Syntax use BinaryOp, Intrinsic, Local
+from RattlexLanguage.Value use Value, has_nan
+from RattlexTrees.Node use ◌⊕◌
+from RattlexTrees.Tree use Tree
+from std.Bool use false
+from std.List use List, [], ◌∷◌
+from std.Option use Option
+from std.Path use ◌≡◌
+
+abbrev pub running : Reader → Intrinsic → List Mir.Operand → Option Action → Tree (Op ⊕ Call) Value
+running it name sources = run_rvalue it.context.declarations.target (Mir.intrinsic name sources)
+
+-- All but these are one action.
+abbrev pub IsOneStep : Intrinsic → Type 0
+IsOneStep (Intrinsic.fetch (BinaryOp.add _) _ _) = Unit
+IsOneStep (Intrinsic.fetch (BinaryOp.sub _) _ _) = Unit
+IsOneStep (Intrinsic.fetch _ _ _) = ⊥
+IsOneStep _ = Unit
+
+-- The code gives the local the value whose bytes are the word's low ones.
+abbrev pub SetsFromWord :
+    (it : Reader) → Taken → (from to : it.Code) → Local → (word : it.Word) → Type 0
+SetsFromWord it taken from to target word =
+    (known : Known) (now : MirState) (value : Value)
+    → has_nan value ≡ false
+    → Sets it taken from to known now
+        (λ regs _. IsIn it now (it.operand regs word) value × it.operand regs word < 2 ^ 64) target
+        value
+
+-- A routine is passed each in one word.
+abbrev pub TakeWords : List Value → Type 0
+TakeWords [] = Unit
+TakeWords (value ∷ values) = (word_passing (type_of value) ≡ in_word) × TakeWords values

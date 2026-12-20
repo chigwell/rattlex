@@ -407,7 +407,7 @@ fn chain(n: usize) -> String {
     text
 }
 
-/// The longest chain in Rattle's tree has 49 links. The looking is a loop, so a far longer one takes no stack.
+/// The longest chain in Rattlex's tree has 49 links. The looking is a loop, so a far longer one takes no stack.
 #[test]
 fn a_long_chain() {
     for n in [49, 1000] {
@@ -584,7 +584,7 @@ fn a_refusal_shows_the_short_path() {
     );
 }
 
-/// At 49 links, the longest chain of Rattle's tree, and far past it.
+/// At 49 links, the longest chain of Rattlex's tree, and far past it.
 #[test]
 fn a_goal_at_the_end_of_a_long_chain() {
     for n in [49, 300] {

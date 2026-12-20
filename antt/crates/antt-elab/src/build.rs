@@ -309,7 +309,7 @@ impl<'t> Var<'t> {
 
     /// A new binder whose name stands in no text and that no text names
     /// ([`crate::names::Origin::Generated`]): `hint` is
-    /// what antt shows for it, `by` names who made it (a noun phrase: "Rattle's plug-in"), and
+    /// what antt shows for it, `by` names who made it (a noun phrase: "Rattlex's plug-in"), and
     /// `anchor` is the place that messages about it point at, in the front end's text or a ticket. Refused unless `anchor` is such a place
     /// ([`NameTable::is_a_place`]).
     ///

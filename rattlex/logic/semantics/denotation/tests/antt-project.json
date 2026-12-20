@@ -1,0 +1,14 @@
+{
+  "name": "RattlexDenotationTests",
+  "mounts": {
+    "RattlexDenotation": "..",
+    "RattlexIeee": "../../ieee",
+    "RattlexIntegers": "../../integers",
+    "RattlexLanguage": "../../language",
+    "RattlexLanguageTests": "../../language/tests",
+    "RattlexTrees": "../../trees",
+    "native": "../../../../antt/lib/native",
+    "std": "../../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

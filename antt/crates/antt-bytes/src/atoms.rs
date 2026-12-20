@@ -113,7 +113,7 @@ pub fn canonical(written: &str) -> Cow<'_, str> {
     }
 }
 
-/// [`canonical`], under the name that Rattle's crates call.
+/// [`canonical`], under the name that Rattlex's crates call.
 // TODO: remove it once they call `canonical`
 pub fn plain(name: &str) -> Cow<'_, str> {
     canonical(name)

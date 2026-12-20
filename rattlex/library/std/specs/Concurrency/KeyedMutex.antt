@@ -1,0 +1,25 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the mutex inside a `KeyedMutex` means.
+mod KeyedMutex {𝓁} where
+pub from Rattlex.core.specs.Cells.FirstValue use FirstValue
+from Rattlex.core.specs.Cells.KeyedCell {𝓁} use Like, fplace_like
+from Rattlex.core.specs.Threads.Guarded use value_in
+from Rattlex.os.specs.Guarded use lock_at, lock_in, lock_of, value_of
+from Rattlex.os.specs.Lock.Whole use LockNames, at_rest, is_lock
+from RattlexLanguage.Types use Concrete, Declarations
+from RattlexOwnership.Formula {𝓁} use Definition, fborrow, fown, ◌⋆◌
+from RattlexOwnership.Formula.Binders use fsome
+from RattlexOwnership.Name {𝓁} use Name
+from RattlexOwnership.Values use IsPlace
+from std.Option use none
+
+-- As a plain mutex's, but each entry has the first field of the one that it was made of.
+abbrev pub definition : ⦃D : Declarations⦄ → Concrete → Name → Definition
+definition c E = record {
+  owned = λ made v. fsome (Like made) λ entry. fown E entry.0 (value_in v) ⋆ at_rest none (lock_in v);
+  lent = λ β made p. fsome (LockNames × IsPlace c p) λ (names, _).
+      is_lock (lock_at none β (lock_of c p) names) (fborrow β (fplace_like E made (value_of c p)));
+  pinned = none;
+}

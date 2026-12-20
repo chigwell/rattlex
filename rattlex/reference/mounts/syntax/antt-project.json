@@ -1,0 +1,21 @@
+{
+  "name": "RattlexSyntaxSpecs",
+  "mounts": {
+    "Rattlex.syntax.specs": ".",
+    "Rattlex.base.specs": "../base",
+    "Rattlex.limits.specs": "../limits",
+    "Rattlex.core.specs": "../core",
+    "Rattlex.std_lemmas.specs": "../std_lemmas",
+    "Rattlex.syntax.types": "../syntax_types",
+    "RattlexGenerated": "../generated",
+    "RattlexLemmas": "../lemmas",
+    "RattlexLanguage": "../../../logic/semantics/language",
+    "native": "../../../antt/lib/native",
+    "std": "../../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

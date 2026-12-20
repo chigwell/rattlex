@@ -1,0 +1,19 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, fail, return, ◌>>=◌
+from Rattlex.encoding.specs.Primitives use byte_string, list_of
+from Rattlex.object.specs.Code use are_inside
+from Rattlex.object.specs.Formats.Relocation use format as format_of_Relocation
+from Rattlex.object.specs.Types.Code use Code as Of-Code
+from RattlexLemmas.Tests use if◌then◌else◌
+from native.List use length
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Code
+format = do
+  bytes ← byte_string
+  relocations ← list_of format_of_Relocation
+  if are_inside relocations (length bytes)
+      then return (record { bytes = bytes; relocations = relocations })
+      else fail

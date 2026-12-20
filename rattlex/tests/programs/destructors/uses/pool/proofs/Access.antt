@@ -1,0 +1,46 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The function that names the thread local. It shows that its destructor may run when the thread ends.
+from RattlexGenerated.Prelude use ThisTarget
+mod Access {𝓁} ⦃this_target : ThisTarget⦄ where
+from Rattlex.access.specs.Item {𝓁} use accesses
+from Rattlex.access.specs.Shape {𝓁} use ids_of
+from Rattlex.core.specs.Lemmas.Steps.ByHand {𝓁} use callee_floor
+from Rattlex.os.specs.Lemmas.Local {𝓁} use at_exit
+use Rattlex.pool.contracts {𝓁} as contracts
+use Rattlex.pool.crate.contracts {𝓁} as private
+use Rattlex.pool.crate.goals {𝓁} as goals
+use Rattlex.pool.crate.src
+use Rattlex.pool.types {𝓁} as types
+from RattlexAssertions.Assertion {𝓁} use Resources
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexStatements.Proofs.Calls {𝓁} use called
+from RattlexStatements.Use {𝓁} use calls_function
+from RattlexTyping.Givens {𝓁} use use_among
+from std.Option use none
+from std.Path use refl
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  pub replace_pool-by_hand : goals.replace_pool
+  replace_pool-by_hand G B x uses met _ =
+      let has = use_among G B.callees goals.replace_pool-uses uses in
+      accesses G B goals.replace_pool-uses uses
+        (ids_of types.Pool-head src.replace_pool goals.replace_pool-uses)
+        (contracts.Pool-source S.declarations) contracts.impl-Drop-for-Pool-members
+        (refl, (refl, (refl, (refl, tt)))) private.replace_pool-contract none x 0
+        src.POOL
+        types.POOL-stage 0 types.POOL-staged.is met (λ _ _ _ _. tt) (refl, tt)
+        (record {
+          callee = _;
+          is_callable =
+              called G contracts.impl-Drop-for-Pool-drop-contract (record {})
+                (callee_floor (at_exit B 0 types.POOL-stage 0) 0)
+                (has (calls_function contracts.impl-Drop-for-Pool-drop-contract) refl) tt tt;
+          is_found = refl;
+          is_for_the_type = refl;
+          has_default = ((refl, tt), refl);
+          always_returns = λ _. (λ _. tt, λ panics. panics.1.lower);
+        })

@@ -1,7 +1,7 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
 
--- The laws of `bit_and`, `bit_or` and `bit_xor` (`Prim.Native.Nat`), written by hand after Rattle's lemmas on bits.
+-- The laws of `bit_and`, `bit_or` and `bit_xor` (`Prim.Native.Nat`), written by hand after Rattlex's lemmas on bits.
 -- A law about `2 ^ k` takes `k` first. The set `digit_laws` compares numbers digit by digit, and `bit_laws` turns the operations
 -- into arithmetic: docs/primer.md §6.10 says how, and the file ends in examples.
 from Prim.Native.Nat use

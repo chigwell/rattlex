@@ -1,0 +1,93 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The signature of `seven`, and the client's proof for any type behind it.
+mod Client {𝓁} where
+from RattlexAssertions.Assertion {𝓁} use Resources
+from RattlexContracts.Bounds {𝓁} use has_method, the_method
+from RattlexContracts.Crate {𝓁} use Crate, Proved, crate, no_exports
+from RattlexContracts.Forms.ImplTrait {𝓁} use Hidden, ImplTrait, Provides, hidden_name
+from RattlexContracts.Steps {0, 𝓁} use implementing, invoking, invoking_method, leaving
+from RattlexContractsTests.Types.ImplTrait.Code use client_main, reading_trait, seven_id
+from RattlexLanguage.Syntax use Term, u8
+from RattlexLanguage.Types use instantiate
+from RattlexLanguage.Value use Callee, Value
+from RattlexMachineTests.Build use over
+from RattlexOwnership.Formula {𝓁} use Row, fown, ftrue
+from RattlexOwnership.Formula.Binders use fsome, ftruth
+from RattlexOwnership.Model use Model, number
+from RattlexOwnership.Name {𝓁} use Name, concrete_of
+from RattlexOwnership.Proofs.Lifetime use ⊑_static
+from RattlexOwnership.References use scalar_model
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexOwnership.Values use int_type
+from RattlexSep.Statements.Known use nothing_known
+from RattlexSep.Statements.Steps {𝓁} use returning
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Exports.OneTriple {𝓁} use one_triple_each
+from RattlexSpecs.Forms.Picking {0, 𝓁} use Contract, contract, row_of
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use itself
+from RattlexSpecs.Proofs.SepObtaining use obtain
+from RattlexSpecs.Proofs.SepQuantifiers use for_each, give
+from RattlexSpecs.Proofs.SepScript {𝓁} use ◌>>=◌, ◌>>◌
+from RattlexSpecs.Witness {𝓁} use any_caller
+from RattlexTriples.Fold use total_fold
+from RattlexTriples.Measure use above, first_below, no_calls
+from std.List use List, [], ◌∷◌
+from std.Option use some
+from std.Path use refl, ◌∙◌, ◌≡◌
+
+pub record Reading : Type (𝓁 + 1) where
+  pub value : Model → Model
+
+abbrev pub read_contract : Name → Reading → Contract
+read_contract T members =
+    contract [ concrete_of T ] (int_type u8) (Model × Value) (λ g. [ g.1 ])
+      (λ _. any_caller (total_fold no_calls)) (λ _. []) (λ g. fown T g.0 g.1)
+      λ g v. ftruth (scalar_model v ≡ members.value g.0)
+
+abbrev pub seven : ImplTrait
+seven = record {
+  function = record { id = seven_id; generic_args = [] };
+  Captures = Unit {0};
+  Members = Reading;
+  bounds =
+      λ _ T witness members. [ has_method (witness 0) reading_trait 0 (read_contract T members) ];
+  contract = λ _ T members.
+      contract [] (concrete_of T) (Unit {0}) (λ _. []) (λ _. any_caller (total_fold no_calls))
+        (λ _. []) (λ _. ftrue)
+        λ _ v. fsome ((m : Model) × (members.value m ≡ number 7)) λ z. fown T z.0 v;
+}
+
+abbrev pub main_contract : Contract
+main_contract =
+    contract [] (int_type u8) (Unit {0}) (λ _. []) (λ _. any_caller (total_fold (above no_calls)))
+      (λ _. []) (λ _. ftrue) λ _ v. ftruth (scalar_model v ≡ number 7)
+
+pub data ClientDeclares : Callee → Row → Type (𝓁 + 1) where
+  main_declared : ClientDeclares (record { id = 0; generic_args = [] }) (row_of main_contract)
+
+abbrev pub client : List Term → Crate
+client terms =
+    crate (record no_exports { specs = one_triple_each ClientDeclares }) [ (0, client_main terms) ]
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ (h : Hidden seven) (library : Provides seven h)
+    (terms : List Term) where
+  pub client_proved :
+      instantiate S.declarations (over 0 terms) [] ≡ some [ some h.concrete, some (h.witness 0) ]
+      → Proved (client terms)
+  client_proved are_hidden _ _ main_declared =
+      implementing (client_main terms) [] main_contract nothing_known are_hidden refl λ _ τ t _ _.
+        do
+          v ←
+              invoking _ _ (library.declared tt) tt [] "reading" refl ⊑_static (tt, tt)
+                (_, first_below) itself
+          z ← obtain "reading" itself
+          _ ←
+              invoking_method _ _
+                (the_method _ _ _ (read_contract (hidden_name h tt) h.members)
+                  (library.bounds tt).0)
+                (z.0, v) [ "reading" ] "post" refl ⊑_static (tt, tt) (_, first_below) itself
+          returning refl
+          leaving [ "post" ] refl (for_each λ e. give (e ∙ z.1))

@@ -1,0 +1,6 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+pub use Rattlex.core.specs.Text.Char as char
+pub use Rattlex.core.specs.Text.Str as str
+pub use Rattlex.core.specs.Text.Utf8 as utf8

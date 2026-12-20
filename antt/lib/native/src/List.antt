@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 -- The functions of `std.List` that count, over the native numbers, with std's names and clauses, and their laws.
--- Written by hand, after Rattle's lemmas on lists. The section "each function is std's" carries another
+-- Written by hand, after Rattlex's lemmas on lists. The section "each function is std's" carries another
 -- lemma of std's across `from_ℕ`, as `carried` shows at the end.
 from Prim.Native.Nat use min, suc, suc-le-suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 from native.Bridge use from_ℕ, from_ℕ-to_ℕ, to_ℕ

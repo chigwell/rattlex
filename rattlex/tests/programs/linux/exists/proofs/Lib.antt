@@ -1,0 +1,15 @@
+from RattlexGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub mod Files
+
+pub from Rattlex.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattlex.core.specs.Lemmas.Auto use auto
+use Rattlex.exists.crate.needs as needs
+from Rattlex.std.specs.Lemmas.Claims use only_own
+
+pub main-returns-then-answer-lt0 {𝓁} : needs.main-returns-then-answer-lt0-goal {𝓁}
+main-returns-then-answer-lt0 known _ ends = rw (only_own ends) (grind auto)
+
+pub main-returns {𝓁} : needs.main-returns-goal {𝓁}
+main-returns known _ ends = rw (only_own ends) (grind auto)

@@ -224,7 +224,7 @@ Read `Field.Solve` before the first call: it passes on their names, says what th
 `reals_classical` mounts `reals`, and accepts `lem` and `ac`: suprema, trichotomy, a total inverse, the whole part, the interval theorems, Bolzano–Weierstrass, uncountability, uniqueness. One statement uses `ac`.
 
 The test in `project_gate.rs` checks both libraries.
-ℚ, the solvers and parts of the analysis were adapted from Rattle's crates.
+ℚ, the solvers and parts of the analysis were adapted from Rattlex's crates.
 Not yet: a floor of negative reals, limits of functions, l'Hôpital's rule, Lagrange's remainder, the quotient rule on an interval, the derivative of an inverse function, the continuity and derivatives of asin and atan, the binomial theorem, general power series, the root and alternating tests, products of series, rearranged series, an integral whose ends are in the other order, improper integrals, complex numbers, topology beyond intervals.
 
 ## `solver/`: verified solvers for algebra and order

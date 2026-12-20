@@ -1,0 +1,26 @@
+{
+  "name": "RattlexStaticReadsTests",
+  "mounts": {
+    "RattlexBehavior": "../../../../refinement/behavior",
+    "RattlexDenotation": "../../../../../../logic/semantics/denotation",
+    "RattlexGuarantees": "../../../../../../logic/guarantees",
+    "RattlexIeee": "../../../../../../logic/semantics/ieee",
+    "RattlexInstances": "../../../../refinement/instances",
+    "RattlexIntegers": "../../../../../../logic/semantics/integers",
+    "RattlexLanguage": "../../../../../../logic/semantics/language",
+    "RattlexLinux": "../../../../../../logic/linux/calls",
+    "RattlexMachine": "../../../../../../logic/semantics/machine",
+    "RattlexMachineTests": "../../../../../../logic/semantics/machine/tests",
+    "RattlexMemory": "../../../../../../logic/semantics/memory",
+    "RattlexMirOptimizer": "../../../common/theory",
+    "RattlexMirOptimizerTests": "../../../common/theory/tests",
+    "RattlexPruning": "../../../prune/theory",
+    "RattlexPruningTests": "../../../prune/theory/tests",
+    "RattlexStaticReads": "..",
+    "RattlexTables": "../../../../abi/tables/model",
+    "RattlexTrees": "../../../../../../logic/semantics/trees",
+    "native": "../../../../../../antt/lib/native",
+    "std": "../../../../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

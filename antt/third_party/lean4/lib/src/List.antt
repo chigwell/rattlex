@@ -99,7 +99,7 @@
 -- `prod` over an explicit operation and unit with sum_append and, at ℕ, Nat/Sum's sum_append_nat / sum_replicate_nat and mathlib's sum_le_sum / sum_lt_sum as sum-le-sum-nat / sum-lt-sum-nat, and sum_reverse / prod_append / prod_reverse over their
 -- laws; beside their subjects: Erase's eraseIdx_sublist / eraseIdx_subset / mem_of_mem_eraseIdx, Sublist.append, and Range's range_add after getElem_range; and, beside getElem_eq_getD, Lemmas' getD_eq_getElem?_getD; then Range's range'_succ_left (at step 1) / range_succ_eq_map and Batteries'
 -- map_coe_finRange_eq_range after range_add, and Nat/Pairwise's pairwise_lt_finRange beside fin_range (nodup_finRange core's one-liner over it). Bool is std.Bool's; ℕ is std.Nat's; Option is std.Option's.
--- What `Memᴰ`, `Permᴰ` and `Perm` stand on is declared in the modules below and passed on here name by name: Rattle's build reads this module's names off its text, and sees no glob.
+-- What `Memᴰ`, `Permᴰ` and `Perm` stand on is declared in the modules below and passed on here name by name: Rattlex's build reads this module's names off its text, and sees no glob.
 mod Base
 mod Basic
 mod Defs

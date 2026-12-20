@@ -1,0 +1,13 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+use Rattlex.parity.crate.goals as goals
+from RattlexAssertions.Assertion use Resources
+from RattlexOwnership.Setting use Setting
+from RattlexTyping.Rules.StatedFacts use by_decoding
+
+mod _ {𝓁} ⦃R : Resources {𝓁}⦄ ⦃S : Setting {𝓁}⦄ where
+  pub Parity-facts-by_hand : goals.Parity-facts {𝓁}
+  Parity-facts-by_hand _ _ _ _ builtins _ _ _ _ _ = by_decoding ⦃B = builtins⦄ λ _ _. omega

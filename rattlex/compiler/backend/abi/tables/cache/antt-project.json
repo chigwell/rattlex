@@ -1,0 +1,21 @@
+{
+  "name": "RattlexTableCache",
+  "mounts": {
+    "RattlexBehavior": "../../../refinement/behavior",
+    "RattlexDenotation": "../../../../../logic/semantics/denotation",
+    "RattlexFunction": "../../../refinement/function",
+    "RattlexIeee": "../../../../../logic/semantics/ieee",
+    "RattlexIntegers": "../../../../../logic/semantics/integers",
+    "RattlexLanguage": "../../../../../logic/semantics/language",
+    "RattlexTableRuntime": "../runtime",
+    "RattlexTables": "../model",
+    "RattlexTrees": "../../../../../logic/semantics/trees",
+    "native": "../../../../../antt/lib/native",
+    "std": "../../../../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

@@ -39,7 +39,7 @@ It differs from the rule on purpose in one thing. Where it FAILS, it does not pa
 
 The gate's tests run with debug assertions on.
 A nightly run builds trunk twice, plain and with debug assertions, and is red wherever the two programs do not say the same of a text. It runs over `lib`, the ports, consumers' proofs and standing sets of texts.
-A host, a program that links AnTT's crates, may build them without debug assertions. It then doesn't run the debug-only checks over its own texts. So about once a day Rattle's driver is built from trunk with debug assertions on, and run over Rattle's texts.
+A host, a program that links AnTT's crates, may build them without debug assertions. It then doesn't run the debug-only checks over its own texts. So about once a day Rattlex's driver is built from trunk with debug assertions on, and run over Rattlex's texts.
 
 The rows with the letter D lean on such runs more than any other row, because nothing in a build without debug assertions stands behind them.
 A `data` declaration is checked again only where a build with debug assertions checks it, not from a cache, and within the limits: a check that meets a limit in its own task says nothing, so a declaration that costs it that much goes unchecked with the gate green.
@@ -70,10 +70,10 @@ If the second pass is removed, each K row must be given a letter again.
 
 AnTT's own release build keeps debug assertions on for the one package `antt-appendvec` (`Cargo.toml`), so that crate's rows do run in every build that Cargo makes here.
 A build that does not use this workspace's Cargo profiles, such as a Bazel build, must turn debug assertions on for that crate itself.
-A step of `devloop.sh` ("the crates that Rattle links compile as Rattle builds them") has Clippy read the libraries of `antt-terms`, `antt-elab`, `antt-text`, `antt-ide` and `antt-appendvec` with the release profile's debug assertions and overflow checks, as Rattle's build compiles them.
-It denies every warning (`-D warnings`), which Rattle's build does not do in AnTT's crates.
+A step of `devloop.sh` ("the crates that Rattlex links compile as Rattlex builds them") has Clippy read the libraries of `antt-terms`, `antt-elab`, `antt-text`, `antt-ide` and `antt-appendvec` with the release profile's debug assertions and overflow checks, as Rattlex's build compiles them.
+It denies every warning (`-D warnings`), which Rattlex's build does not do in AnTT's crates.
 No other step denies warnings with debug assertions off.
-The step shows that the code compiles without a warning where the debug-only places of the four crates other than `antt-appendvec` are left out. It runs no test, and it takes neither Rattle's compiler nor Rattle's other flags, its optimization level among them.
+The step shows that the code compiles without a warning where the debug-only places of the four crates other than `antt-appendvec` are left out. It runs no test, and it takes neither Rattlex's compiler nor Rattlex's other flags, its optimization level among them.
 
 ## What the tool reads, and what it cannot see
 

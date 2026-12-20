@@ -1,0 +1,17 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Why the mutex, its guard and a thread's handle are `Sync`.
+from RattlexGenerated.Prelude use ThisTarget
+mod Laws {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattlex.std.contracts {𝓁} as contracts
+use Rattlex.std.crate.goals {𝓁} as goals
+from RattlexDescriptions.Heads use unvarying
+from RattlexOwnership.Name {𝓁} use Name, Subtype
+from RattlexOwnership.Setting {𝓁} use the_base
+from RattlexStatements.Proofs.Variance {𝓁} use Varies, unchanged
+from RattlexTypes.Name {𝓁} use sub_refl
+from std.Path use subst
+
+pub no_variation : {b a : Name} → Varies unvarying b a → Subtype b a
+no_variation {b} (unchanged e) = subst (Subtype b) e (sub_refl b)

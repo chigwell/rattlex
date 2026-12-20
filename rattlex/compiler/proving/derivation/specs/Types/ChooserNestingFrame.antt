@@ -1,0 +1,9 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.derivation.specs.Types.Context use Context as Held0
+from Rattlex.derivation.specs.Types.Set use Set as Held1
+use Rattlex.derivation.types
+
+abbrev pub Frame : Type 0
+Frame = types.chooser-nesting-Frame Held0 Held1

@@ -2385,7 +2385,7 @@ fn every_third_edit_with_one_ticket_for_each_group() {
     the_edits_under_a_plug_in(AtTickets::One, false, Which::OneIn(3));
 }
 
-/// An author's right sides under a host's signatures and patterns: Rattle's shape.
+/// An author's right sides under a host's signatures and patterns: Rattlex's shape.
 #[test]
 #[ignore = "minutes: run it by hand after a change to the cache"]
 fn every_third_edit_with_written_bodies_under_tickets() {

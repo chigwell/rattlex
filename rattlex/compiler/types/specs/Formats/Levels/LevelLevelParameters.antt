@@ -1,0 +1,14 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Formats.Boxed use format as format_of_Boxed
+from Rattlex.encoding.specs.Formats.Option use format as format_of_Option
+from Rattlex.types.specs.Formats.Levels.LevelBound use format as format_of_Bound
+from Rattlex.types.types use level-LevelParameters as Of-LevelParameters
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-LevelParameters
+format = do
+  bound ← format_of_Option (format_of_Boxed format_of_Bound)
+  return (record { bound = bound })

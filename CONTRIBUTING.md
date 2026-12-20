@@ -1,6 +1,6 @@
-# Contributing to Rattle
+# Contributing to Rattlex
 
-PRs are welcome in [chigwell/rattlex](https://github.com/chigwell/rattlex). We review improvements to Rattle, AnTT, and the x86 model, including documentation fixes, examples, bug fixes, tests, and proofs.
+PRs are welcome in [chigwell/rattlex](https://github.com/chigwell/rattlex). We review improvements to Rattlex, AnTT, and the x86 model, including documentation fixes, examples, bug fixes, tests, and proofs.
 
 ## Choose a change
 
@@ -10,7 +10,7 @@ Small fixes can go straight to a pull request. For a larger design change, consi
 
 1. Create a topic branch in your fork from the latest [chigwell/rattlex main branch](https://github.com/chigwell/rattlex/tree/main).
 2. Keep the change focused. Add a regression test for a bug fix when practical.
-3. Run the checks relevant to the change. See the instructions for [Rattle](rattle/README.md), [AnTT](antt/README.md), or [the x86 model](x86-model/README.md). For documentation changes, preview the Markdown and check the links.
+3. Run the checks relevant to the change. See the instructions for [Rattlex](rattlex/README.md), [AnTT](antt/README.md), or [the x86 model](x86-model/README.md). For documentation changes, preview the Markdown and check the links.
 
 ## Submit for review
 

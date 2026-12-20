@@ -3,7 +3,7 @@
 For whoever writes AnTT proofs, in the minute a check comes back slow or refused.
 Read this page, then the one entry under `slow-checks/` to which its questions send you.
 It goes on from `primer.md` §6.2.
-The looks want the program `antt`, which a Rattle kit does not have: there, go by the refusal's words and the questions.
+The looks want the program `antt`, which a Rattlex kit does not have: there, go by the refusal's words and the questions.
 A figure beside a toy's name was run on that toy.
 So were the figures of AnTT's ports, by hand and once.
 Paths are from `docs/`: the toy `E1Fun` is `slow-checks/toys/src/E1Fun.antt` ([how to run them](slow-checks/toys/README.md)).

@@ -3178,7 +3178,7 @@ fn a_later_modules_records_in_another_join() {
 /// An entry's import lines are in no key. Records made with no line serve an entry
 /// that imports, and the other way round, and so do records made under the same lines in another order: conversion takes
 /// the imported modules' definitions by the modules' numbers. Opened as
-/// Rattle opened: several modules and `allow_holes`.
+/// Rattlex opened: several modules and `allow_holes`.
 #[test]
 fn a_joins_records_under_other_import_lines() {
     held("records_imports", |h, opts, _| {
@@ -4275,7 +4275,7 @@ struct Seen {
     views: Vec<antt_elab::report::KernelView>,
 }
 
-/// RATTLE'S MAINTAINERS ARE TOLD BEFORE THIS TEST HAS TO CHANGE, with the form and the text. Its words are in
+/// RATTLEX'S MAINTAINERS ARE TOLD BEFORE THIS TEST HAS TO CHANGE, with the form and the text. Its words are in
 /// what the kernel holds, item by item.
 #[test]
 fn a_reference_written_in_one_place_alone_is_kept_or_is_known_to_be_dropped() {

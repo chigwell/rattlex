@@ -1,0 +1,14 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.object.specs.Formats.Contents use format as format_of_Contents
+from Rattlex.object.specs.Formats.ItemDeclaration use format as format_of_Declaration
+from Rattlex.object.specs.Types.ItemDefinition use Definition as Of-Definition
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Definition
+format = do
+  declaration ← format_of_Declaration
+  contents ← format_of_Contents
+  return (record { declaration = declaration; contents = contents })

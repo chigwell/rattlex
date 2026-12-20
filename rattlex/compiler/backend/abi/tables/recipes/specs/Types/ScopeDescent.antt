@@ -1,0 +1,8 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.recipes.specs.Types.Graph use Graph as Held0
+use Rattlex.recipes.types
+
+abbrev pub Descent : Type 0
+Descent = types.scope-Descent Held0

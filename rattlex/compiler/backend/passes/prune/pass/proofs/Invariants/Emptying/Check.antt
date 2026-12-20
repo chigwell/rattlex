@@ -1,0 +1,66 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Check {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌
+from Rattlex.codegen.specs.Internal.Index use Every
+use Rattlex.goal_lemmas.specs.Loops as loops
+from Rattlex.mir.specs.Bodies use body_of
+from Rattlex.mir.specs.Items use impl_of, method_of
+from Rattlex.mir.specs.Left use all_left
+use Rattlex.pruning.crate.given {𝓁} as goal
+from Rattlex.pruning.specs.Selected use
+    All, DeclarationFollows, MethodsFollow, UnitFollows, is_selected, outside_bodies
+from Rattlex.pruning.specs.Walk use is_gone
+from RattlexLemmas.Tests use IsTrue
+from RattlexPruning.Selections use by_body
+from RattlexTables.Table use gather
+from native.List use length, take
+from std.List use map
+
+abbrev pub emptying-check-all_used : goal.emptying-check-all_used-given {0}
+emptying-check-all_used = record {
+  loop-id = λ now.
+      loops.Counted now.id-iterator-initial now.id-iterator
+        λ id-index. All (is_gone now.waiting.now) (take id-index now.names.now);
+}
+
+abbrev pub emptying-check-body_selects : goal.emptying-check-body_selects-given {0}
+emptying-check-body_selects = record {
+  loop-statement = λ now.
+      All (is_selected now.selected.now) (gather outside_bodies (all_left now.statement-iterator))
+      → All (is_selected now.selected.now) (by_body (body_of now.args.body));
+  loop-statement-measure = λ now. length (all_left now.statement-iterator);
+}
+
+abbrev pub emptying-check-declarations_follow : goal.emptying-check-declarations_follow-given {0}
+emptying-check-declarations_follow = record {
+  loop-named = λ now. loops.Counted now.named-iterator-initial now.named-iterator λ named-index.
+      Every (DeclarationFollows (is_gone now.waiting.now) (is_selected now.selected.now))
+        (take named-index now.declarations.now);
+}
+
+abbrev pub emptying-check-all_true : goal.emptying-check-all_true-given {0}
+emptying-check-all_true = record {
+  loop-answer = λ now.
+      loops.Counted now.answer-iterator-initial now.answer-iterator
+        λ answer-index. Every IsTrue (take answer-index now.answers.now);
+}
+
+abbrev pub emptying-check-methods_follow : goal.emptying-check-methods_follow-given {0}
+emptying-check-methods_follow = record {
+  loop-methods = λ now.
+      let follow =
+        MethodsFollow (is_gone now.waiting.now) (is_selected now.selected.now)
+          now.args.it.trait_id in
+      follow now.index (map method_of now.methods) → follow 0 (impl_of now.args.it).methods;
+  loop-methods-measure = λ now. length now.methods;
+}
+
+abbrev pub emptying-check-units_follow : goal.emptying-check-units_follow-given {0}
+emptying-check-units_follow = record {
+  loop-unit = λ now. loops.Counted now.unit-iterator-initial now.unit-iterator λ unit-index.
+      Every (UnitFollows (is_gone now.waiting.now) (is_selected now.selected.now))
+        (take unit-index now.units.now);
+}

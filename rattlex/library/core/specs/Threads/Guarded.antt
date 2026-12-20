@@ -1,0 +1,23 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A flag or a lock, and the value that it guards, each in a cell.
+from Prim.Native.Nat use ℕ
+from RattlexLanguage.Types use Declarations
+from RattlexLanguage.Value use Pointer, Value
+from RattlexOwnership.Builtin use fmut
+from RattlexOwnership.Formula use Formula
+from RattlexOwnership.Formula.Binders use fsome
+from RattlexOwnership.Lifetime use Lifetime
+from RattlexOwnership.Model use Model
+from RattlexOwnership.Name use Name
+from RattlexOwnership.References use mut
+from RattlexOwnership.Values use first_value, other_values, values_in
+
+abbrev pub value_in : (cells : Value) → Value
+value_in v = first_value (values_in (first_value (other_values (values_in v))))
+
+mod _ {𝓁} ⦃D : Declarations⦄ where
+  -- It guards a `&mut T` named δ, so its owner gets the T back even if a guard leaks.
+  abbrev pub guarded : Name {𝓁} → Lifetime → (δ : ℕ) → Pointer → Formula {𝓁}
+  guarded T β δ p = fsome Model λ x. fmut β T (mut δ x) p

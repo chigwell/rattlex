@@ -6,14 +6,14 @@
 //!
 //! Why: a kind prints as its variant's name, a kernel kind with nothing before it
 //! (`ElabErrorKind::name`: the report's "kind" field and the command line's `Kind:` prefix), so
-//! renaming a variant silently renames what a front end reads. Rattle's driver
+//! renaming a variant silently renames what a front end reads. Rattlex's driver
 //! sorts antt's answers by these names. Its authors
 //! are promised a word BEFORE a printed name changes, and before a kind is
 //! added, split off another or reclassed so that it says anything other than "against the text".
 //!
 //! What to do. A new kind that is an ordinary refusal of the text: add its line, classed
 //! `AgainstTheText`; no word is owed. Any other edit to a line of the two lists below (a rename, a
-//! change of class, a new line of another class), or a failure of the test: tell Rattle's authors
+//! change of class, a new line of another class), or a failure of the test: tell Rattlex's authors
 //! BEFORE the change lands. Editing the test does not
 //! finish it.
 

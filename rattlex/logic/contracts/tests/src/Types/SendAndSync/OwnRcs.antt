@@ -1,0 +1,161 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Two threads each make and clone an `Rc` of their own, by one proof.
+
+mod OwnRcs {𝓁} where
+from Prim.Native.Nat use ℕ
+from RattlexAssertions.Assertion {𝓁} use Resources
+from RattlexContracts.Crate {𝓁} use
+    Crate, Implements, Proved, Sees, crate, declares, known_from, no_exports, ◌and◌
+from RattlexContracts.Main {𝓁} use IsAdequate
+from RattlexContracts.Steps {0, 𝓁} use implementing, invoking, leaving
+from RattlexContracts.Theorem {𝓁} use no_more, ◌&◌
+from RattlexContractsTests.Memory.Cells.CellInterface {𝓁} use cell_exports
+from RattlexContractsTests.Memory.Cells.RcInterface {𝓁} use
+    Rc, rc_clone_declared, rc_exports, rc_new_declared
+from RattlexContractsTests.Memory.Heap.Closing {𝓁} use passes_with_heap, with_heap
+from RattlexContractsTests.Support.Claims {𝓁} use Gives, gives
+from RattlexContractsTests.Support.Harness {𝓁} use runs_to_the_end
+from RattlexContractsTests.Support.Impls {𝓁} use apart_following
+from RattlexContractsTests.Support.Targets use little64
+from RattlexContractsTests.Threads.Sync.JoinInterface {𝓁} use
+    join_declared, join_exports, side_contract
+from RattlexContractsTests.Threads.Sync.LockInterface {𝓁} use lock_exports
+from RattlexContractsTests.Threads.Sync.Sides {𝓁} use
+    any_call, may_join, numbered_function, returns_one, side, side_impls
+from RattlexContractsTests.Types.SendAndSync.CellCode use counting_main, own_rc
+from RattlexContractsTests.Types.SendAndSync.CellImpls {𝓁} use Byte
+from RattlexContractsTests.Types.SendAndSync.CellLink {𝓁} use
+    is_joined, linked_with_join, sends, their_impls, their_rules
+from RattlexIntegers.Integer use pos
+from RattlexLanguage.Syntax use u8
+from RattlexLanguage.Value use Callee, Pointer, int
+from RattlexOwnership.Builtin {𝓁} use HasBuiltins
+from RattlexOwnership.Formula {𝓁} use Row, ftrue
+from RattlexOwnership.Lifetime use Lifetime
+from RattlexOwnership.Model use number
+from RattlexOwnership.Name {𝓁} use Name
+from RattlexOwnership.Proofs.Lifetime use ⊑_static
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexSep.Places.Laws {𝓁} use points_room
+from RattlexSep.Statements.Accesses {𝓁} use releasing, reserving, storing
+from RattlexSep.Statements.Known use Known
+from RattlexSep.Statements.Steps {𝓁} use returning
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Exports.OneTriple {𝓁} use one_triple_each
+from RattlexSpecs.Forms.Picking {0, 𝓁} use row_of
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use alone, first, give₁, itself, mono, ◌⨾◌
+from RattlexSpecs.Proofs.SepObtaining use obtain
+from RattlexSpecs.Proofs.SepQuantifiers use give
+from RattlexSpecs.Proofs.SepScript {𝓁} use have, update, ◌>>=◌, ◌>>◌
+from RattlexTriples.Fold use partial_fold
+from RattlexTypes.Builtin.Owned {𝓁} use scalar_in, place_in
+from RattlexTypes.Builtin.Shared {𝓁} use shared_back, lend_shared
+from RattlexTypes.Lifetime use ⊑_refl
+from RattlexTypes.Marking {𝓁} use FollowsEach
+from RattlexTypes.Rules.Borrows {𝓁} use begin_lifetime, end_lifetime
+from RattlexTypes.Rules.Threadless {𝓁} use by_shape
+from std.Bool use true
+from std.List use [], ◌∷◌
+from std.Option use none
+from std.Path use refl, ◌≡◌
+
+abbrev Counted : Name
+Counted = Rc Byte
+
+data Declares : Callee → Row → Type (𝓁 + 1) where
+  main_declared : Declares (numbered_function 600) (row_of returns_one)
+  first_declared : (κ : Lifetime) (x : Pointer)
+      → Declares
+          (numbered_function 601)
+          (row_of (side_contract κ partial_fold (side 601 x ftrue ftrue)))
+  second_declared : (κ : Lifetime) (x : Pointer)
+      → Declares
+          (numbered_function 602)
+          (row_of (side_contract κ partial_fold (side 602 x ftrue ftrue)))
+
+abbrev app : Crate
+app =
+    crate (record no_exports { impls = side_impls; specs = one_triple_each Declares })
+      [ (600, counting_main), (601, own_rc), (602, own_rc) ]
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ ⦃B : HasBuiltins⦄ (this : Sees app.exports)
+    (joins : Sees join_exports) (cells : Sees cell_exports) (rcs : Sees rc_exports)
+    (locks : Sees lock_exports) (each : FollowsEach S.mark their_rules) where
+  abbrev seen : Known
+  seen = known_from this and known_from cells and known_from rcs and known_from locks
+
+  side_meets : (id : ℕ) (κ : Lifetime) (x : Pointer)
+      → Implements own_rc [] (row_of (side_contract κ partial_fold (side id x ftrue ftrue)))
+  side_meets id κ x =
+      implementing own_rc [] (side_contract κ partial_fold (side id x ftrue ftrue)) seen refl refl
+        λ _ τ t live suits. do
+          let instance calm : t.owes ≡ [] = suits.1
+          slot ← reserving "slot" "right" refl
+          v ←
+              invoking _ _ (declares rcs (rc_new_declared Byte)) (number 1, int u8 (pos 1)) [] "rc"
+                refl ⊑_static (calm, tt) any_call (scalar_in _ (int u8 (pos 1)))
+          storing "slot" refl itself
+          have [ "slot", "rc" ] [ "rc" ] (place_in (number 1) slot v Counted)
+          update [ "alive" ] [ "alive" ] (begin_lifetime _ _)
+          atom ← obtain "alive" itself
+          let α = atom ∷ τ.lifetime
+          update [ "rc" ] [ "rc", "lender" ] (lend_shared _ (number 1) slot α Counted)
+          _ ←
+              invoking _ _ (declares rcs (rc_clone_declared α Byte)) (number 1, slot) [ "rc" ] "_"
+                refl ⊑_refl (calm, tt) any_call itself
+          update [ "alive" ] [ "alive", "dead" ] (end_lifetime atom τ)
+          update [ "lender", "dead" ] [ "slot", "_" ] (shared_back _ α Counted (number 1) slot)
+          _ ← obtain "slot" itself
+          returning refl
+          releasing "slot" "right" refl (mono (first _ ⨾ points_room _ _ _) itself)
+          leaving [] refl itself
+
+  main_meets : Implements counting_main [] (row_of returns_one)
+  main_meets = implementing counting_main [] returns_one seen refl refl λ _ τ t _ suits. do
+    let instance calm : t.owes ≡ [] = suits
+    x ← reserving "x" "right" refl
+    _ ←
+        invoking _ _
+          (declares joins (
+            join_declared [] (side 601 x ftrue ftrue) (side 602 x ftrue ftrue) (
+              may_join (known_from this) (side 601 x ftrue ftrue) (side 602 x ftrue ftrue) refl refl
+                (λ _. tt) λ _. tt)))
+          tt [] "_" refl ⊑_static (tt, calm) any_call
+          (alone
+            ⨾ sends each (side 601 x ftrue ftrue) (hlevel by_shape) (hlevel by_shape)
+            ⨾ give₁ (declares this (second_declared [] x))
+            ⨾ give₁ (declares this (first_declared [] x)))
+    returning refl
+    releasing "x" "right" refl itself
+    leaving [] refl (give refl)
+
+  all_proved : Proved app
+  all_proved _ _ main_declared = main_meets
+  all_proved _ _ (first_declared κ x) = side_meets 601 κ x
+  all_proved _ _ (second_declared κ x) = side_meets 602 κ x
+
+is_adequate : IsAdequate (with_heap (is_joined app))
+is_adequate = passes_with_heap (is_joined app) (record {
+  impls = their_impls;
+  has_impls = (refl, refl);
+  chip = little64;
+  checks = refl;
+  loads = λ _. refl;
+  proof = λ ⦃R⦄ ⦃S⦄ all marks.
+      let (this, (joins, (cells, (rcs, _)))) = all.sees in
+      linked_with_join app all
+        (apart_following their_rules marks (λ _. Unit {0}) tt
+          (this & joins & cells & rcs & all.locks & no_more)
+          λ R S runtime each _ this joins cells rcs locks.
+            all_proved ⦃R = R⦄ ⦃S = S⦄ ⦃B = runtime.builtins⦄ this joins cells rcs locks each)
+        (declares this main_declared);
+})
+
+each_thread_counts : Gives (with_heap (is_joined app)) 1 true none
+each_thread_counts = gives (with_heap (is_joined app)) 1 omega is_adequate
+
+it_runs : runs_to_the_end (with_heap (is_joined app)) ≡ true
+it_runs = refl

@@ -1,0 +1,16 @@
+{
+  "name": "RattlexX86Thread",
+  "mounts": {
+    "RattlexLemmas": "../../../compiler/lemmas",
+    "RattlexX86Decoding": "../../../compiler/backend/refinement/model/decoding",
+    "RattlexX86Execution": "../../../compiler/backend/refinement/model/execution",
+    "RattlexX86Instructions": "../../../compiler/backend/refinement/model/instructions",
+    "RattlexX86Process": "../../../compiler/backend/refinement/model/process",
+    "RattlexX86Words": "../../../compiler/backend/refinement/model/words",
+    "X86": "../../../compiler/backend/refinement/model/source/x86",
+    "X86User": "../../../compiler/backend/refinement/model/source/x86-user",
+    "native": "../../../antt/lib/native",
+    "std": "../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

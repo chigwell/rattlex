@@ -1,0 +1,158 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The shared arena's `allocate_zeroed`.
+from RattlexGenerated.Prelude use ThisTarget
+mod Zeroed {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ
+use Rattlex.arena.contracts {𝓁} as contracts
+use Rattlex.arena.crate.goals {𝓁} as goals
+from Rattlex.arena.crate.proofs.Bump {𝓁} use Error, OrError
+use Rattlex.arena.crate.src
+from Rattlex.arena.specs {𝓁} use Nothing
+from Rattlex.core.contracts {𝓁} use alloc-zeros-write_zeros-contract as write_zeros
+from Rattlex.core.specs use IsSpan, fact, zeros_at
+from Rattlex.core.specs.Unsafe.Allocator.Trait use heap_from
+from Rattlex.core.specs.Unsafe.Allocator.Words use if_ok, lent_bytes, may_free
+from Rattlex.core.specs.Lemmas.Unsafe.Allocator.Kept {𝓁} use open_within, put_in
+from Rattlex.core.specs.Lemmas.Unsafe.Allocator.Static {𝓁} use after_self, with_self
+from Rattlex.core.specs.Lemmas.Steps.Answer {𝓁} use ok_or_err
+from Rattlex.core.specs.Lemmas.Steps.ByHand {𝓁} use
+    and_scalar, asking_nothing, calls_down, naming_size, nth_number, only_starred, rewriting_latest,
+    scalars, the_callee, typing_latest
+from Rattlex.core.specs.Lemmas.Steps.Calling {𝓁} use bound_floor
+from Rattlex.core.specs.Lemmas.Steps.Entering {𝓁} use entered, passed_on
+from Rattlex.core.specs.Lemmas.Steps.Invoking use invoking
+from Rattlex.core.specs.Lemmas.Steps.Wrappers {𝓁} use known_data
+from Rattlex.core.specs.Lemmas.Unsafe.Zeroed {𝓁} use zeros_raw
+from Rattlex.core.specs.Lemmas.Written use fact_of
+from Rattlex.core.specs.Unsafe.Memory use bytes_at
+from RattlexAssertions.Assertion {𝓁} use Assertion, Resources, emp
+from RattlexContracts.Steps use implementing
+from RattlexContracts.Steps {𝓁, 𝓁} use leaving
+from RattlexLanguage.Syntax use Ty
+from RattlexLanguage.Types use Concrete
+from RattlexLanguage.Value use Value, ptr
+from RattlexOwnership.Builtin {𝓁} use Scalar
+from RattlexOwnership.Formula {𝓁} use fincluded
+from RattlexOwnership.Lifetime use Lifetime, ◌⊑◌
+from RattlexOwnership.Meaning {𝓁} use mean, own
+from RattlexOwnership.Model use Model, left_of, nil
+from RattlexOwnership.Name {𝓁} use Name, concrete_of
+from RattlexOwnership.Proofs.Lifetime use ⊑_static, ⊑_trans
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexOwnership.Tokens use halved
+from RattlexOwnership.Values use a_usize, first_value
+from RattlexSep.Obtaining use learn
+from RattlexSep.Statements.Copies {𝓁} use past_copies
+from RattlexSep.Statements.Steps {𝓁} use assigning, returning, switching
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use alone, along, itself, mono, ◌⨾◌
+from RattlexSpecs.Proofs.SepObtaining use obtain
+from RattlexSpecs.Proofs.SepQuantifiers use choosing, give
+from RattlexSpecs.Proofs.SepScript {𝓁} use have, update, ◌>>=◌, ◌>>◌
+from RattlexStatements.Proofs.Calls {𝓁} use called, declared_at, goal_contract, known_by
+from RattlexStatements.Proofs.Floors {𝓁} use may_call_at
+from RattlexStatements.Use {𝓁} use calls_function
+from RattlexTypes.Alive {𝓁} use alive_join, alive_split
+from RattlexTypes.Lifetime use meet_right, ⊑_append
+from RattlexTypes.Observing use observed_possible
+from RattlexTypes.Rules.Inclusion {𝓁} use included_twice
+from RattlexTyping.Givens {𝓁} use use_among
+from std.List use [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Option use none
+from std.Path use refl, sym, ◌∙◌
+
+abbrev Result : Name
+Result = OrError (Scalar Ty.raw_pointer)
+
+abbrev Answer : Concrete
+Answer = concrete_of Result
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  abbrev allocated : (handle : Lifetime) (h : Model) (size align : ℕ) → Value → Assertion
+  allocated handle h size align v = mean (
+      if_ok v λ p. [ fact (IsSpan p size align), fincluded handle (heap_from h).life,
+        lent_bytes h p size, may_free Nothing h p size align ])
+
+  pub impl-Allocator-for-Bump-allocate_zeroed-by_hand : goals.impl-Allocator-for-Bump-allocate_zeroed
+  impl-Allocator-for-Bump-allocate_zeroed-by_hand G B x uses met _ =
+      let has = use_among G B.callees goals.impl-Allocator-for-Bump-allocate_zeroed-uses uses in
+      let K = known_by G B.callees goals.impl-Allocator-for-Bump-allocate_zeroed-uses uses in
+      let allocate = contracts.impl-Allocator-for-Bump-allocate-contract in
+      let during = B.witnesses.during in
+      let allocates = declared_at B.wanted (
+        called G allocate (record { lifetime-0 = x.lifetime-0 }) (bound_floor B 0)
+          (has (calls_function allocate) refl) tt
+          (record { satisfied = met.0.satisfied }, tt)) in
+      implementing src.impl-Allocator-for-Bump-allocate_zeroed []
+        (goal_contract contracts.impl-Allocator-for-Bump-allocate_zeroed-contract none B x) K refl refl
+        λ g τ t lasts suits. do
+          let instance calm = entered B t suits
+          let h = left_of g.0.models
+          let size = nth_number g.0.models 1
+          let align = nth_number g.0.models 2
+          let a = x.lifetime-0
+          let live : τ.lifetime ⊑ (a ++ []) = ⊑_append (
+              ⊑_trans lasts (⊑_trans (meet_right _ during) (fact_of met.0.satisfied))) ⊑_static
+          have [ "pre" ] [ "arguments", "requires", "_" ] itself
+          have [ "arguments" ] [ "self", "arguments" ] itself
+          _ ← naming_size _ _ G 1 "arguments" refl
+          _ ← naming_size _ _ G 2 "arguments" refl
+          asked ← learn [ "requires" ] (observed_possible _)
+          past_copies refl
+          _ ←
+              invoking τ t allocates
+                (with_self (g.0.ghost.0 0) h (first_value g.0.values) [ a_usize size, a_usize align ])
+                [ "self" ] "answer" refl lasts (passed_on B t _ suits)
+                (may_call_at B during B.witnesses.level 1)
+                (alone
+                  ⨾ after_self _ _
+                      (and_scalar G _ (a_usize size) (and_scalar G _ (a_usize align) itself))
+                      λ _. asking_nothing B.wanted asked.1.0)
+          o ← obtain "answer" itself
+          have [ "answer" ] [ "answer", "says", "block" ] itself
+          is_result ← obtain "answer" itself
+          typed ← typing_latest refl
+          elim (ok_or_err Answer (concrete_of Error) (known_data K Answer refl) typed) [
+            | inr (_, _, is_error) ↦ do
+              rewriting_latest refl is_error
+              assigning refl
+              switching refl
+              past_copies refl
+              returning refl
+              leaving [ "answer", "says" ] refl
+                  (choosing _ (o.0, _) (mono (along (own Result o.0) is_error ⨾ give refl) alone))
+            | inl (p, is_ok) ↦ do
+              have [ "block" ] [ "span", "outlives", "bytes", "right" ]
+                  (along (allocated (a ++ []) h size align) (sym is_result ∙ is_ok))
+              have [ "outlives" ] [ "outlives", "included" ] (included_twice _ _)
+              have [ "alive" ] [ "alive", "spare" ] (alive_split τ)
+              update [ "included", "bytes", "spare" ] [ "opened", "bytes" ]
+                  (open_within emp (heap_from h).life (bytes_at p size) (halved τ) live)
+              rewriting_latest refl is_ok
+              assigning refl
+              switching refl
+              assigning refl
+              past_copies refl
+              _ ←
+                  invoking (halved τ) t
+                    (the_callee G B write_zeros (record {})
+                      (has (calls_function write_zeros) refl) (tt, tt))
+                    (scalars [ ptr p, a_usize size ]) [ "bytes" ] "zeros" refl ⊑_static
+                    (passed_on B t _ suits) (calls_down B 1)
+                    (only_starred (and_scalar G _ (ptr p) (and_scalar G _ (a_usize size) itself))
+                      λ _. asking_nothing B.wanted tt)
+              _ ← obtain "zeros" itself
+              have [ "zeros" ] [ "_", "_", "zeros" ] itself
+              update [ "opened", "zeros" ] [ "zeros", "spare" ] (
+                  put_in emp (heap_from h).life (λ _. zeros_at p size) (bytes_at p size) nil (halved τ)
+                    λ _. zeros_raw p size)
+              have [ "alive", "spare" ] [ "alive" ] (alive_join τ)
+              past_copies refl
+              returning refl
+              leaving [ "answer", "says", "span", "outlives", "zeros", "right" ] refl
+                  (choosing _ (o.0, _) (mono (along (own Result o.0) is_ok ⨾ give refl) itself))
+          ]

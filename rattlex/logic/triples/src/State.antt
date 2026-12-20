@@ -1,0 +1,52 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The machine's side of memory, and of the trace.
+
+mod State {𝓁} where
+from Prim.Native.Nat use ℕ
+from RattlexAssertions.Assertion {𝓁} use Assertion, Resources, ◌∗◌
+from RattlexAssertions.Ghost {𝓁} use variable
+from RattlexAssertions.Quantifiers use exists
+from RattlexAssertions.Shares use whole
+from RattlexMachine.History use History
+from RattlexMachine.World use World
+from RattlexMemory.Memory use Memory
+from RattlexTriples.Memory {𝓁} use Machine
+from RattlexTriples.State.Blocks {𝓁} use blocks_state
+from RattlexTriples.State.Bytes {𝓁} use bytes_state, contents_of, shapes
+from RattlexTriples.State.Sleep {𝓁} use sleep_state
+from RattlexTriples.State.Trace {𝓁} use trace_state
+from native.Bool use ltb
+from std.Bool use cond, false, true
+from std.Option use none, some
+
+pub mod Blocks
+pub mod Book
+pub mod Bytes
+pub mod Counting
+pub mod Ledger
+pub mod Messages
+pub mod Reasons
+pub mod Roll
+pub mod Sleep
+pub mod Trace
+
+mod _ ⦃R : Resources⦄ ⦃M : Machine⦄ where
+  unfoldable pub heap_state : Memory → History → Assertion
+  heap_state memory history =
+      bytes_state (contents_of memory) history ∗ blocks_state (shapes memory)
+
+mod _ ⦃R : Resources⦄ ⦃M : Machine⦄ where
+  -- Cell i becomes true once at most i are left.
+  unfoldable pub setbacks_left : ℕ → Assertion
+  setbacks_left n =
+      M.setbacks.owns (λ i _ _. cond (ltb i n) (some (whole, false)) none)
+      ∗ exists λ q. variable M.setbacks n q true
+
+  unfoldable pub machine_state : World → (setbacks : ℕ) → Assertion
+  machine_state w n =
+      heap_state w.memory w.history
+      ∗ sleep_state w.sleepers w.history.woken
+      ∗ trace_state w.trace
+      ∗ setbacks_left n

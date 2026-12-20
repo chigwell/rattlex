@@ -4,7 +4,7 @@
 -- A nested action `(← t)` in a statement of a `do` block is `x ← t` just before that statement, and `x` in its place
 -- (docs/elaborator/s2-lexing-layout-mixfix.md §2.3 "`do`"). Each definition by a block equals the text that it
 -- stands for by `refl`. The actions of one statement run from left to right, one inside another first. The last shape, two actions inside a closed
--- operator beside infix ones, is a contract of Rattle's, the use that it was asked for.
+-- operator beside infix ones, is a contract of Rattlex's, the use that it was asked for.
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

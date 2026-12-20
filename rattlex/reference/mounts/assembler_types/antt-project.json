@@ -1,0 +1,11 @@
+{
+  "name": "MountedAssemblerTypes",
+  "mounts": {
+    "RattlexIntegers": "../../../logic/semantics/integers"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

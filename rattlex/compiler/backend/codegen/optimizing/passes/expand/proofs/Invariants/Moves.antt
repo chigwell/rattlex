@@ -1,0 +1,29 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Moves {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌, ◌≤◌
+use Rattlex.expand.crate.given {𝓁} as goal
+from Rattlex.expand.specs.View use move_of
+from Rattlex.expand_theory.specs.Lemmas.Moves.Stated use MovesBy
+from Rattlex.expand_theory.specs.Running use Begun, Closing
+from Rattlex.mid.specs.Grown use Sized
+from Rattlex.mid.specs.TheConstants use BLOCKS
+from Rattlex.mid.types use Func
+
+abbrev pub moves-wide : goal.moves-wide-given {0}
+moves-wide = record {
+  sizes = λ now.
+      let Ends = λ (old : Func) (block bytes : ℕ) (new : Func).
+        Closing old new block
+          (MovesBy now.g.work (move_of now.m) old.nregs bytes now.g.most now.next.id) in
+      Sized now.out.old
+      × (now.block.id < BLOCKS)
+      × Begun now.out.old now.block.id
+      × (16 ≤ now.bytes)
+      × ((new : Func)
+          → Ends now.out.old now.block.id now.bytes new
+          → Ends now.args.out.old now.args.block.id now.args.bytes new);
+  sizes-measure = λ now. now.g.piece - now.bytes;
+}

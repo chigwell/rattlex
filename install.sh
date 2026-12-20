@@ -15,7 +15,7 @@ esac
 tag=${1-latest}
 version='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 [[ $tag == latest || $tag =~ $version ]] || usage
-dest=${2-rattle}
+dest=${2-rattlex}
 [[ -n $dest && $dest != - ]] || usage
 if [[ -e $dest || -L $dest ]]; then
     echo "Choose a new directory. $dest already exists." >&2
@@ -24,13 +24,13 @@ fi
 
 if [[ $mode != --source-only ]]; then
     if [[ $(uname -sm) != "Linux x86_64" ]] || ! grep -qw avx2 /proc/cpuinfo; then
-        echo "Rattle requires x86-64 Linux with AVX2. Use --source-only to download." >&2
+        echo "Rattlex requires x86-64 Linux with AVX2. Use --source-only to download." >&2
         exit 1
     fi
 fi
 if [[ $mode == --build ]]; then
     for tool in rustup cargo gcc bazel; do
-        command -v "$tool" >/dev/null || { echo "Missing $tool. See rattle/README.md." >&2; exit 1; }
+        command -v "$tool" >/dev/null || { echo "Missing $tool. See rattlex/README.md." >&2; exit 1; }
     done
 fi
 
@@ -54,40 +54,49 @@ if [[ $tag == latest ]]; then
     fi
     echo "Latest release: $tag"
 fi
+tool=rattlex
+# The immutable first source archive predates the language rename.
+if [[ $tag == v0.0.0 ]]; then
+    if [[ $mode == --binary ]]; then
+        echo "$tag is source-only. Use --source-only or --build for the original toolchain." >&2
+        exit 1
+    fi
+    tool=rattle
+fi
 if [[ $mode == --binary ]]; then
-    archive=rattle-linux-x86_64.tar.gz
+    archive=rattlex-linux-x86_64.tar.gz
     release="$repo/releases/download/$tag"
     if ! download "$release/SHA256SUMS" SHA256SUMS; then
         echo "Cannot fetch the checksum for $tag. Check the release, retry later or use --build." >&2
         exit 1
     fi
     checksum=$(<"$tmp/SHA256SUMS")
-    if [[ ! $checksum =~ ^[0-9a-f]{64}\ \ rattle-linux-x86_64\.tar\.gz$ ]]; then
+    if [[ ! $checksum =~ ^[0-9a-f]{64}\ \ rattlex-linux-x86_64\.tar\.gz$ ]]; then
         echo "Invalid checksum file." >&2
         exit 1
     fi
     download "$release/$archive" "$archive"
     (cd "$tmp" && printf '%s\n' "$checksum" | sha256sum --check --strict -)
-    tar -xOzf "$tmp/$archive" rattle > "$tmp/compiler"
+    tar -xOzf "$tmp/$archive" rattlex > "$tmp/compiler"
     test -s "$tmp/compiler"
 fi
 download "$repo/archive/refs/tags/$tag.tar.gz" source.tar.gz
 mkdir -- "$dest"
 cd -- "$dest"
 tar -xzf "$tmp/source.tar.gz" --strip-components=1
-for file in rattle/MODULE.bazel rattle/bootstrap.sh antt/Cargo.toml x86-model/README.md skills/{rattle,antt}/SKILL.md; do
+for file in "$tool/MODULE.bazel" "$tool/bootstrap.sh" antt/Cargo.toml x86-model/README.md "skills/$tool/SKILL.md" skills/antt/SKILL.md; do
     [[ -f $file ]] || { echo "Incomplete archive, missing $file" >&2; exit 1; }
 done
 echo "Extracted chigwell/rattlex $tag in $PWD"
 if [[ $mode == --binary ]]; then
-    mkdir -p rattle/build
-    install -m 755 "$tmp/compiler" rattle/build/rattle
+    mkdir -p rattlex/build
+    install -m 755 "$tmp/compiler" rattlex/build/rattlex
 elif [[ $mode == --build ]]; then
     (cd antt && rustup target add x86_64-unknown-linux-musl)
-    (cd rattle && ./bootstrap.sh)
+    (cd "$tool" && ./bootstrap.sh)
 fi
 if [[ $mode != --source-only ]]; then
-    test -x rattle/build/rattle
-    echo "Compiler: $PWD/rattle/build/rattle"
+    test -x "$tool/build/$tool"
+    echo "Compiler: $PWD/$tool/build/$tool"
 fi
-echo "Bazel module: $PWD/rattle"
+echo "Bazel module: $PWD/$tool"

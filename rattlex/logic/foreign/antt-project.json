@@ -1,0 +1,24 @@
+{
+  "name": "RattlexForeign",
+  "mounts": {
+    "RattlexAssertions": "../assertions",
+    "RattlexContracts": "../contracts",
+    "RattlexDenotation": "../semantics/denotation",
+    "RattlexDescriptions": "../descriptions",
+    "RattlexGuarantees": "../guarantees",
+    "RattlexLanguage": "../semantics/language",
+    "RattlexOwnership": "../ownership",
+    "RattlexRoutines": "../routines",
+    "RattlexSep": "../sep",
+    "RattlexSpecs": "../specs",
+    "RattlexStatements": "../statements",
+    "RattlexTriples": "../triples",
+    "native": "../../antt/lib/native",
+    "std": "../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

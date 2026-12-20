@@ -48,7 +48,7 @@ pub enum Rw {
     Module,
     Mutual,
     /// `deriving`, which no form uses.
-    /// TODO: free the word, with Rattle's road for names that antt cannot spell
+    /// TODO: free the word, with Rattlex's road for names that antt cannot spell
     Deriving,
     /// `package`: the first segment of a dotted name, `package.lib.M.x`, where it stands for the libraries themselves ([`segments`]).
     /// No form of the language has it standing alone

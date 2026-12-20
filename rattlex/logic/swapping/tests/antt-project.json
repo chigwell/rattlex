@@ -1,0 +1,27 @@
+{
+  "name": "RattlexSwappingTests",
+  "mounts": {
+    "RattlexAssembly": "../../assembly",
+    "RattlexAssertions": "../../assertions",
+    "RattlexDenotation": "../../semantics/denotation",
+    "RattlexDescriptions": "../../descriptions",
+    "RattlexGuarantees": "../../guarantees",
+    "RattlexIeee": "../../semantics/ieee",
+    "RattlexIntegers": "../../semantics/integers",
+    "RattlexLanguage": "../../semantics/language",
+    "RattlexMachine": "../../semantics/machine",
+    "RattlexMemory": "../../semantics/memory",
+    "RattlexOwnership": "../../ownership",
+    "RattlexRoutines": "../../routines",
+    "RattlexStatements": "../../statements",
+    "RattlexSwapping": "..",
+    "RattlexTrees": "../../semantics/trees",
+    "native": "../../../antt/lib/native",
+    "std": "../../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

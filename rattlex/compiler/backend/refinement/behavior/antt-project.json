@@ -1,0 +1,16 @@
+{
+  "name": "RattlexBehavior",
+  "mounts": {
+    "RattlexDenotation": "../../../../logic/semantics/denotation",
+    "RattlexIeee": "../../../../logic/semantics/ieee",
+    "RattlexIntegers": "../../../../logic/semantics/integers",
+    "RattlexLanguage": "../../../../logic/semantics/language",
+    "RattlexLinuxInputs": "../../../../logic/linux/inputs",
+    "RattlexMachine": "../../../../logic/semantics/machine",
+    "RattlexMemory": "../../../../logic/semantics/memory",
+    "RattlexTrees": "../../../../logic/semantics/trees",
+    "native": "../../../../antt/lib/native",
+    "std": "../../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

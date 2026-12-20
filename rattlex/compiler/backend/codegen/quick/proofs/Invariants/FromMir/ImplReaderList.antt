@@ -1,0 +1,26 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod ImplReaderList {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌
+use Rattlex.flat.crate.given {𝓁} as goal
+from Rattlex.flat.specs.Internal.Flow use KeepsFlow
+from Rattlex.flat.specs.Internal.Locals use GoesOn
+from Rattlex.flat.specs.Internal.Mir use Lists
+use Rattlex.goal_lemmas.specs.LargeLoops as loops
+from Rattlex.mir.specs.Meaning use operand_of
+from Rattlex.tables.specs.Lemmas.Lists use HasGiven
+from std.List use map
+
+abbrev pub from_mir-impl-Reader-list : goal.from_mir-impl-Reader-list-given {1}
+from_mir-impl-Reader-list = record {
+  loop-operand = λ now.
+      loops.Yielded now.operand-iterator-initial now.operand-iterator λ operand-yielded. record {
+        meaning :
+            HasGiven now.operand-iterator-initial operand-yielded now.operand-iterator
+            × Lists now.args.self.old now.self.old (map operand_of operand-yielded);
+        flows : KeepsFlow now.args.self.old.l.b now.self.old.l.b;
+        exists : GoesOn now.args.self.old now.self.old;
+      };
+}

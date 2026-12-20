@@ -1,0 +1,129 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Wakers, and `Poll`'s derived impls.
+from RattlexGenerated.Prelude use ThisTarget
+mod Task {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattlex.core.contracts {𝓁} as contracts
+use Rattlex.core.crate.goals {𝓁} as goals
+use Rattlex.core.crate.invariants {𝓁} as invariants
+use Rattlex.core.crate.needs {𝓁} as needs
+use Rattlex.core.crate.src
+use Rattlex.core.mir
+use Rattlex.core.types {𝓁} as types
+from RattlexAssertions.Assertion {𝓁} use Resources, emp, ◌⊢◌
+from RattlexContracts.Threads.Start {𝓁} use static_begins
+from RattlexDescriptions.DataType {𝓁} use DataType, fields_use
+from RattlexFutures.Proofs.Polling use settled_value
+from RattlexLanguage.Value use aggregate, no_values, ptr
+from RattlexOwnership.Builtin {𝓁} use Ref
+from RattlexOwnership.Formula {𝓁} use fown
+from RattlexOwnership.Meaning {𝓁} use own
+from RattlexOwnership.Model use Model, nil, number, pair
+from RattlexOwnership.Name {𝓁} use arg_0, concrete_of
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexSep.Places.Laws {𝓁} use points_lent
+from RattlexSep.Script {𝓁} use ◌▸◌
+from RattlexSep.Statements.Effects {𝓁} use addressing_part
+from RattlexSep.Statements.Steps {𝓁} use returning, typing
+from RattlexSep.Statements.Symbolic use is_pointer
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Forms.Picking use contract
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use alone, first, itself, mono, ◌⨾◌
+from RattlexSpecs.Proofs.SepScript {𝓁} use entailed, have, ◌>>=◌, ◌>>◌
+from RattlexStatements.Proofs.DataType {𝓁} use owns_its_fields
+from RattlexTypes.Builtin.Owned {𝓁} use data_in
+from RattlexTypes.Builtin.Shared {𝓁} use ref_in, ref_out
+from RattlexTypes.Observing use observed_always
+from RattlexTyping.Context {𝓁} use going_on, with_operand
+from RattlexTyping.Entry {𝓁} use Subject, by_entry, first_context, givens
+from RattlexTyping.Givens {𝓁} use use_among
+from RattlexTyping.Holders.Data {𝓁} use Datatype, structure_of
+from RattlexTyping.Items {𝓁} use arguments_of, by_static, datatype_at
+from RattlexTyping.Rules.Goals {𝓁} use by_result
+from RattlexTyping.Values {𝓁} use valued_at
+from std.List use [], ◌∷◌
+from std.Option use none
+from std.Path use refl
+
+abbrev waker_type : DataType
+waker_type = contracts.task-Waker-type mir.task-Waker
+
+abbrev option_type : DataType
+option_type = contracts.option-Option-type mir.option-Option
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  abbrev waker_at : Datatype
+  waker_at = datatype_at waker_type (types.task-Waker-name)
+
+  abbrev task_at : Datatype
+  task_at = datatype_at option_type (arg_0 (arg_0 waker_at.variants))
+
+  abbrev no_task : Model
+  no_task = pair (number 0) nil
+
+  pub task-NOOP-by_hand : goals.task-NOOP
+  task-NOOP-by_hand G callees uses p =
+      let it = invariants.task-NOOP in
+      let task = aggregate (concrete_of task_at.name) 0 no_values in
+      let waker = invariants.idle_waker in
+      let defines =
+        λ (T : DataType). use_among G callees goals.task-NOOP-uses uses (fields_use T) in
+      let T = it.type S.declarations.target in
+      let is_owned : emp ⊢ own T it.model waker =
+        data_in ⦃B = G.runtime.builtins⦄ (structure_of task_at) no_task task refl
+        ⨾ alone
+        ⨾ mono itself (observed_always λ _. tt)
+        ⨾ (owns_its_fields option_type (defines option_type refl)
+              (arguments_of task_at.name)).closes
+            no_task task
+        ⨾ alone
+        ⨾ data_in ⦃B = G.runtime.builtins⦄ (structure_of waker_at) it.model waker refl
+        ⨾ alone
+        ⨾ mono itself (observed_always λ _. tt)
+        ⨾ (owns_its_fields waker_type (defines waker_type refl) (arguments_of T)).closes it.model
+            waker in
+      entailed (mono itself (points_lent (concrete_of T) p waker ⨾ alone ⨾ mono itself is_owned))
+      ▸ static_begins ⦃G = G.runtime.globals⦄ it.mir.id T it.model p waker
+
+  abbrev noop : Subject
+  noop = record {
+    uses = goals.task-impl-Waker-noop-uses;
+    mir = src.task-impl-Waker-noop;
+    contract = contracts.task-impl-Waker-noop-contract;
+    size = none;
+    terms = λ _. [];
+  }
+
+  pub task-impl-Waker-noop-by_hand : goals.task-impl-Waker-noop
+  task-impl-Waker-noop-by_hand =
+      by_entry noop (λ _. (refl, refl, tt))
+        (record {
+          it = λ e. do
+            let G = givens e
+            let m = invariants.task-NOOP.model
+            p ← by_static G waker_at.name m refl refl
+            record {
+              it = λ ended. do
+                let Waker = waker_at.name
+                is_pointer ← typing 1 refl
+                addressing_part refl refl is_pointer
+                have [ "operands" ] [ "waker" ]
+                    (first _ ⨾ settled_value _ m (ptr p) ⨾ ref_out [] waker_at.name m (ptr p))
+                have [ "waker" ] [ "operands" ] (
+                    ref_in [] Waker m (ptr p)
+                    ⨾ valued_at (λ n. fown (Ref [] Waker) n (ptr p)) m
+                    ⨾ alone)
+                returning refl
+                going_on
+                    (by_result
+                      {Γ = with_operand (Ref [] Waker) (ptr p) (λ _. m) (first_context e)} e
+                      refl refl λ _ _. tt)
+                    ended itself;
+            };
+        })
+
+pub task-Poll-impl-Drop-drop : (x : needs.task-Poll-impl-Drop-drop-subject.contract.Generics)
+    → needs.task-Poll-impl-Drop-drop-needs x
+task-Poll-impl-Drop-drop x = record {}

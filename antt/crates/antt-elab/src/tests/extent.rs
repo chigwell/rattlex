@@ -399,8 +399,8 @@ fn dashes_begin_a_comment_after_a_closed_list_of_characters() {
         "x = y\t-- c\n",
         "x = y -- a\t-- c\n",
         "x = \"a\t-- c\"\n",
-        "from Rattle.b use syntax ⟦◌⟧\nx = ⟦y\t-- ⟧\n z⟧\n",
-        "from Rattle.b use syntax ⟦◌⟧\nx = ⟦y\t-- c⟧\n",
+        "from Rattlex.b use syntax ⟦◌⟧\nx = ⟦y\t-- ⟧\n z⟧\n",
+        "from Rattlex.b use syntax ⟦◌⟧\nx = ⟦y\t-- c⟧\n",
     ] {
         let e = lex(src).expect_err(src);
         assert!(e.render(src).contains("tab character"), "{}", e.render(src));

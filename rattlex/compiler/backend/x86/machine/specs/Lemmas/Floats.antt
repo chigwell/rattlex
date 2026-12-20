@@ -1,0 +1,21 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- An operation on one float gives a value of its format.
+
+from Rattlex.machine.specs.Floats use unary
+from Rattlex.machine.types use FloatUn
+from RattlexIeee.Arithmetic use ties_away, ties_even, toward_negative, toward_positive, toward_zero
+from RattlexIeee.Float use Float, Format
+from RattlexLemmas.Tests use Passes
+from RattlexSep.Proofs.Ieee.Class use fits
+from RattlexSep.Proofs.Ieee.Fits use sqrt-fits, to_whole-fits
+
+pub unary-fits :
+    (op : FloatUn) (format : Format) (x : Float) → Passes (fits format (unary op format x))
+unary-fits FloatUn.Sqrt = sqrt-fits
+unary-fits FloatUn.Trunc = to_whole-fits toward_zero
+unary-fits FloatUn.Floor = to_whole-fits toward_negative
+unary-fits FloatUn.Ceil = to_whole-fits toward_positive
+unary-fits FloatUn.Round = to_whole-fits ties_away
+unary-fits FloatUn.RoundEven = to_whole-fits ties_even

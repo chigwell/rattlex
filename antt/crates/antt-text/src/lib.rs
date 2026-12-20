@@ -252,7 +252,7 @@
 //! read that has been read so far.
 
 // (Cargo's lint table says so too, for the whole workspace. A build that does not go through Cargo never reads that table,
-// and Rattle's Bazel build compiles this crate: `docs/packaging.md` section 7.)
+// and Rattlex's Bazel build compiles this crate: `docs/packaging.md` section 7.)
 #![forbid(unsafe_code)]
 
 pub mod ast;

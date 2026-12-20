@@ -1,0 +1,40 @@
+{
+  "name": "RattlexStatementsTests",
+  "mounts": {
+    "RattlexAssertions": "../../assertions",
+    "RattlexContracts": "../../contracts",
+    "RattlexContractsTests": "../../contracts/tests",
+    "RattlexDenotation": "../../semantics/denotation",
+    "RattlexDescriptions": "../../descriptions",
+    "RattlexGenerated": "../../generated",
+    "RattlexGuarantees": "../../guarantees",
+    "RattlexIeee": "../../semantics/ieee",
+    "RattlexIntegers": "../../semantics/integers",
+    "RattlexLanguage": "../../semantics/language",
+    "RattlexLanguageTests": "../../semantics/language/tests",
+    "RattlexLinux": "../../linux/calls",
+    "RattlexLinuxHost": "../../linux/host",
+    "RattlexLinuxInputs": "../../linux/inputs",
+    "RattlexLinuxSignatures": "../../linux/signatures",
+    "RattlexMachine": "../../semantics/machine",
+    "RattlexMachineTests": "../../semantics/machine/tests",
+    "RattlexMemory": "../../semantics/memory",
+    "RattlexOwnership": "../../ownership",
+    "RattlexSep": "../../sep",
+    "RattlexSpecs": "../../specs",
+    "RattlexStatements": "..",
+    "RattlexTrees": "../../semantics/trees",
+    "RattlexTriples": "../../triples",
+    "RattlexTypeCheck": "../../guarantees/typecheck",
+    "RattlexTypes": "../../types",
+    "native": "../../../antt/lib/native",
+    "seplogic": "../../../antt/port/seplogic",
+    "std": "../../../antt/lib",
+    "text": "../../../antt/lib/native-text"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

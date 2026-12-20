@@ -1,0 +1,29 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Naming {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattlex.goal_lemmas.specs.Loops as loops
+from Rattlex.mir.specs.Bodies use body_of
+from Rattlex.mir.specs.Left use all_left
+from Rattlex.mir.specs.Walks use all_in_body
+use Rattlex.mir_library.crate.given {𝓁} as goal
+from Rattlex.mir_library.specs.Lemmas.Adding use WillAdd
+from Rattlex.mir_library.specs.Mentions use Adds, in_reference, own_declaration
+from RattlexTables.Table use gather
+from native.List use take
+from std.List use []
+
+abbrev pub naming-add_declared : goal.naming-add_declared-given {0}
+naming-add_declared = record {
+  loop-declared = λ now. loops.Counted now.declared-iterator-initial now.declared-iterator λ index.
+      Adds now.out-initial.old (gather own_declaration (take index now.declared-iterator-initial))
+        now.out.old;
+}
+
+abbrev pub naming-add_named : goal.naming-add_named-given {0}
+naming-add_named = record {
+  loop-all = λ now.
+      WillAdd now.args.out.old (gather in_reference (all_in_body (body_of now.args.body) []))
+        now.out.old (gather in_reference (all_left now.all));
+}

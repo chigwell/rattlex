@@ -1,0 +1,16 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Lemmas that a definition of this library is built from. They aren't trusted.
+
+mod TypesAlive {𝓁} where
+from RattlexAssertions.Assertion {𝓁} use Objective, Resources
+from RattlexMachine.History use View
+from RattlexOwnership.Alive {𝓁} use Lifetimes, marked
+from RattlexOwnership.Lifetime use Lifetime
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use at_objective
+
+mod _ ⦃R : Resources⦄ ⦃L : Lifetimes⦄ where
+  pub marked_objective : (κ : Lifetime) (V : View) → Objective (marked κ V)
+  unfolding marked
+  marked_objective κ V = at_objective _ _

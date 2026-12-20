@@ -4,7 +4,7 @@
 -- `do` opens a block of statements and is sugar for whatever `◌>>=◌` and `◌>>◌` are in scope where the
 -- block stands (docs/elaborator/s2-lexing-layout-mixfix.md §2.2 rule (5), §2.3 "`do`").
 -- Three definitions by a block (`sugared`,
--- `on-do's-line`, `every-statement`) equal the texts that they stand for by `refl`. The first shape is a contract of Rattle's, the use that it was asked for.
+-- `on-do's-line`, `every-statement`) equal the texts that they stand for by `refl`. The first shape is a contract of Rattlex's, the use that it was asked for.
 -- A `;` between two statements is a new line at the block's column (§2.2 rule (6)):
 -- `whole-on-one-line`, `every-statement-on-one-line` and
 -- `mixed` equal the same texts, and the two fields of `fields` are the two that its `;` parts.

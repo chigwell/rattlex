@@ -1,0 +1,16 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.antt.specs.Formats.ParsedNode use format as format_of_Node
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Formats.Name use format as format_of_Name
+from Rattlex.encoding.specs.Primitives use list_of
+from Rattlex.statements.types use summary-Wording as Of-Wording
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Wording
+format = do
+  part ← format_of_Name
+  text ← format_of_Name
+  nodes ← list_of format_of_Node
+  return (record { part = part; text = text; nodes = nodes })

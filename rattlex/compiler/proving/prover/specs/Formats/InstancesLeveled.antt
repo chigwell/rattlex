@@ -1,0 +1,18 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Formats.ItemItemId use format as format_of_ItemId
+from Rattlex.encoding.specs.Formats.Pair use format as format_of_Pair
+from Rattlex.encoding.specs.Formats.U64 use format as format_of_u64
+from Rattlex.encoding.specs.Primitives use list_of
+from Rattlex.prover.specs.Formats.InstancesScheme use format as format_of_Scheme
+from Rattlex.prover.types use instances-Leveled as Of-Leveled
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Leveled
+format = do
+  schemes ← list_of format_of_Scheme
+  proved ← list_of (format_of_Pair format_of_ItemId format_of_u64)
+  imported ← list_of (format_of_Pair format_of_ItemId format_of_u64)
+  return (record { schemes = schemes; proved = proved; imported = imported })

@@ -1,0 +1,10 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the thread local owns.
+from Rattlex.os.specs.Lemmas.Local use a_local
+use Rattlex.pool.types as types
+from RattlexDescriptions.ThreadLocal use ThreadLocalItem
+
+abbrev pub POOL {𝓁} : ThreadLocalItem {𝓁}
+POOL = a_local (types.Pool-name) (types.POOL-stage {𝓁})

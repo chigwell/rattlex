@@ -1,0 +1,31 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What walk/deciding/steps.rt reads of a word that took a step.
+from Prim.Native.Nat use ℕ, ◌%◌, ◌+◌, ◌^◌
+from Rattlex.machine.specs.Sizes use width
+from Rattlex.machine.types use Width
+from Rattlex.mid.specs.Meaning use operand
+from Rattlex.mid.types use Cond, Func, Operand
+from Rattlex.simplify.specs.Walk.Told use Has, Knows
+from Rattlex.simplify.types use walk-tables-values-Values as Values
+from Rattlex.walk_rules.specs.Lemmas.Gives use Equal
+from Rattlex.walk_theory.specs.Facts use Fact
+from RattlexLemmas.Widths use bits
+from RattlexLemmas.Words use truncate
+from std.Bool use Bool
+from std.List use List
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+abbrev pub IsOrder : Cond → Type 0
+IsOrder c = (c ≡ Cond.Ult) ⊎ (c ≡ Cond.Slt)
+
+-- the low bits of a are those of x and by
+abbrev pub Moved : Func → Values → Width → Operand → ℕ → Operand → Type 0
+Moved out v w a by x =
+    (fs : List Fact) (sc : ℕ → Bool)
+    → Knows fs sc out v
+    → Has sc a
+    → Equal fs (λ ρ. truncate (width w) (operand ρ a))
+        λ ρ. (truncate (width w) (operand ρ x) + by) % 2 ^ bits (width w)

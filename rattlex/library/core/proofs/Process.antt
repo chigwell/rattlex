@@ -1,0 +1,43 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- `process::abort` and `hint::unreachable_unchecked`.
+from RattlexGenerated.Prelude use ThisTarget
+mod Process {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattlex.core.contracts {𝓁} as contracts
+use Rattlex.core.crate.goals {𝓁} as goals
+use Rattlex.core.crate.src
+from Rattlex.core.specs.Lemmas.Written use asked_possible
+from RattlexAssertions.Assertion {𝓁} use Resources
+from RattlexContracts.Steps use implementing
+from RattlexDescriptions.Calls use panic
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexSep.Obtaining use learn
+from RattlexSep.Statements.Steps {𝓁} use aborting
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use second, ◌⨾◌
+from RattlexSpecs.Proofs.SepScript {𝓁} use ◌>>=◌, ◌>>◌
+from RattlexStatements.Proofs.Calls {𝓁} use goal_contract, known_by
+from RattlexTypes.Observing use observed_possible
+from std.List use [], ◌∷◌
+from std.Option use none
+from std.Path use refl
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  pub process-abort-by_hand : goals.process-abort
+  process-abort-by_hand G B g uses _ _ =
+      implementing src.process-abort [] (goal_contract contracts.process-abort-contract none B g)
+        (known_by G B.callees goals.process-abort-uses uses) refl refl
+        λ _ _ _ _ _. do
+          facts ← learn [ "pre" ] (second _ ⨾ observed_possible _)
+          aborting ((facts.1).2 panic (record { lower = tt }))
+
+  pub hint-unreachable_unchecked-by_hand : goals.hint-unreachable_unchecked
+  hint-unreachable_unchecked-by_hand G B g uses _ _ =
+      implementing src.hint-unreachable_unchecked []
+        (goal_contract contracts.hint-unreachable_unchecked-contract none B g)
+        (known_by G B.callees goals.hint-unreachable_unchecked-uses uses) refl refl
+        λ _ _ _ _ _. do
+          facts ← learn [ "pre" ] (second _ ⨾ asked_possible _)
+          absurd facts.1.0

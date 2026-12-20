@@ -1,0 +1,17 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A vector owns its elements, and shares none of them.
+from RattlexGenerated.Prelude use ThisTarget
+mod Sending {𝓁} ⦃this_target : ThisTarget⦄ where
+from Rattlex.core.specs.Lemmas.Threads.Threadless {𝓁} use in_core
+from Rattlex.std.specs.Lemmas.Threadless {𝓁} use in_std
+use Rattlex.vec.crate.goals {𝓁} as goals
+from RattlexOwnership.Setting {𝓁} use the_base, the_declarations
+from RattlexTypes.Rules.Threadless {𝓁} use by_shape
+from std.List use [], ◌∷◌
+
+pub Vec-threads-by_hand : goals.Vec-threads
+Vec-threads-by_hand D _ _ =
+    let instance declarations = D in
+    (hlevel (by_shape, in_core, in_std), hlevel by_shape, hlevel by_shape)

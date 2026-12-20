@@ -1,0 +1,39 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- An operation on two known floats.
+from Prim.Native.Nat use ℕ, ◌<◌, ◌^◌
+from Rattlex.machine.specs.Sizes use format
+from Rattlex.machine.types use Float
+from Rattlex.mid.specs.Floats use arith
+from Rattlex.mid.types use FloatOp, Operand
+from Rattlex.simplify.specs.Walk.Known use k_of
+from Rattlex.simplify.specs.Walk.Values use KnownIs
+from Rattlex.simplify.types use
+    values-known-Known as Known, walk-tables-value_table-OnFloats as OnFloats,
+    walk-tables-values-Values as Values
+from Rattlex.walk_rules.specs.Lemmas.Transfer.Sound use Exact
+from Rattlex.wide_run.specs.Run use Floats
+from RattlexLemmas.Widths use bits, width_of
+from RattlexLemmas.Words use truncate
+from std.Option use Option
+from std.Path use ◌≡◌
+
+-- every processor gives this word
+abbrev pub Folded : FloatOp → Float → ℕ → ℕ → Option ℕ → Type 0
+Folded op f a b Option.none = Unit {0}
+Folded op f a b (Option.some n) =
+    (n < 2 ^ bits (width_of (format f))) × ((φ : Floats) → arith φ op (format f) a b ≡ n)
+
+abbrev pub FoldedLow : FloatOp → Float → ℕ → ℕ → Option ℕ → Type 0
+FoldedLow op f a b =
+    Folded op f (truncate (width_of (format f)) a) (truncate (width_of (format f)) b)
+
+abbrev pub FoldedIs : Values → OnFloats → Option ℕ → Type 0
+FoldedIs v x Option.none = Unit {0}
+FoldedIs v x (Option.some n) =
+    (a b : Known) × KnownIs a v (Operand.Reg x.lhs)
+    × Exact (k_of a)
+    × KnownIs b v (Operand.Reg x.rhs)
+    × Exact (k_of b)
+    × FoldedLow x.op x.f a.lo b.lo (Option.some n)

@@ -1,0 +1,18 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Formats.ItemItemId use format as format_of_ItemId
+from Rattlex.encoding.specs.Formats.Option use format as format_of_Option
+from Rattlex.encoding.specs.Formats.SharedSharedText use format as format_of_SharedText
+from Rattlex.mir.specs.Formats.StoredStoredFunction use format as format_of_StoredFunction
+from Rattlex.mir_library.specs.Formats.StoredStoredSource use format as format_of_StoredSource
+from Rattlex.mir_library.types use stored-StoredDefined as Of-StoredDefined
+
+abbrev pub format : Format Of-StoredDefined
+format = do
+  id ← format_of_ItemId
+  name ← format_of_SharedText
+  header ← format_of_Option format_of_StoredFunction
+  source ← format_of_Option format_of_StoredSource
+  return (record { id = id; name = name; header = header; source = source })

@@ -1,0 +1,18 @@
+use Rattlex.body.specs.Types
+from Rattlex.limits.specs.TheConstants use DEFAULT_MACRO_DEPTH, DEFAULT_SEARCH_DEPTH, DEFAULT_TYPE_DEPTH
+use Rattlex.syntax.specs.Ast as A
+use Rattlex.syntax.types as K
+from RattlexIeee.Float use binary32, binary64
+use RattlexLanguage.Syntax as M
+use RattlexLanguage.Types as C
+from RattlexMini.Source use Source
+from RattlexReference.Encoding.BuiltIn use Definition
+from RattlexReference.Names.Items use Items, no_item, no_items
+from RattlexReference.Prelude use List, [], false, none, some, text, true, ℕ, ◌++◌, ◌<◌, ◌∷◌
+from RattlexReference.Tries use branch, empty
+use RattlexReference.Types as T
+from RattlexStage0 use finish_crate, import_crate
+from RattlexStage0 use
+    Named, Parsed, Part, Translated, batch_ends, built_in_traits, definers, files_of, items_of,
+    joined, main_id, name_crate, parse_pieces, paths_of, program_of, read_part, then_named,
+    translate_batch

@@ -1,0 +1,22 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Summed {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌, ◌≤◌
+from Rattlex.shallow.specs.Descent use work
+use Rattlex.simplify.crate.given {𝓁} as goal
+from Rattlex.simplify.specs.Lemmas.Walking.Lanes.Sums.Summed use MostAfter
+from Rattlex.simplify.specs.Lemmas.Walking.Owing use Owed
+from Rattlex.simplify.specs.Walk.Told use Live, out_of
+
+abbrev pub walk-lanes-widths-tallies-summed-most :
+    goal.walk-lanes-widths-tallies-summed-most-given {0}
+walk-lanes-widths-tallies-summed-most = record {
+  loop-terms = λ now. record {
+    live : Owed (Live (out_of now.w.now)) (λ _. Unit {0}) (Unit {0}) now.terms.pending;
+    small : now.total ≤ 255;
+    enough : MostAfter now.w.now now.args.a now.terms.pending now.total;
+  };
+  loop-terms-measure = λ now. work now.terms.pending now.terms.depth;
+}

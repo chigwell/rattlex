@@ -1,0 +1,12 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.encoding.specs.Format use Format, fail, return, ◌>>=◌
+from Rattlex.types.specs.Formats.Items.ItemHeader use format as format_of_Header
+from Rattlex.types.specs.Internal.Fitting use fits
+from Rattlex.types.specs.Types.Item use Item as Of-Item
+from std.Bool use cond
+from std.List use [], ◌∷◌
+
+abbrev pub format : Format Of-Item
+format = format_of_Header >>= λ header. cond (fits header) (return header) fail

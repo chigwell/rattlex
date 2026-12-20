@@ -1,0 +1,13 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+mod specs {𝓁} where
+from RattlexLanguage.Syntax use Ty, u32
+from RattlexOwnership.Builtin {𝓁} use Scalar
+from RattlexOwnership.Name {𝓁} use Name
+
+pub from Rattlex.core.specs use Model, fact
+pub from Rattlex.core.specs.Unsafe.References use borrowed_at, pointer_behind, shared_at
+
+abbrev pub word : Name
+word = Scalar (Ty.int u32)

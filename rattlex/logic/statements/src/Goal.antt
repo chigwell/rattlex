@@ -1,0 +1,35 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- One function's goal.
+
+mod Goal {𝓁} where
+from Prim.Native.Nat use suc, ℕ, ◌<◌
+from RattlexDescriptions.Calls use Floor
+from RattlexDescriptions.Function {𝓁} use cycle_measure
+pub from RattlexDescriptions.Linking.Goals {𝓁} use
+    AreMet, Budget, Goal, InheritedGoal, IsMet, MayRoam, own_floor, within_size
+from RattlexDescriptions.Mode {𝓁} use nested, nested_cost, rank_cost
+from RattlexOwnership.Lifetime use Lifetime
+from RattlexOwnership.Setting {𝓁} use
+    the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexSpecs.Contract {𝓁} use the_logic
+
+pub one_more : (a b : ℕ) → a < b → a < suc b
+one_more _ _ less = omega only less
+
+-- A bound's methods, and a cycle's functions on smaller arguments, are at height 0. Any other callee
+-- is one above the witnesses that it is given. A body may call at every height.
+abbrev pub at_height : Budget → (during : Lifetime) (level height : ℕ) → Floor
+at_height B during level height = record {
+  measure =
+      nested (rank_cost B.callees) B.witnesses.generic height
+        (cycle_measure (suc B.callees) B.size B.witnesses);
+  generic = nested_cost (rank_cost B.callees) B.witnesses.generic height;
+  during = during;
+  level = level;
+  alive = B.witnesses.alive;
+  depth = B.witnesses.depth;
+  rank = B.callees;
+  is_deep = λ lower less. B.is_deep lower (one_more lower B.callees less);
+}

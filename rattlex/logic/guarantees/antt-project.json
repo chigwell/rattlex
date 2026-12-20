@@ -1,0 +1,15 @@
+{
+  "name": "RattlexGuarantees",
+  "mounts": {
+    "RattlexDenotation": "../semantics/denotation",
+    "RattlexIntegers": "../semantics/integers",
+    "RattlexLanguage": "../semantics/language",
+    "RattlexMachine": "../semantics/machine",
+    "RattlexMemory": "../semantics/memory",
+    "RattlexTrees": "../semantics/trees",
+    "RattlexTypeCheck": "typecheck",
+    "native": "../../antt/lib/native",
+    "std": "../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

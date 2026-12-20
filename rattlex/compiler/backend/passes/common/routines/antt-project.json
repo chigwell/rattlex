@@ -1,0 +1,20 @@
+{
+  "name": "RattlexTameRoutines",
+  "mounts": {
+    "RattlexAssembly": "../../../../../logic/assembly",
+    "RattlexDenotation": "../../../../../logic/semantics/denotation",
+    "RattlexGuarantees": "../../../../../logic/guarantees",
+    "RattlexIntegers": "../../../../../logic/semantics/integers",
+    "RattlexLanguage": "../../../../../logic/semantics/language",
+    "RattlexMirOptimizer": "../theory",
+    "RattlexRoutines": "../../../../../logic/routines",
+    "RattlexTrees": "../../../../../logic/semantics/trees",
+    "native": "../../../../../antt/lib/native",
+    "std": "../../../../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

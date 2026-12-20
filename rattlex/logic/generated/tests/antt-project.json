@@ -1,0 +1,33 @@
+{
+  "name": "RattlexGeneratedTests",
+  "mounts": {
+    "RattlexAssertions": "../../assertions",
+    "RattlexChecker": "../../checker",
+    "RattlexContracts": "../../contracts",
+    "RattlexContractsTests": "../../contracts/tests",
+    "RattlexDenotation": "../../semantics/denotation",
+    "RattlexDescriptions": "../../descriptions",
+    "RattlexGenerated": "..",
+    "RattlexGlue": "../../glue",
+    "RattlexGuarantees": "../../guarantees",
+    "RattlexIntegers": "../../semantics/integers",
+    "RattlexLanguage": "../../semantics/language",
+    "RattlexMachine": "../../semantics/machine",
+    "RattlexMachineTests": "../../semantics/machine/tests",
+    "RattlexOwnership": "../../ownership",
+    "RattlexSep": "../../sep",
+    "RattlexSpecs": "../../specs",
+    "RattlexStatements": "../../statements",
+    "RattlexStatementsTests": "../../statements/tests",
+    "RattlexTriples": "../../triples",
+    "RattlexTypes": "../../types",
+    "RattlexTyping": "../../typing",
+    "native": "../../../antt/lib/native",
+    "std": "../../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

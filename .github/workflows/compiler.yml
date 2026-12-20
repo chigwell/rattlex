@@ -12,7 +12,7 @@ permissions:
 # Serialize the draft check, version allocation and publication across both
 # entry points. Preserve a manual request even when a scheduled check overlaps.
 concurrency:
-  group: rattle-release
+  group: rattlex-release
   queue: max
 
 jobs:
@@ -29,7 +29,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           requested=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
-            jq 'flatten | any(.draft and ((.body // "") | startswith("<!-- rattle-build:")))')
+            jq 'flatten | any(.draft and ((.body // "") | startswith("<!-- rattlex-build:")))')
           echo "requested=$requested" >> "$GITHUB_OUTPUT"
 
   compiler:

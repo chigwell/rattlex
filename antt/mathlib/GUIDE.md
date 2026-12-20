@@ -260,9 +260,9 @@ A function needs no `λ` (`Real.sin`, `dist x`, `(c *◌)`); if one is refused, 
 `Prelude.Base` passes on most of `Base`, but not `Covers` or `Choice`. `Base` has Ω, `El` and the codes (`Prop`, `Logic`), the classes behind the operators (`Notation`), the steps above (`Steps`, `Plain`, `Encode`), coded types, `U` and `eps` (`Codes`, `Covers`, `Choice`), Lean's recursors and quotients (`Primitives`, `Quot`), and Lean's names for the types of AnTT's own libraries (`Data`, `Nat`, `Int`, `Rat`, `Real`, `Std.*`). `Base.Prop`, `Base.Sets` and `eps` are those of the small library `coded`, in `coded/`; messages print its name, as in `coded.Choice.eps`. `Prelude.Base` passes a name `T.x` on as `T-x`. `Exact.*` is mostly for generated proof terms.
 `Link` proves that Mathlib's ℝ, its functions and its analysis are those of AnTT's `reals`, and that what both libraries define agrees; `examples/src/Link.antt` carries a theorem across.
 
-## From Rattle
+## From Rattlex
 
-A crate's specs and proofs can import this library. Rattle's rules have no target for it, so add one package, in `rattle/`:
+A crate's specs and proofs can import this library. Rattlex's rules have no target for it, so add one package, in `rattlex/`:
 
 ```sh
 mkdir -p mathlib/solver mathlib/coded
@@ -284,7 +284,7 @@ antt_library(name = "coded", axioms = ["coded.Choice.eps"], folder = "antt/mathl
 
 # mathlib/BUILD.bazel
 load("//bazel:antt.bzl", "antt_library")
-load("//bazel:proofs.bzl", "rattle_logic")
+load("//bazel:proofs.bzl", "rattlex_logic")
 
 antt_library(
     name = "mathlib",
@@ -294,7 +294,7 @@ antt_library(
     deps = ["//mathlib/coded", "//antt:reals_classical", "//mathlib/solver"],
 )
 
-rattle_logic(
+rattlex_logic(
     name = "logic",
     axioms = ["Prim.Axiom.ac", "Prim.Axiom.lem", "coded.Choice.eps"],
     libraries = {
@@ -307,9 +307,9 @@ rattle_logic(
 )
 ```
 
-The crate names that logic and the axioms that its proofs use, which its verdict then lists: `rattle_binary(name = "x", axioms = ["Prim.Axiom.lem", "coded.Choice.eps"], logic = "//mathlib:logic")`.
+The crate names that logic and the axioms that its proofs use, which its verdict then lists: `rattlex_binary(name = "x", axioms = ["Prim.Axiom.lem", "coded.Choice.eps"], logic = "//mathlib:logic")`.
 The logic's step checks the whole library, once for each build of the compiler: some 3,300 CPU seconds (5 to 8 minutes on 8 CPUs or more), 13 GB of memory and 5 GB of disk. Bazel reserves only 3 GB for it, so with under 32 GB build `//mathlib:logic` first, alone. After that, an edit of a crate proved by Bertrand's postulate takes 15 seconds and 2 GB.
-A library of your own goes in a `rattle_logic` with `base = "//mathlib:logic"` and the same axioms. Each edit of it takes 2 minutes and 9 GB, and each such logic 5 GB more of disk.
+A library of your own goes in a `rattlex_logic` with `base = "//mathlib:logic"` and the same axioms. Each edit of it takes 2 minutes and 9 GB, and each such logic 5 GB more of disk.
 To pay less, copy only the modules that your files need: `python3 ../antt/mathlib/tools/reach.py mathlib x` replaces `mathlib/src` with a copy of those that the folder `x` imports, directly or not. It follows paths that begin `mathlib.`, so write the whole path on each import line. Name every folder that imports the library, but not `.`. For Bertrand's postulate that is a quarter of the modules: the logic's step takes 2 minutes and 4 GB, and an edit of your library 40 seconds and 3 GB. Run it again when your imports or this library change; the logic's step then runs again. Don't commit the copy. To go back: `rm -r mathlib/src && ln -s ../../antt/mathlib/src mathlib`.
 No crate needs the target `//mathlib:mathlib`, which checks the library once more, in some 11 minutes and 11 GB.
 

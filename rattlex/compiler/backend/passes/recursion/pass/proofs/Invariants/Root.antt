@@ -1,0 +1,12 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod Root {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌
+from Rattlex.mir.specs.Bodies use body_of
+use Rattlex.recursion.crate.given {𝓁} as goal
+from Rattlex.recursion.specs.Views use IsRound
+
+abbrev pub recur : goal.recur-given {0}
+recur = record { loop-join = λ now. IsRound now.header (body_of now.function.now.body) now.best }

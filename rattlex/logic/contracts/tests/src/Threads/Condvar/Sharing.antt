@@ -1,0 +1,96 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Making a condition variable out of a `u32` and some promises.
+mod Sharing {𝓁} where
+from Prim.Native.Nat use ℕ, ◌<◌
+from RattlexAssertions.Assertion {𝓁} use Resources, emp, seen, ◌∗◌
+from RattlexAssertions.Quantifiers use exists
+from RattlexAssertions.Shares use whole
+from RattlexContracts.AtomicSteps {𝓁} use HasAtomics, u32_is_atomic
+from RattlexContractsTests.Threads.Condvar.Interface {𝓁} use
+    Condvar, Counts, Notice, fcondvar, fcondvar_body
+from RattlexContractsTests.Threads.Condvar.Protocol {𝓁} use
+    all_to_come, condvar_starts, each_promised
+from RattlexContractsTests.Threads.Levels.Contracts {𝓁} use Rank, lock_futex
+from RattlexContractsTests.Threads.Levels.Protocol {𝓁} use four_bytes
+from RattlexContractsTests.Threads.Sync.LockInterface {𝓁} use a_u32
+from RattlexLanguage.Syntax use u32
+from RattlexLanguage.Value use Pointer
+from RattlexMachine.History use View
+from RattlexOwnership.Alive {𝓁} use alive
+from RattlexOwnership.Meaning {𝓁} use mean
+from RattlexOwnership.Model use nil
+from RattlexOwnership.Place {𝓁} use points
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexOwnership.Stored.World {𝓁} use ◌⇛◌
+from RattlexOwnership.Tokens use Token
+from RattlexOwnership.Values use int_type
+from RattlexSep.Milestones {𝓁} use credit_below
+from RattlexSep.Operations.Ledger {𝓁} use await_promise, make_promise
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use along, itself, mono
+from RattlexSpecs.Proofs.SepObtaining use obtain
+from RattlexSpecs.Proofs.SepQuantifiers use choosing, give
+from RattlexSpecs.Proofs.SepScript {𝓁} use begin, by, finish, have, update, ◌>>=◌, ◌>>◌
+from RattlexTriples.Memory {𝓁} use obligations, word_at
+from RattlexTriples.Obligations use Futex, Obligation
+from RattlexTriples.State.Blocks {𝓁} use addresses_at
+from RattlexTriples.State.Book use obligation
+from RattlexTriples.State.Ledger {𝓁} use promise
+from RattlexTriples.State.Messages use first_message
+from RattlexTypes.Lifetime use ⊑_refl
+from RattlexTypes.Rules.Borrows {𝓁} use ghost
+from RattlexTypes.Rules.Invariants {𝓁} use atomic_new
+from RattlexTypes.Rules.Loans {𝓁} use make_loan, new_variable, on_ledger
+from RattlexTypes.Rules.Words {𝓁} use cut_to, still_represents, word_from
+from native.List use length
+from std.Bool use true
+from std.List use List, [], ◌∷◌
+from std.Path use subst
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  pub promise_notice : (me : ℕ) (O : List Obligation) (f : Futex)
+      → obligations me O ∗ credit_below f.credits ∗ credit_below f.credits
+        ⇛ exists λ i.
+          obligations me (obligation i f ∷ O)
+          ∗ promise (obligation i f) true
+          ∗ credit_below f.credits
+  promise_notice me O f = by do
+    begin [ "debts", "credit", "for the write" ]
+    update [ "debts" ] [ "debts" ] (ghost _ (on_ledger (make_promise me O f)))
+    i ← obtain "debts" itself
+    paid ← obtain "credit" itself
+    have [ "debts" ] [ "debts", "promise" ] itself
+    update [ "promise", "credit" ] [ "promise" ]
+        (ghost _ (on_ledger (await_promise _ _ paid.0 paid.1)))
+    finish [ "debts", "promise", "for the write" ] (choosing _ i itself)
+
+pub share_condvar :
+    ⦃R : Resources⦄ ⦃S : Setting⦄ ⦃A : HasAtomics⦄ (τ : Token) (p : Pointer) (level : Rank)
+    (notices : List Notice)
+    → length notices < 4294967296
+    → points (int_type u32) whole p (a_u32 0)
+        ∗ alive τ
+        ∗ each_promised (lock_futex level p.address) notices
+      ⇛ alive τ
+        ∗ exists λ (z : View × ℕ). mean (
+            fcondvar τ.lifetime
+              (record { word = p; level = level; start = z.0; notices = notices; log = z.1 }))
+share_condvar τ p level notices few = by do
+  begin [ "place", "alive", "promises" ]
+  w ← obtain "place" (word_from {c = int_type u32} p (a_u32 0) u32_is_atomic)
+  have [ "place" ] [ "word", "start", "_" ] (
+      along
+        (λ n. word_at p n w.0 [ first_message n w.1 ] ∗ seen w.0 ∗ addresses_at whole p.address n)
+        four_bytes)
+  update [] [ "log" ] (ghost _ (new_variable nil))
+  log ← obtain "log" itself
+  let c : Condvar = record { word = p; level = level; start = w.0; notices = notices; log = log }
+  let is_zero = subst (λ n. Counts c 0 (cut_to n w.1)) four_bytes (still_represents w.2)
+  have [ "promises" ] [ "promises" ] (all_to_come c notices)
+  have [ "word", "log", "promises" ] [ "body" ] (condvar_starts c (first_message 4 w.1) is_zero)
+  update [ "body" ] [ "loan", "_" ] (ghost _ (make_loan 0 τ.lifetime (fcondvar_body c)))
+  update [ "loan", "alive" ] [ "word", "alive" ] (atomic_new emp τ _ ⊑_refl)
+  finish [ "alive", "start", "word" ] (mono itself (choosing _ (w.0, log) (give few)))

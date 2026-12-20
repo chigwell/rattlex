@@ -1,0 +1,20 @@
+{
+  "name": "RattlexRecursion",
+  "mounts": {
+    "RattlexBehavior": "../../../refinement/behavior",
+    "RattlexDenotation": "../../../../../logic/semantics/denotation",
+    "RattlexIeee": "../../../../../logic/semantics/ieee",
+    "RattlexInstances": "../../../refinement/instances",
+    "RattlexIntegers": "../../../../../logic/semantics/integers",
+    "RattlexLanguage": "../../../../../logic/semantics/language",
+    "RattlexLinux": "../../../../../logic/linux/calls",
+    "RattlexMachine": "../../../../../logic/semantics/machine",
+    "RattlexMemory": "../../../../../logic/semantics/memory",
+    "RattlexMirOptimizer": "../../common/theory",
+    "RattlexTables": "../../../abi/tables/model",
+    "RattlexTrees": "../../../../../logic/semantics/trees",
+    "native": "../../../../../antt/lib/native",
+    "std": "../../../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

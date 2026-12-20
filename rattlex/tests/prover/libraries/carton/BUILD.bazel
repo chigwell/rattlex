@@ -1,0 +1,16 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+
+load("//bazel:proofs.bzl", "rattlex_logic")
+load("//bazel:rules.bzl", "rattlex_library")
+
+rattlex_logic(
+    name = "logic",
+    libraries = {"//tests/prover/libraries/dozens": "Dozens"},
+)
+
+rattlex_library(
+    name = "carton",
+    logic = ":logic",
+    visibility = ["//tests/prover/libraries:__subpackages__"],
+)

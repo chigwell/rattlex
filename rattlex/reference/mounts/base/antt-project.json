@@ -1,0 +1,12 @@
+{
+  "name": "RattlexBaseSpecs",
+  "mounts": {
+    "Rattlex.base.specs": ".",
+    "std": "../../../antt/lib"
+  },
+  "native-extensions": [
+    "nat",
+    "char",
+    "string"
+  ]
+}

@@ -1,0 +1,12 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattlex.futures.contracts use pause-future-Hidden
+from Rattlex.futures.crate.given use in_a_loop-given
+from RattlexGenerated.Prelude use ⊤
+
+abbrev pub in_a_loop {𝓁} : ⦃hidden : pause-future-Hidden {𝓁}⦄ → in_a_loop-given {𝓁, _}
+in_a_loop = record { loop-is_first = λ _. ⊤ }

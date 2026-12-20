@@ -34,7 +34,7 @@ try:
 except ImportError:  # run by its path
     from antt_words import ANY_MARKS, MARKS
 
-# (antt writes 'FILE:L:C: Scope: in `x`: …' or '… (in `x`)'; Rattle's driver writes 'FILE:L:C: error: `x`: …'. The names are a list and nothing else.)
+# (antt writes 'FILE:L:C: Scope: in `x`: …' or '… (in `x`)'; Rattlex's driver writes 'FILE:L:C: error: `x`: …'. The names are a list and nothing else.)
 REFUSAL = re.compile(
     r"^(?P<file>[^\s:][^:]*\.antt):(?P<line>\d+):(?P<col>\d+): (?:[A-Za-z]+: )?(?:(?:in )?`[^`]+`: )?"
     r"(?P<names>`[^`]+`(?:(?:, | and )`[^`]+`)*) (?:is|are) private and "

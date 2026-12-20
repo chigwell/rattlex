@@ -10,9 +10,9 @@ mod common;
 
 use std::process::Command;
 
-const SRC: &str = "from   Rattle.hello.copy_in use syntax ⟦◌⟧, function\n\nabbrev pub lemma :   P ⟦len⟧ ⟦*src (⟧\nlemma = function\n";
+const SRC: &str = "from   Rattlex.hello.copy_in use syntax ⟦◌⟧, function\n\nabbrev pub lemma :   P ⟦len⟧ ⟦*src (⟧\nlemma = function\n";
 
-const WORDS: &str = "1:8: Parse: module `Rattle.hello.copy_in`: this import brings syntax, which only a plug-in's module exports, and no plug-in is registered for `Rattle` here";
+const WORDS: &str = "1:8: Parse: module `Rattlex.hello.copy_in`: this import brings syntax, which only a plug-in's module exports, and no plug-in is registered for `Rattlex` here";
 
 /// A fresh directory with `SRC` in it as `Proof.antt`, removed on drop.
 struct Dir(std::path::PathBuf);

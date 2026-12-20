@@ -1,0 +1,15 @@
+# Copyright 2026 Anthropic PBC
+# SPDX-License-Identifier: Apache-2.0
+
+load("//bazel:rules.bzl", "rattlex_library", "rattlex_test")
+
+rattlex_library(
+    name = "halves",
+    deps = ["//library/std"],
+)
+
+rattlex_test(
+    name = "halves_test",
+    size = "small",
+    crate = ":halves",
+)

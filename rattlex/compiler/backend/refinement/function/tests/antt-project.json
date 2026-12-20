@@ -1,0 +1,17 @@
+{
+  "name": "RattlexFunctionTests",
+  "mounts": {
+    "RattlexDenotation": "../../../../../logic/semantics/denotation",
+    "RattlexFunction": "..",
+    "RattlexIeee": "../../../../../logic/semantics/ieee",
+    "RattlexInstances": "../../instances",
+    "RattlexIntegers": "../../../../../logic/semantics/integers",
+    "RattlexLanguage": "../../../../../logic/semantics/language",
+    "RattlexMachine": "../../../../../logic/semantics/machine",
+    "RattlexMemory": "../../../../../logic/semantics/memory",
+    "RattlexTrees": "../../../../../logic/semantics/trees",
+    "native": "../../../../../antt/lib/native",
+    "std": "../../../../../antt/lib"
+  },
+  "native-extensions": ["nat", "char", "string"]
+}

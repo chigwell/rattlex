@@ -1,0 +1,48 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+mod Mailbox {𝓁} where
+from Prim.Native.Nat use suc, zero, ℕ
+from Rattlex.core.specs.Threads.Atomic use shared_under
+from Rattlex.core.specs.Threads.AtomicWord use AtomicInvariant, u32_kind
+use Rattlex.core.types {𝓁} as core_types
+from RattlexAssertions.Shares use whole
+from RattlexIntegers.Integer use pos
+from RattlexLanguage.Syntax use Ty, u32, u8
+from RattlexLanguage.Types use Declarations
+from RattlexLanguage.Value use Pointer, int
+from RattlexOwnership.Atom {𝓁} use has_room
+from RattlexOwnership.Builtin {𝓁} use Scalar
+from RattlexOwnership.Formula {𝓁} use Formula, fatom, feither, fpoints, ftrue, fvariable, ◌⋆◌
+from RattlexOwnership.Formula.Binders use fgiven
+from RattlexOwnership.Model use nil
+from RattlexOwnership.Name {𝓁} use concrete_of
+from RattlexOwnership.Values use IsPlace, int_type
+from std.List use []
+from std.Option use none
+
+abbrev pub payload : Pointer → Formula
+payload data_at = fpoints (int_type u8) whole data_at (int u8 (pos 42))
+
+abbrev pub receipt : ℕ → Formula
+receipt name = fvariable name whole nil
+
+-- A flag that is set has the data, until the receiver leaves its receipt instead.
+abbrev pub in_transit : Pointer → (name n : ℕ) → Formula
+in_transit _ _ zero = ftrue
+in_transit data_at name (suc _) = feither (payload data_at) (receipt name)
+
+abbrev pub mailbox : Pointer → (name : ℕ) → AtomicInvariant {𝓁}
+mailbox data_at name = record { each = in_transit data_at name; latest = none }
+
+mod _ ⦃D : Declarations⦄ (flag data_at : Pointer) (name : ℕ) where
+  abbrev pub is_mailbox : Formula
+  is_mailbox =
+      let AtomicU32 = core_types.sync-atomic-plain-Atomic-name (Scalar (Ty.int u32)) in
+      fgiven (IsPlace (concrete_of AtomicU32) flag) (shared_under (mailbox data_at name) [] flag)
+
+  abbrev pub may_send : Formula
+  may_send = is_mailbox ⋆ fatom (has_room (int_type u8) data_at)
+
+  abbrev pub may_receive : Formula
+  may_receive = is_mailbox ⋆ receipt name

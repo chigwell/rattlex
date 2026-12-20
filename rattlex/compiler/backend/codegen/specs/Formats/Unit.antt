@@ -1,0 +1,15 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from Rattlex.codegen.specs.Formats.UnitNamed use format as format_of_Named
+from Rattlex.codegen.specs.Types.Unit use Unit as Of-Unit
+from Rattlex.encoding.specs.Format use Format, return, ◌>>=◌
+from Rattlex.encoding.specs.Primitives use list_of
+from Rattlex.mir.specs.Formats.PackedPackedDeclaration use format as format_of_PackedDeclaration
+from Rattlex.mir.specs.Formats.PackedPackedFunction use format as format_of_PackedFunction
+
+abbrev pub format : Format Of-Unit
+format = do
+  functions ← list_of (format_of_Named format_of_PackedFunction)
+  declarations ← list_of (format_of_Named format_of_PackedDeclaration)
+  return (record { functions = functions; declarations = declarations })

@@ -1087,7 +1087,7 @@ fn the_names_of_a_file_where_few_texts_go() {
     assert_eq!(binder(src, "lib.f", 2), None);
 }
 
-/// What Rattle wants the call for: the binders that a use of a plug-in's syntax in a file stands under are those whose scopes hold the use.
+/// What Rattlex wants the call for: the binders that a use of a plug-in's syntax in a file stands under are those whose scopes hold the use.
 #[test]
 fn the_binders_that_a_use_of_syntax_in_a_file_stands_under() {
     let src = format!(

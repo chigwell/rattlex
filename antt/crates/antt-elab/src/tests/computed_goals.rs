@@ -2253,7 +2253,7 @@ fn a_display_that_leaves_something_out_gives_way_to_the_whole_filled() {
 }
 
 /// A chain of projections that is longer than a line is broken before a dot, so a goal that holds one has a display that leaves nothing out, and it pastes back
-/// (Rattle's goals hold such chains, `c.before.before …`).
+/// (Rattlex's goals hold such chains, `c.before.before …`).
 #[test]
 fn a_chain_of_projections_longer_than_a_line_is_broken() {
     let (depth, room) = (40, crate::report::BY_SHAPE);

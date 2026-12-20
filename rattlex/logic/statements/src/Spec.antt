@@ -1,0 +1,18 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What proofs need about `descriptions/src/Spec.antt`.
+
+mod Spec {𝓁} where
+from RattlexDescriptions.Mode {𝓁} use Effects, panics_only_if
+from RattlexDescriptions.Spec {𝓁} use Limit, Pre, map_over
+from RattlexOwnership.Setting {𝓁} use
+    the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexOwnership.Source {𝓁} use SourceType
+from RattlexSpecs.Contract {𝓁} use the_logic
+from std.List use List
+
+-- What the clause `panics_only_if` stands for.
+abbrev pub panicking_if : (parameters : List SourceType) → Pre parameters → Limit parameters
+panicking_if parameters condition this =
+    map_over {A = Type 𝓁} {B = Effects} parameters panics_only_if (condition this)

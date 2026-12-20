@@ -1,0 +1,13 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattlexGenerated.Prelude use ThisTarget
+mod SpillIfScalar {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌-◌
+from Rattlex.assembler.specs.Lemmas.Appends use appending
+use Rattlex.x64_backend.crate.needs {𝓁} as goal
+from RattlexLemmas.Proofs.Rules use bounds
+
+pub thunks-spill_if_scalar-returns-clause-appends :
+    goal.thunks-spill_if_scalar-returns-clause-appends-goal
+thunks-spill_if_scalar-returns-clause-appends known = search (bounds, appending)

@@ -1,0 +1,141 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The two functions that call the allocator.
+from RattlexGenerated.Prelude use ThisTarget
+mod Block {𝓁} ⦃this_target : ThisTarget⦄ where
+from Rattlex.core.specs.Lemmas.Steps.ByHand {𝓁} use
+    and_scalar, asking_only, calls_down, finding, naming_pointer, nth_pointer, only_starred,
+    rewriting_latest, scalar_owned, scalars, starred_part, the_callee, typing_latest, with_plain
+from Rattlex.core.specs.Lemmas.Steps.Entering {𝓁} use entered, passed_on
+from Rattlex.core.specs.Lemmas.Steps.Invoking use invoking
+from Rattlex.core.specs.Lemmas.Steps.Unlimited {𝓁} use implementing_plain, may_run_out
+from Rattlex.core.specs.Lemmas.Steps.Wrappers {𝓁} use owned_in, owned_out, without_parameters
+use Rattlex.core.specs.Lemmas.Written
+from Rattlex.core.specs.Lemmas.Written use fact_of, with_clause
+from Rattlex.heap.contracts {𝓁} use allocate-contract as allocate, deallocate-contract as deallocate
+from Rattlex.heap.specs use newly_leased, unless_failed
+use Rattlex.proved.contracts {𝓁} as contracts
+use Rattlex.proved.crate.contracts {𝓁} as private
+use Rattlex.proved.crate.goals {𝓁} as goals
+use Rattlex.proved.crate.src
+from Rattlex.proved.specs {𝓁} use block_definition
+use Rattlex.proved.types {𝓁} as types
+from RattlexAssertions.Assertion {𝓁} use Resources, ◌⊢◌
+from RattlexAssertions.Shares use whole
+from RattlexContracts.Steps {𝓁, 𝓁} use leaving
+from RattlexContracts.Witness {𝓁} use unpinned
+from RattlexLanguage.Value use Value, ptr
+from RattlexOwnership.Formula {𝓁} use ftrue
+from RattlexOwnership.Meaning {𝓁} use mean
+from RattlexOwnership.Model use nil
+from RattlexOwnership.Place {𝓁} use points
+from RattlexOwnership.Proofs.Lifetime use ⊑_static
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexOwnership.Values use a_usize, pointer_of, raw_pointer_type
+from RattlexSep.Obtaining use learn
+from RattlexSep.Places.Alignments use align_8
+from RattlexSep.Places.Fields {𝓁} use points_field
+from RattlexSep.Places.Laws {𝓁} use points_place, points_room
+from RattlexSep.Statements.Accesses {𝓁} use loading_from
+from RattlexSep.Statements.Copies {𝓁} use past_copies
+from RattlexSep.Statements.Effects {𝓁} use addressing, known_variant
+from RattlexSep.Statements.Scalars use as_raw, typed_raw
+from RattlexSep.Statements.Steps {𝓁} use assigning, branching, giving_up, returning
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use alone, along, first, itself, mono, ◌⨾◌
+from RattlexSpecs.Proofs.SepObtaining use obtain
+from RattlexSpecs.Proofs.SepQuantifiers use choosing, for_each, picking
+from RattlexSpecs.Proofs.SepScript {𝓁} use have, ◌>>=◌, ◌>>◌
+from RattlexStatements.Proofs.Calls {𝓁} use known_by
+from RattlexStatements.Use {𝓁} use calls_function
+from RattlexTyping.Givens {𝓁} use use_among
+from native.Bool use eqb
+from std.Bool use cond, false
+from std.List use [], ◌∷◌
+from std.Option use none
+from std.Path use refl, sym, ◌≡◌
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+  pub impl-Block-new-by_hand : goals.impl-Block-new
+  impl-Block-new-by_hand G B x uses met _ =
+      let has = use_among G B.callees goals.impl-Block-new-uses uses in
+      implementing_plain src.impl-Block-new [] private.impl-Block-new-contract none B x
+        (known_by G B.callees goals.impl-Block-new-uses uses) refl refl
+        λ no_limit _ τ t _ suits. do
+          let instance unlimited = no_limit
+          let instance calm = entered B t suits
+          let is_block =
+              without_parameters types.Block-head block_definition
+                (has contracts.Block-ownership refl)
+          v ←
+              invoking τ t
+                (the_callee G B allocate (record {})
+                  (has (calls_function allocate) refl) (finding G B met))
+                (scalars [ a_usize 24, a_usize 8 ]) [] "block" refl ⊑_static
+                (passed_on B t _ suits) (calls_down B 1)
+                (only_starred
+                  (and_scalar G _ (a_usize 24)
+                    (and_scalar G _ (a_usize 8) itself))
+                  λ _. Written.asking_only B.wanted (align_8, omega))
+          typed ← typing_latest refl
+          rewriting_latest refl (typed_raw typed).0
+          past_copies refl
+          assigning refl
+          assigning refl
+          not_null ← branching refl λ _. giving_up ⦃allowed = may_run_out B.wanted⦄
+          let is_there : eqb (pointer_of v).address 0 ≡ false = grind only not_null
+          past_copies refl
+          assigning refl
+          returning refl
+          leaving [ "block" ] refl (
+              choosing _ nil (
+                starred_part _ _
+                  (λ p. mean (unless_failed p (newly_leased p 24 8))) v
+                ⨾ along (λ b. mean (cond b ftrue (newly_leased (pointer_of v) 24 8))) is_there
+                ⨾ for_each (λ _. choosing _ (pointer_of v, refl) itself)
+                ⨾ owned_in is_block _ nil _
+                ⨾ with_plain λ _. tt))
+
+  pub impl-Drop-for-Block-drop-by_hand : goals.impl-Drop-for-Block-drop
+  impl-Drop-for-Block-drop-by_hand G B x uses met _ =
+      let has = use_among G B.callees goals.impl-Drop-for-Block-drop-uses uses in
+      let K = known_by G B.callees goals.impl-Drop-for-Block-drop-uses uses in
+      implementing_plain src.impl-Drop-for-Block-drop []
+        contracts.impl-Drop-for-Block-drop-contract none B x K refl refl
+        λ no_limit g τ t _ suits. do
+          let instance unlimited = no_limit
+          let instance calm = entered B t suits
+          let defined = has contracts.Block-ownership refl
+          let self = nth_pointer g.0.values 0
+          naming_pointer 0 refl as_raw
+          v ← obtain "pre" (first _ ⨾ first _ ⨾ unpinned _ _ _ _ defined λ _. refl)
+          have [ "pre" ] [ "self", "block" ] itself
+          z ←
+              obtain "block"
+                (owned_out (without_parameters types.Block-head block_definition defined) _ _ v)
+          is_place ← learn [ "self" ] (points_place _ _ _ _)
+          addressing refl is_place
+          loading_from _ _ _ "self" refl (
+              along (points _ whole self) (sym z.1)
+              ⨾ points_field whole self (known_variant {types = [ raw_pointer_type ]} K _ 0 refl)
+                  (ptr z.0, tt) 0 refl
+              ⨾ mono itself (picking _ (ptr z.0)))
+          _ ←
+              invoking τ t
+                (the_callee G B deallocate (record {})
+                  (has (calls_function deallocate) refl) (tt, tt))
+                (scalars [ ptr z.0, a_usize 24, a_usize 8 ]) [ "block" ] "_" refl ⊑_static
+                (passed_on B t _ suits) (calls_down B 1)
+                (only_starred
+                  (and_scalar G _ (ptr z.0)
+                    (and_scalar G _ (a_usize 24) (and_scalar G _ (a_usize 8) itself)))
+                  λ _. (tt, λ _. record { lower = fact_of met.0.satisfied },
+                    (asking_only B.wanted (tt {𝓁})).2, tt))
+          returning refl
+          leaving [ "self" ] refl (
+              choosing _ nil (
+                alone
+                ⨾ mono (points_room _ _ _) (scalar_owned G _ Value.unit)
+                ⨾ with_clause λ _. tt))

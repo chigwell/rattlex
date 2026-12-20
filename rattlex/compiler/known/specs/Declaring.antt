@@ -1,0 +1,46 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What is tested of an item before its header is lowered.
+
+from Rattlex.body.specs.Admission use IsInView
+from Rattlex.types.specs.Checks.Declarable use IsSettledItem, NamesItsBounds
+from Rattlex.types.specs.Checks.Kinds use World
+from Rattlex.types.specs.Checks.Tested use is_seen
+from Rattlex.types.specs.Closure.Mentions use methods_of, sort_of
+from Rattlex.types.specs.Items use lang_id
+from Rattlex.types.specs.Layout.Lookup use Items
+from Rattlex.types.specs.Types.ItemHeader use Header
+from Rattlex.types.specs.Views use world_of
+from Rattlex.types.types use closed-Sort as Sort, lang-LangItem as LangItem
+from RattlexLemmas.Options use IsSomeAnd
+from RattlexLemmas.Proofs.Rules use props
+from RattlexLemmas.Quantifiers use All
+from RattlexLemmas.Tests use IsTrue
+from std.Bool use Bool
+from std.List use List
+from std.Logic use ◌≢◌
+from std.Option use some as Some
+from std.Path use ◌≡◌
+
+-- MIR's type checker reads the bounds of a trait's methods, and of any other item.
+pub record IsDescribed (world : World) (item : Header) : Type 0 where
+  pub own : sort_of item.kind ≢ Sort.Trait → NamesItsBounds world item
+  pub methods : All (λ id. IsSomeAnd (world id) (NamesItsBounds world)) (methods_of item.kind)
+
+mod _ (items : Items) (marks : List Bool) (local : List Header) where
+  pub record IsErasable (item : Header) : Type 0 where
+    pub is_there : world_of items local item.path.id ≡ Some item
+    pub seen : IsTrue (is_seen items marks local item.path.id)
+    pub settled : IsSettledItem (world_of items local) (lang_id items LangItem.Drop) item
+
+  -- A trait's header has its methods' types.
+  abbrev pub HasErasableMethods : Header → Type 0
+  HasErasableMethods item =
+      All (λ id. IsSomeAnd (world_of items local id) IsErasable) (methods_of item.kind)
+
+  pub record IsDeclared (item : Header) : Type 0 where
+    pub view : IsInView items marks local
+    pub own : IsErasable item
+    pub methods : HasErasableMethods item
+    -- A ghost field has to be a proposition.
