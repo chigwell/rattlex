@@ -1,6 +1,6 @@
 # Rattle
 
-This folder contains the Rattle language: its compiler, program logic, standard library and examples. If you are new to Rattle, build the compiler below and then read [the guide](docs/GUIDE.md).
+This folder contains the Rattle language, its compiler, program logic, standard library and examples. If you are new to Rattle, [install a release](../README.md#install-a-release) and then read [the guide](docs/GUIDE.md).
 
 ## How it works
 
@@ -28,7 +28,7 @@ A verified program can still abort by running out of stack or heap, and the back
 
 ## Getting started
 
-You will need x86-64 Linux with AVX2, 16 GiB of memory, about 10 GB of disk, network access, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`. [Install a tagged release](../README.md#install-a-release) or [build from an existing source tree](#building-from-source). Both use the [bootstrap prerequisites](#building-from-source), including rustup and 32 GiB of memory. Once you have `build/rattle`, run the following from this folder.
+You will need x86-64 Linux with AVX2, 16 GiB of memory, about 10 GB of disk, network access, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`. [Install a tagged release](../README.md#install-a-release) for a prebuilt compiler or [build from an existing source tree](#building-from-source). Only a local bootstrap requires rustup and 32 GiB of memory. Once you have `build/rattle`, run the following from this folder.
 
 ```sh
 echo hello | bazel run //tests/programs/cat   # prove a program that copies its input, and run it

@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# Install a tagged chigwell/rattle source tree in a new directory.
+# Install a tagged chigwell/rattle tree and its matching Linux compiler.
 set -euo pipefail
 
 usage() {
-    echo "Usage: bash install.sh [--source-only] vMAJOR.MINOR.PATCH [directory]" >&2
+    echo "Usage: bash install.sh [--binary|--build|--source-only] vMAJOR.MINOR.PATCH [directory]" >&2
     exit 2
 }
 
-build=yes
-if [[ ${1:-} == --source-only ]]; then
-    build=no
-    shift
-fi
+mode=--binary
+case ${1:-} in
+    --binary|--build|--source-only) mode=$1; shift ;;
+esac
 (( $# == 1 || $# == 2 )) || usage
 tag=$1
 [[ $tag =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || usage
@@ -22,11 +21,13 @@ if [[ -e $dest || -L $dest ]]; then
     exit 1
 fi
 
-if [[ $build == yes ]]; then
+if [[ $mode != --source-only ]]; then
     if [[ $(uname -sm) != "Linux x86_64" ]] || ! grep -qw avx2 /proc/cpuinfo; then
-        echo "Building requires x86-64 Linux with AVX2. Use --source-only to download." >&2
+        echo "Rattle requires x86-64 Linux with AVX2. Use --source-only to download." >&2
         exit 1
     fi
+fi
+if [[ $mode == --build ]]; then
     for tool in rustup cargo gcc bazel; do
         command -v "$tool" >/dev/null || { echo "Missing $tool. See rattle/README.md." >&2; exit 1; }
     done
@@ -36,9 +37,29 @@ unset CDPATH
 tmp=$(mktemp -d)
 tmp=$(cd "$tmp" && pwd -P)
 trap 'rm -rf -- "$tmp"' EXIT
-url="https://github.com/chigwell/rattle/archive/refs/tags/$tag.tar.gz"
-echo "Downloading $url"
-curl --fail --location --proto '=https' --retry 3 --output "$tmp/source.tar.gz" "$url"
+download() {
+    echo "Downloading $1"
+    curl --fail --location --proto '=https' --retry 3 --output "$tmp/$2" "$1"
+}
+repo=https://github.com/chigwell/rattle
+if [[ $mode == --binary ]]; then
+    archive=rattle-linux-x86_64.tar.gz
+    release="$repo/releases/download/$tag"
+    if ! download "$release/SHA256SUMS" SHA256SUMS; then
+        echo "Cannot fetch the checksum for $tag. Check the release, retry later or use --build." >&2
+        exit 1
+    fi
+    checksum=$(<"$tmp/SHA256SUMS")
+    if [[ ! $checksum =~ ^[0-9a-f]{64}\ \ rattle-linux-x86_64\.tar\.gz$ ]]; then
+        echo "Invalid checksum file." >&2
+        exit 1
+    fi
+    download "$release/$archive" "$archive"
+    (cd "$tmp" && printf '%s\n' "$checksum" | sha256sum --check --strict -)
+    tar -xOzf "$tmp/$archive" rattle > "$tmp/compiler"
+    test -s "$tmp/compiler"
+fi
+download "$repo/archive/refs/tags/$tag.tar.gz" source.tar.gz
 mkdir -- "$dest"
 cd -- "$dest"
 tar -xzf "$tmp/source.tar.gz" --strip-components=1
@@ -46,9 +67,14 @@ for file in rattle/MODULE.bazel rattle/bootstrap.sh antt/Cargo.toml x86-model/RE
     [[ -f $file ]] || { echo "Incomplete archive, missing $file" >&2; exit 1; }
 done
 echo "Extracted chigwell/rattle $tag in $PWD"
-if [[ $build == yes ]]; then
+if [[ $mode == --binary ]]; then
+    mkdir -p rattle/build
+    install -m 755 "$tmp/compiler" rattle/build/rattle
+elif [[ $mode == --build ]]; then
     (cd antt && rustup target add x86_64-unknown-linux-musl)
     (cd rattle && ./bootstrap.sh)
+fi
+if [[ $mode != --source-only ]]; then
     test -x rattle/build/rattle
     echo "Compiler: $PWD/rattle/build/rattle"
 fi

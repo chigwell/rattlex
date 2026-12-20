@@ -1,0 +1,84 @@
+name: Linux compiler
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag to build or collect
+        type: string
+        required: true
+      retry:
+        description: Restart a failed bootstrap
+        type: boolean
+        default: false
+  # Bootstrap can outlast a hosted job. Reconcile missing assets without
+  # keeping a runner or a privileged GitHub token on the build host.
+  schedule:
+    - cron: '17,47 * * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  pending:
+    if: github.repository == 'chigwell/rattle' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tags: ${{ steps.select.outputs.tags }}
+    steps:
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            tags=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+              jq -c '[flatten[] | select(.draft == false and .prerelease == false)
+                | select(.tag_name | test("^v[0-9]+[.][0-9]+[.][0-9]+$"))
+                | select((["rattle-linux-x86_64.tar.gz","SHA256SUMS"] -
+                    [.assets[] | select(.state == "uploaded") | .name]) | length > 0)
+                | .tag_name] | reverse | .[:100]')
+          else
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            tags=$(jq -cn --arg tag "$TAG" '[$tag]')
+          fi
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+
+  compiler:
+    needs: pending
+    if: needs.pending.outputs.tags != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        tag: ${{ fromJSON(needs.pending.outputs.tags) }}
+    concurrency:
+      group: compiler-${{ matrix.tag }}
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: rattle-builder
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/builder
+          sparse-checkout-cone-mode: false
+      - name: Start bootstrap or publish verified assets
+        shell: bash
+        env:
+          TAG: ${{ matrix.tag }}
+          RETRY: ${{ github.event_name == 'workflow_dispatch' && inputs.retry }}
+          GH_TOKEN: ${{ github.token }}
+          BUILDER_SSH_KEY: ${{ secrets.BUILDER_SSH_KEY }}
+          BUILDER_KNOWN_HOSTS: ${{ secrets.BUILDER_KNOWN_HOSTS }}
+        run: bash .github/builder/publish.sh

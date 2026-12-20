@@ -1,0 +1,36 @@
+[Unit]
+Description=Bootstrap chigwell/rattle commit %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=rattle-build
+Group=rattle-build
+StateDirectory=rattle-build/%i
+WorkingDirectory=/var/lib/rattle-build/%i
+ExecStart=/usr/local/libexec/rattle-build %i
+TimeoutStartSec=36h
+MemoryMax=43G
+TasksMax=2048
+UMask=0022
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+LockPersonality=yes
+InaccessiblePaths=-/var/lib/cloud -/run/cloud-init -/run/credentials -/run/systemd/private -/run/dbus
+IPAddressDeny=link-local 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7

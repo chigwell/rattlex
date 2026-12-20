@@ -17,6 +17,8 @@ jobs:
     if: github.repository == 'chigwell/rattle'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -38,6 +40,7 @@ jobs:
           echo "No matching merge into main. Skipping release."
 
       - name: Publish the merge commit
+        id: publish
         if: steps.merge.outputs.merged == 'true'
         shell: bash
         run: |
@@ -54,6 +57,7 @@ jobs:
                 | if $patch >= 99 then "v\($major).\($minor + 1).0"
                   else "v\($major).\($minor).\($patch + 1)" end
               end' <<< "$tags")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           releases=$(gh api --paginate --slurp "$repo/releases?per_page=100")
           if jq -e --arg tag "$tag" 'flatten | any(.tag_name == $tag)' <<< "$releases"; then
             echo "$tag already exists. Skipping release."
@@ -61,3 +65,10 @@ jobs:
           fi
           gh api --method POST "$repo/releases" -f tag_name="$tag" -f name="$tag" \
             -f target_commitish="$GITHUB_SHA" -F generate_release_notes=true --jq .html_url
+
+  compiler:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    uses: ./.github/workflows/compiler.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
