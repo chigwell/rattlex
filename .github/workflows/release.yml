@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: main-release
+  queue: max
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  release:
+    if: github.repository == 'chigwell/rattle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Identify a PR merged into this repository
+        id: merge
+        shell: bash
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          filter='flatten | any(.merged_at and .base.repo.full_name == $repo
+            and .base.ref == "main" and .merge_commit_sha == $sha)'
+          for attempt in 1 2 3; do
+            pulls=$(gh api --paginate --slurp "$repo/commits/$GITHUB_SHA/pulls")
+            if jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" "$filter" <<< "$pulls"; then
+              echo "merged=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [[ "$attempt" != 3 ]]; then sleep 5; fi
+          done
+          echo "No matching merge into main. Skipping release."
+
+      - name: Publish the merge commit
+        if: steps.merge.outputs.merged == 'true'
+        shell: bash
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          tags=$(gh api --paginate --slurp "$repo/tags?per_page=100")
+          tag=$(jq -r --arg sha "$GITHUB_SHA" '
+            flatten | map(select(.name | test("^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")))
+            | sort_by(.name[1:] | split(".") | map(tonumber))
+            | if length == 0 then "v0.0.0"
+              elif any(.commit.sha == $sha) then
+                (map(select(.commit.sha == $sha)) | last.name)
+              else
+                (last.name[1:] | split(".") | map(tonumber)) as [$major, $minor, $patch]
+                | if $patch >= 99 then "v\($major).\($minor + 1).0"
+                  else "v\($major).\($minor).\($patch + 1)" end
+              end' <<< "$tags")
+          releases=$(gh api --paginate --slurp "$repo/releases?per_page=100")
+          if jq -e --arg tag "$tag" 'flatten | any(.tag_name == $tag)' <<< "$releases"; then
+            echo "$tag already exists. Skipping release."
+            exit 0
+          fi
+          gh api --method POST "$repo/releases" -f tag_name="$tag" -f name="$tag" \
+            -f target_commitish="$GITHUB_SHA" -F generate_release_notes=true --jq .html_url

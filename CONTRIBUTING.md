@@ -24,3 +24,9 @@ On the [comparison page](https://github.com/chigwell/rattle/compare), choose **c
 | Compare branch | Your topic branch |
 
 Explain what changed and why. Include the checks you ran, their results, and any checks you skipped. If the change affects contracts, proofs, or trusted assumptions, describe the effect on existing guarantees.
+
+## Releases
+
+After a pull request merges into `chigwell/rattle:main`, [GitHub Actions](https://github.com/chigwell/rattle/actions/workflows/release.yml) tags the merge commit and publishes a [GitHub Release](https://github.com/chigwell/rattle/releases) with generated notes and source archives. Direct pushes skip publication. Contributors do not need to bump a version or create a tag.
+
+The first tag is `v0.0.0`. The patch number increases through 99, then resets to zero as the minor number increases (`v0.0.99` → `v0.1.0`). Releases are research previews and do not include compiled binaries.
