@@ -6,7 +6,25 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: rattle-release
+  queue: max
+
 jobs:
   release:
     if: github.repository == 'chigwell/rattle' && github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/compiler.yml
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: rattle-builder
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/builder
+          sparse-checkout-cone-mode: false
+      - name: Request or collect the pinned compiler
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILDER_SSH_KEY: ${{ secrets.BUILDER_SSH_KEY }}
+          BUILDER_KNOWN_HOSTS: ${{ secrets.BUILDER_KNOWN_HOSTS }}
+        run: python3 .github/builder/release.py

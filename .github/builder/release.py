@@ -192,6 +192,8 @@ def main():
     require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF"] == "refs/heads/main"
             and event in ("workflow_dispatch", "schedule"), "Unexpected workflow context.")
     manual = event == "workflow_dispatch"
+    require(os.environ.get("BUILDER_SSH_KEY") and os.environ.get("BUILDER_KNOWN_HOSTS"),
+            "Missing credentials in the rattle-builder environment.")
     os.umask(0o077)
     with tempfile.TemporaryDirectory() as directory:
         os.chdir(directory)
