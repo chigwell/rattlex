@@ -2,6 +2,11 @@ name: Collect release builds
 
 on:
   workflow_dispatch:
+    inputs:
+      checks:
+        description: Additional delayed checks for an active build (0 for one check)
+        type: number
+        default: 0
   # A bootstrap can outlive a hosted runner. Only check existing requests.
   schedule:
     - cron: '27,57 * * * *'
@@ -9,19 +14,17 @@ on:
 permissions:
   contents: write
 
-# Serialize the draft check, version allocation and publication across both
-# entry points. Preserve a manual request even when a scheduled check overlaps.
-concurrency:
-  group: rattlex-release
-  queue: max
-
 jobs:
   pending:
     if: github.repository_id == '1503341447' && github.repository == 'chigwell/rattlex' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
     outputs:
       requested: ${{ steps.check.outputs.requested }}
+      timer: ${{ steps.check.outputs.timer }}
     steps:
       - id: check
         shell: bash
@@ -31,13 +34,31 @@ jobs:
           requested=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
             jq 'flatten | any(.draft and ((.body // "") | startswith("<!-- rattlex-build:")))')
           echo "requested=$requested" >> "$GITHUB_OUTPUT"
+          if [[ $requested == true && $GITHUB_EVENT_NAME == workflow_dispatch ]]; then
+            # Never let a missing environment silently turn into an unprotected one.
+            timer=$(gh api "repos/$GITHUB_REPOSITORY/environments" | jq '
+              any(.environments[]; .name == "rattlex-poll" and
+                .deployment_branch_policy.custom_branch_policies and
+                any(.protection_rules[]; .type == "wait_timer" and .wait_timer == 25))')
+            echo "timer=$timer" >> "$GITHUB_OUTPUT"
+            if [[ $timer != true ]]; then
+              echo "::warning::No protected 25-minute timer. Scheduled and manual collection remain available."
+            fi
+          fi
 
   compiler:
     needs: pending
     if: needs.pending.outputs.requested == 'true'
+    # Share the publication lock with Release, but never hold it while waiting.
+    concurrency:
+      group: rattlex-release
+      queue: max
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: rattle-builder
+    outputs:
+      building: ${{ steps.controller.outputs.building }}
+      published: ${{ steps.controller.outputs.published }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -45,8 +66,47 @@ jobs:
           sparse-checkout: .github/builder
           sparse-checkout-cone-mode: false
       - name: Collect completed builds
+        id: controller
         env:
           GH_TOKEN: ${{ github.token }}
           BUILDER_SSH_KEY: ${{ secrets.BUILDER_SSH_KEY }}
           BUILDER_KNOWN_HOSTS: ${{ secrets.BUILDER_KNOWN_HOSTS }}
         run: python3 .github/builder/release.py
+
+  retry:
+    needs: [pending, compiler]
+    if: needs.pending.outputs.timer == 'true' && inputs.checks > 0 && needs.compiler.outputs.building != ''
+    concurrency:
+      group: rattlex-delayed-check
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: rattlex-poll
+    permissions:
+      actions: write
+    steps:
+      - name: Check again after the environment wait timer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKS: ${{ inputs.checks }}
+        run: |
+          [[ $CHECKS =~ ^[1-9][0-9]?$ && $CHECKS -le 88 ]]
+          created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          # Stop if the environment's 25-minute timer is ever removed.
+          (( $(date +%s) - $(date -d "$created" +%s) >= 1440 ))
+          gh workflow run compiler.yml -R "$GITHUB_REPOSITORY" --ref main -f checks="$((CHECKS - 1))"
+
+  docker:
+    needs: compiler
+    if: needs.compiler.outputs.published != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Publish the completed release image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.compiler.outputs.published }}
+        run: gh workflow run docker.yml -R "$GITHUB_REPOSITORY" --ref main -f tag="$TAG"

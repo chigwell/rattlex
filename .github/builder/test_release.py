@@ -80,6 +80,8 @@ class Publication(unittest.TestCase):
     def setUp(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(contextlib.chdir(directory))
+        self.outputs = Path("outputs")
+        self.enterContext(patch.dict(os.environ, GITHUB_OUTPUT=str(self.outputs)))
         self.enterContext(patch.object(r, "listing", return_value=[tag("v0.0.0")]))
         self.enterContext(patch.object(r, "report"))
         self.enterContext(patch.object(r, "api", side_effect=self.github))
@@ -102,7 +104,8 @@ class Publication(unittest.TestCase):
             self.assertEqual(fields["body"], "Notes")
             self.assertEqual(set(self.assets), {r.ARCHIVE, r.CHECKSUM})
             self.published = True
-        return dict(DRAFT, assets=list(self.assets.values()))
+        return dict(DRAFT, assets=list(self.assets.values()), draft=not self.published,
+                    published_at="2026-12-01T12:00:00Z" if self.published else None)
 
     def upload(self, release_id, path):
         self.assertEqual(release_id, DRAFT["id"])
@@ -124,6 +127,7 @@ class Publication(unittest.TestCase):
         r.collect(DRAFT, False)
         self.assertEqual(self.ssh.call_args_list[0].args, (f"status v0.0.1 {SHA}",))
         self.assertTrue(self.published)
+        self.assertEqual(self.outputs.read_text(), "published=v0.0.1\n")
         self.assertIn(r.digest(Path(r.ARCHIVE)), Path(r.CHECKSUM).read_text())
 
     def test_launch_does_not_publish(self):
@@ -132,6 +136,18 @@ class Publication(unittest.TestCase):
         r.collect(DRAFT, True)
         self.ssh.assert_called_once_with(f"start v0.0.1 {SHA} 42")
         self.assertFalse(self.assets or self.published)
+        self.assertEqual(self.outputs.read_text(), "building=v0.0.1\n")
+
+    def test_wrong_tag_commit_does_not_trigger_docker(self):
+        def moved_tag(path, *args, **kwargs):
+            if path.startswith("git/ref/"):
+                return {"object": {"sha": "b" * 40}}
+            return self.github(path, *args, **kwargs)
+
+        with patch.object(r, "api", side_effect=moved_tag), self.assertRaisesRegex(
+                RuntimeError, "Unexpected tag commit"):
+            r.collect(DRAFT, False)
+        self.assertFalse(self.outputs.exists())
 
     def test_ignore_published_releases(self):
         with self.assertRaisesRegex(RuntimeError, "Expected a release workflow draft"):

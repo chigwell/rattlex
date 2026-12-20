@@ -82,6 +82,16 @@ The compiler is `rattlex/rattlex/build/rattlex`. Run Bazel from `rattlex/rattlex
 - For sources and skills alone, run `bash install-rattlex.sh --source-only latest`.
 - To [build from source](rattlex/README.md#building-from-source), run `bash install-rattlex.sh --build latest`. Allow four to six hours on 12 cores with 32 GiB of RAM.
 
+### Run the compiler in Docker
+
+For releases with a Linux compiler, look for the matching **`vX.Y.Z`** tag on [Docker Hub](https://hub.docker.com/r/rattlex/rattlex/tags). Once the first compiler image is published, run it on an x86-64 Linux host with AVX2.
+
+```sh
+docker run --rm --pull=always rattlex/rattlex:latest --help
+```
+
+Replace `latest` with the full GitHub release tag to pin a version. The image contains the compiler and license notices. For Bazel, the standard library, examples and skills, [install the release](#install-a-release). The container runs as a non-root user in `/work`. To work with local files, add `--user "$(id -u):$(id -g)" -v "$PWD:/work"` before the image name.
+
 ### Migrating an existing project
 
 Keep the `.rt` extension. Switch the compiler command and Bazel module to `rattlex`, update the local override and load rules such as `rattlex_library` from `@rattlex//bazel:rules.bzl`. Update proof imports to `Rattlex` and `RattlexGenerated`, dialect attributes to `#![dialect(Rattlex)]` and native linkage declarations to `extern "Rattlex"`. Rebuild dependencies and generated files from source. The new compiler writes different file headers and linker symbols.

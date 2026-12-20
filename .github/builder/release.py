@@ -29,6 +29,11 @@ def report(message):
         print(message, file=summary)
 
 
+def set_output(name, tag):
+    with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
+        print(f"{name}={tag}", file=stream)
+
+
 def api(path, method="GET", **fields):
     command = ["gh", "api", f"repos/{REPO}/{path}", "--method", method]
     data = None
@@ -159,6 +164,7 @@ def collect(release, manual):
     state = builder(command)
     if state == "building":
         report(f"{tag} ({sha}) is building. Scheduled checks will collect it.")
+        set_output("building", tag)
         return
     require(state == "ready", "Unexpected response from the build host.")
     archive, checksum = Path(ARCHIVE), Path(CHECKSUM)
@@ -189,10 +195,13 @@ def collect(release, manual):
     require(next_tag(listing("tags"), sha) == tag, "Version changed while building.")
     # GitHub can replace an unpublished draft's version with an untagged-* ID
     # when updating it without explicitly passing the tag name.
-    api(endpoint, "PATCH", draft=False, tag_name=tag, target_commitish=sha, make_latest="true",
-        body=REQUEST.sub("", release["body"], count=1).lstrip())
+    published = api(endpoint, "PATCH", draft=False, tag_name=tag, target_commitish=sha,
+                    make_latest="true", body=REQUEST.sub("", release["body"], count=1).lstrip())
+    require(not published["draft"] and not published["prerelease"] and published["tag_name"] == tag
+            and published["published_at"], "GitHub did not publish the release.")
     require(api(f"git/ref/tags/{tag}")["object"]["sha"] == sha, "Unexpected tag commit.")
     report(f"Verified [{tag}](https://github.com/{REPO}/releases/tag/{tag}) and both assets.")
+    set_output("published", tag)
 
 
 def is_release_request():

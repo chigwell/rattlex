@@ -1,0 +1,88 @@
+name: Publish compiler image
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published GitHub release tag (vX.Y.Z)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rattlex-docker
+  queue: max
+
+jobs:
+  preflight:
+    if: github.repository_id == '1503341447' && github.repository == 'chigwell/rattlex' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Require the configured Docker Hub environment before requesting any credentials
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments/rattlex-docker" |
+            jq -e '.deployment_branch_policy.custom_branch_policies == true'
+
+  publish:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: rattlex-docker
+    env:
+      TAG: ${{ inputs.tag }}
+      IMAGE: rattlex/rattlex
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/builder
+          sparse-checkout-cone-mode: false
+      - name: Verify the published tag, archive, checksums and commit
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/builder/prepare_image.py
+      - name: Package and test the compiler without registry credentials
+        shell: bash
+        env:
+          REVISION: ${{ steps.release.outputs.revision }}
+        run: |
+          docker build --platform linux/amd64 --network none --provenance=false \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=$TAG" \
+            --label "org.opencontainers.image.revision=$REVISION" \
+            --label "org.opencontainers.image.licenses=Apache-2.0" \
+            --file .github/builder/Dockerfile --tag "$IMAGE:$TAG" "$RUNNER_TEMP/compiler-image"
+          docker run --rm --platform linux/amd64 --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges "$IMAGE:$TAG" --help > "$RUNNER_TEMP/usage"
+          grep '^usage: rattlex ' "$RUNNER_TEMP/usage"
+      - name: Push the version and update latest only for the current release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+        run: |
+          export DOCKER_CONFIG
+          DOCKER_CONFIG=$(mktemp -d)
+          trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$DOCKER_TOKEN" | docker login --username "$DOCKER_USERNAME" --password-stdin
+          unset DOCKER_TOKEN DOCKER_USERNAME
+          docker push "$IMAGE:$TAG"
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [[ $latest == "$TAG" ]]; then
+            docker tag "$IMAGE:$TAG" "$IMAGE:latest"
+            docker push "$IMAGE:latest"
+            docker buildx imagetools inspect --raw "$IMAGE:$TAG" > "$RUNNER_TEMP/version.json"
+            docker buildx imagetools inspect --raw "$IMAGE:latest" > "$RUNNER_TEMP/latest.json"
+            cmp "$RUNNER_TEMP/version.json" "$RUNNER_TEMP/latest.json"
+            printf 'Verified that `%s:latest` matches `%s:%s`.\n' "$IMAGE" "$IMAGE" "$TAG" >> "$GITHUB_STEP_SUMMARY"
+          fi

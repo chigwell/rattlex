@@ -16,6 +16,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: rattle-builder
+    outputs:
+      building: ${{ steps.controller.outputs.building }}
+      published: ${{ steps.controller.outputs.published }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -23,8 +26,28 @@ jobs:
           sparse-checkout: .github/builder
           sparse-checkout-cone-mode: false
       - name: Request or collect the pinned compiler
+        id: controller
         env:
           GH_TOKEN: ${{ github.token }}
           BUILDER_SSH_KEY: ${{ secrets.BUILDER_SSH_KEY }}
           BUILDER_KNOWN_HOSTS: ${{ secrets.BUILDER_KNOWN_HOSTS }}
         run: python3 .github/builder/release.py
+
+  follow-up:
+    needs: release
+    if: needs.release.outputs.building != '' || needs.release.outputs.published != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Queue collection or publish the completed release image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.published }}
+        run: |
+          if [[ -n "$TAG" ]]; then
+            gh workflow run docker.yml -R "$GITHUB_REPOSITORY" --ref main -f tag="$TAG"
+          else
+            gh workflow run compiler.yml -R "$GITHUB_REPOSITORY" --ref main -f checks=88
+          fi

@@ -7,7 +7,9 @@ Only a maintainer running [Release](../workflows/release.yml) on `main` can requ
 1. The manual run takes the SHA from the event. The [controller](release.py) reserves the next version in a GitHub draft with that SHA and the original manual run ID. A shared concurrency group serializes the short requests and publication steps. At most one release draft is in flight. A repeat run resumes it, even if `main` has advanced.
 2. A GitHub-hosted job asks the server to start the build. The SSH gate checks the run ID against the public GitHub API, including its workflow path, event, repository, branch and commit. The systemd service checks that the commit is reachable from the fork's `main`. A final tag does not need to exist yet.
 3. The VPS runs a clean bootstrap in a separate account. Builds share a lock. Each has a 43 GiB memory limit and a 36-hour timeout including queue time. The build receives no GitHub token, SSH agent or administrator credentials. The service checks the stage 4 and 5 binaries, runs `--help` and bundles the compiler with its commit and license notices. These checks do not certify the compiler or its proofs.
-4. [Collect release builds](../workflows/compiler.yml) checks at minutes 27 and 57 of each hour. Run it manually to check an existing release immediately. It never creates drafts or starts builds. A hosted job verifies the archive's commit, uploads `rattlex-linux-x86_64.tar.gz` and `SHA256SUMS` to the draft by ID, checks both SHA-256 digests returned by GitHub and publishes the release. Only then does the new version become available through `latest`. The collector ignores published releases. The initial `v0.0.0` remains a source-only release.
+4. [Collect release builds](../workflows/compiler.yml) checks the pending draft. While the build is running, a 25-minute environment timer delays the next check without holding a runner or the release lock. The chain stops after publication, failure, a missing request or 88 delayed checks. An independent schedule at minutes 27 and 57 of each hour can also collect a finished build. Run the workflow manually with `checks=0` for one immediate check. It never creates drafts or starts builds.
+5. A hosted job verifies the archive's commit, uploads `rattlex-linux-x86_64.tar.gz` and `SHA256SUMS` to the draft by ID, checks both SHA-256 digests returned by GitHub and publishes the release. Only then does the new version become available through `latest`. The initial `v0.0.0` remains a source-only release.
+6. After verifying the published tag's commit, the controller dispatches [Publish compiler image](../workflows/docker.yml) on `main`. A separate runner [verifies the published assets](prepare_image.py) against the tag, their GitHub digests and the checksum. It [packages the compiler](Dockerfile) for Linux amd64, runs `--help` without network access, then logs in to Docker Hub and pushes `rattlex/rattlex:vX.Y.Z`. It updates `latest` only for the current GitHub release and compares the two manifests.
 
 ## Operations
 
@@ -15,7 +17,16 @@ Only a maintainer running [Release](../workflows/release.yml) on `main` can requ
 - A green launch indicates that the request succeeded. Check the [release page](https://github.com/chigwell/rattlex/releases) for publication. A new run of **Release** while a draft is pending checks it immediately. If its build failed, this retries the same commit. After publication, running **Release** again on a newer commit requests a new version.
 - To inspect the build on the VPS, substitute the full SHA in `systemctl status rattle-build@SHA.service` or `journalctl -u rattle-build@SHA.service`. Investigate a failure before retrying. Keep the draft unpublished and its request marker intact. An existing asset with a different digest blocks publication.
 - The archive remains in `/var/lib/rattle-build/SHA/` for recovery. Monitor disk use and prune old copies only after verifying the published assets. Inspect inactive work directories after a hard kill or power loss.
-- Run `python3 -B .github/builder/test_release.py` from the repository root with Python 3.11 or newer for offline controller tests. Only merge trusted changes, including workflow and build script changes.
+- If the Docker step fails after publication, run **Publish compiler image** on `main` with the existing GitHub release tag. This reuses the release assets without requesting a new version or recompiling. For a stalled collection, run **Collect release builds** with `checks=88` to restart the delayed checks.
+- Run `python3 -B -m unittest discover -s .github/builder` from the repository root with Python 3.12 or newer for offline controller and packaging tests. Only merge trusted changes, including workflow and build script changes.
+
+## GitHub environments
+
+Restrict all three environments to the `main` branch. Keep Docker credentials off the VPS.
+
+- `rattlex-poll` has a 25-minute wait timer and no secrets. The collector stops if the timer is missing or too short.
+- `rattlex-docker` holds `DOCKER_USERNAME` and `DOCKER_TOKEN` with push access to `rattlex/rattlex`. Only the registry push step reads them.
+- `rattle-builder` holds the restricted SSH credentials described below.
 
 ## Host configuration
 

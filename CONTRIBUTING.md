@@ -31,6 +31,7 @@ Merges and pushes to `main` accumulate changes without creating tags or starting
 
 1. Open [Actions → Release](https://github.com/chigwell/rattlex/actions/workflows/release.yml), click **Run workflow**, select **main** and run it. There is no version field.
 2. The workflow pins that commit and reserves the next version in a draft. The patch number increases through 99, then rolls over to the next minor version (`v0.0.99` → `v0.1.0`). New commits wait for the next release.
-3. The VPS builds the Linux compiler. [Collect release builds](https://github.com/chigwell/rattlex/actions/workflows/compiler.yml) checks twice an hour and publishes the tag and release once the archive and checksum have been verified. Until then, `latest` keeps pointing at the previous release.
+3. The VPS builds the Linux compiler. [Collect release builds](https://github.com/chigwell/rattlex/actions/workflows/compiler.yml) periodically checks the pending draft and publishes the tag and release once the archive and checksum have been verified. Until then, `latest` keeps pointing at the previous release.
+4. [Publish compiler image](https://github.com/chigwell/rattlex/actions/workflows/docker.yml) packages the published compiler, tests it in a container and pushes the matching `vX.Y.Z` tag to [Docker Hub](https://hub.docker.com/r/rattlex/rattlex). Only the current GitHub release updates the Docker `latest` tag.
 
 A second run resumes the same draft. A commit that already has a version gets no new tag. See [builder operations](.github/builder/README.md) for recovery. Keep [the installer](install.sh) compatible with tagged source archives. Releases remain research previews.
