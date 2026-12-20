@@ -82,6 +82,7 @@ class Publication(unittest.TestCase):
         self.assertEqual(path, "releases/1")
         if method == "PATCH":
             self.assertFalse(fields["draft"])
+            self.assertEqual(fields["tag_name"], DRAFT["tag_name"])
             self.assertEqual(fields["target_commitish"], SHA)
             self.assertEqual(fields["body"], "Notes")
             self.assertEqual(set(self.assets), {r.ARCHIVE, r.CHECKSUM})

@@ -175,7 +175,9 @@ def collect(release, manual):
         require(assets[name]["state"] == "uploaded" and assets[name]["digest"] == value,
                 f"Could not verify {name}.")
     require(next_tag(listing("tags"), sha) == tag, "Version changed while building.")
-    api(endpoint, "PATCH", draft=False, target_commitish=sha, make_latest="true",
+    # GitHub can replace an unpublished draft's version with an untagged-* ID
+    # when updating it without explicitly passing the tag name.
+    api(endpoint, "PATCH", draft=False, tag_name=tag, target_commitish=sha, make_latest="true",
         body=REQUEST.sub("", release["body"], count=1).lstrip())
     require(api(f"git/ref/tags/{tag}")["object"]["sha"] == sha, "Unexpected tag commit.")
     report(f"Verified [{tag}](https://github.com/{REPO}/releases/tag/{tag}) and both assets.")
