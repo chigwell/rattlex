@@ -49,14 +49,15 @@ def main():
         sys.exit("No build output")
 
     # A leaked CI key still cannot select an arbitrary Git object or a fork.
-    api = "https://api.github.com/repos/chigwell/rattle"
+    api = "https://api.github.com/repos/chigwell/rattlex"
     with urllib.request.urlopen(f"{api}/actions/runs/{run}", timeout=20) as response:
         workflow = json.load(response)
     if not (
         workflow["event"] == "workflow_dispatch"
         and workflow["path"] == ".github/workflows/release.yml"
         and workflow["head_branch"] == "main"
-        and workflow["head_repository"]["full_name"] == "chigwell/rattle"
+        and workflow["head_repository"]["id"] == 1503341447
+        and workflow["head_repository"]["full_name"] == "chigwell/rattlex"
         and workflow["head_sha"] == sha
     ):
         sys.exit("Expected a manual release run for this main commit")

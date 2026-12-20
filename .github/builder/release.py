@@ -9,7 +9,7 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-REPO = "chigwell/rattle"
+REPO = "chigwell/rattlex"
 VERSION = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 REQUEST = re.compile(r"<!-- rattle-build:([1-9][0-9]*) -->\r?\n")
 ARCHIVE = "rattle-linux-x86_64.tar.gz"
@@ -181,11 +181,22 @@ def collect(release, manual):
     report(f"Verified [{tag}](https://github.com/{REPO}/releases/tag/{tag}) and both assets.")
 
 
-def main():
+def is_release_request():
     event = os.environ["GITHUB_EVENT_NAME"]
-    require(os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF"] == "refs/heads/main"
-            and event in ("workflow_dispatch", "schedule"), "Unexpected workflow context.")
-    manual = event == "workflow_dispatch"
+    ref = os.environ["GITHUB_WORKFLOW_REF"]
+    require(os.environ["GITHUB_REPOSITORY_ID"] == "1503341447"
+            and os.environ["GITHUB_REPOSITORY"] == REPO and os.environ["GITHUB_REF"] == "refs/heads/main",
+            "Unexpected repository or branch.")
+    if ref == f"{REPO}/.github/workflows/compiler.yml@refs/heads/main":
+        require(event in ("workflow_dispatch", "schedule"), "Unexpected collection event.")
+        return False
+    require(ref == f"{REPO}/.github/workflows/release.yml@refs/heads/main"
+            and event == "workflow_dispatch", "Expected a manual Release run.")
+    return True
+
+
+def main():
+    manual = is_release_request()
     require(os.environ.get("BUILDER_SSH_KEY") and os.environ.get("BUILDER_KNOWN_HOSTS"),
             "Missing credentials in the rattle-builder environment.")
     os.umask(0o077)

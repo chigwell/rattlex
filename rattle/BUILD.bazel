@@ -1,7 +1,7 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
 
-# The chigwell/rattle installer runs ./bootstrap.sh to produce build/rattle.
+# The chigwell/rattlex installer places the release compiler in build/rattle.
 genrule(
     name = "bootstrapped",
     srcs = ["build/rattle"],

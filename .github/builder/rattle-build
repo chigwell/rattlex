@@ -16,7 +16,7 @@ export HOME=$work/home GIT_TERMINAL_PROMPT=0
 mkdir -m 700 "$HOME"
 git init -q "$work/src"
 cd "$work/src"
-git fetch -q --no-tags https://github.com/chigwell/rattle.git \
+git fetch -q --no-tags https://github.com/chigwell/rattlex.git \
     refs/heads/main:refs/remotes/origin/main
 git merge-base --is-ancestor "$sha" refs/remotes/origin/main
 git checkout --quiet --detach "$sha"

@@ -1,5 +1,5 @@
 [Unit]
-Description=Bootstrap chigwell/rattle commit %i
+Description=Bootstrap chigwell/rattlex commit %i
 After=network-online.target
 Wants=network-online.target
 

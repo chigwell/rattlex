@@ -1,8 +1,8 @@
-# Rattle
+# rattlex
 
-[chigwell/rattle](https://github.com/chigwell/rattle) is an independently maintained fork of Anthropic's original Rattle research preview. **PRs are welcome!** Please select `chigwell/rattle` as the base repository and `main` as the base branch.
+[chigwell/rattlex](https://github.com/chigwell/rattlex) is an independently maintained fork of Anthropic's original Rattle research preview. **PRs are welcome!** Please select `chigwell/rattlex` as the base repository and `main` as the base branch.
 
-[Website](http://rattle.beer/) · [Contributing guide](CONTRIBUTING.md) · [Report an issue](https://github.com/chigwell/rattle/issues/new) · [Open a pull request](https://github.com/chigwell/rattle/compare)
+[Website](http://rattle.beer/) · [Contributing guide](CONTRIBUTING.md) · [Report an issue](https://github.com/chigwell/rattlex/issues/new) · [Open a pull request](https://github.com/chigwell/rattlex/compare)
 
 > [!WARNING]
 > Rattle is a research preview and is not production-ready. It has not been security audited, so it should not be used for deployment or verification of untrusted or malicious code.
@@ -64,19 +64,19 @@ The compiler itself is [bootstrapped directly from AnTT](rattle/README.md#bootst
 
 ### Install a release
 
-Install the [latest release](https://github.com/chigwell/rattle/releases/latest) of this research preview. The [installer](install.sh) resolves `latest` to a single published tag, downloads its sources, agent skills and Linux compiler, and checks the compiler archive against `SHA256SUMS`. No Git clone or Bazel registry entry is required.
+Install the [latest release](https://github.com/chigwell/rattlex/releases/latest) of this research preview. The [installer](install.sh) resolves `latest` to a single published tag, downloads its sources, agent skills and Linux compiler, and checks the compiler archive against `SHA256SUMS`. No Git clone or Bazel registry entry is required. The repository is named `rattlex`. The compiler command and Bazel module keep the name `rattle`.
 
 Use x86-64 Linux with AVX2, Bash, curl, tar and GNU coreutils. See the [requirements for building programs](rattle/README.md#getting-started). Run these commands in a directory without an existing `rattle/`.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/chigwell/rattle/main/install.sh -o install-rattle.sh &&
+curl -fsSL https://raw.githubusercontent.com/chigwell/rattlex/main/install.sh -o install-rattle.sh &&
   bash install-rattle.sh latest &&
   ./rattle/rattle/build/rattle --help
 ```
 
 The compiler is `rattle/rattle/build/rattle`. Run Bazel from `rattle/rattle/` or [connect a separate project](rattle/README.md#using-this-fork-from-another-project). Keep the full tree together, including `antt/` and `x86-model/`.
 
-- To pin a version, replace `latest` with a tag from [Releases](https://github.com/chigwell/rattle/releases). Pass a new directory as the last argument to keep multiple versions side by side.
+- To pin a version, replace `latest` with a tag from [Releases](https://github.com/chigwell/rattlex/releases). Pass a new directory as the last argument to keep multiple versions side by side.
 - For sources and skills alone, run `bash install-rattle.sh --source-only latest`.
 - To [build from source](rattle/README.md#building-from-source), run `bash install-rattle.sh --build latest`. Allow four to six hours on 12 cores with 32 GiB of RAM.
 
@@ -87,7 +87,7 @@ The first release was source-only. If a release lacks the compiler or checksum, 
 For development on `main`, use a separate clone and [build from source](rattle/README.md#building-from-source).
 
 ```sh
-git clone https://github.com/chigwell/rattle.git rattle-dev
+git clone https://github.com/chigwell/rattlex.git rattle-dev
 cd rattle-dev/rattle
 ```
 

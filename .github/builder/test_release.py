@@ -20,6 +20,19 @@ def tag(name):
 
 
 class Selection(unittest.TestCase):
+    @patch.dict(os.environ, GITHUB_REPOSITORY=r.REPO, GITHUB_REPOSITORY_ID="1503341447",
+                GITHUB_REF="refs/heads/main", GITHUB_EVENT_NAME="workflow_dispatch")
+    def test_only_release_can_request_a_build(self):
+        os.environ["GITHUB_WORKFLOW_REF"] = f"{r.REPO}/.github/workflows/release.yml@refs/heads/main"
+        self.assertTrue(r.is_release_request())
+        os.environ["GITHUB_WORKFLOW_REF"] = f"{r.REPO}/.github/workflows/compiler.yml@refs/heads/main"
+        self.assertFalse(r.is_release_request())
+        os.environ["GITHUB_EVENT_NAME"] = "schedule"
+        self.assertFalse(r.is_release_request())
+        os.environ["GITHUB_REPOSITORY_ID"] = "1"
+        with self.assertRaises(RuntimeError):
+            r.is_release_request()
+
     def test_versions(self):
         for tags, expected in [
             ([], "v0.0.0"), (["v0.0.0"], "v0.0.1"), (["v0.0.98"], "v0.0.99"),

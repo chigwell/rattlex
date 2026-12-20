@@ -1,9 +1,10 @@
 name: Collect release builds
 
 on:
+  workflow_dispatch:
   # A bootstrap can outlive a hosted runner. Only check existing requests.
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '27,57 * * * *'
 
 permissions:
   contents: write
@@ -16,7 +17,7 @@ concurrency:
 
 jobs:
   pending:
-    if: github.repository == 'chigwell/rattle' && github.ref == 'refs/heads/main'
+    if: github.repository_id == '1503341447' && github.repository == 'chigwell/rattlex' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:

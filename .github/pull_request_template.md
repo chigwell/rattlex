@@ -1,4 +1,4 @@
-<!-- Check that the base repository is chigwell/rattle and the base branch is main. -->
+<!-- Check that the base repository is chigwell/rattlex and the base branch is main. -->
 
 ## What changed and why?
 

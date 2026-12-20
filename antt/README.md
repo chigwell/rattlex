@@ -1,6 +1,6 @@
 # AnTT
 
-Research preview. This maintained fork welcomes [pull requests](../CONTRIBUTING.md) to `chigwell/rattle:main`.
+Research preview. This maintained fork welcomes [pull requests](../CONTRIBUTING.md) to `chigwell/rattlex:main`.
 
 Copyright 2026 Anthropic PBC
 

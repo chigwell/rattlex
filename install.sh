@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install a tagged chigwell/rattle tree and its matching Linux compiler.
+# Install a tagged chigwell/rattlex tree and its matching Linux compiler.
 set -euo pipefail
 
 usage() {
@@ -42,14 +42,14 @@ download() {
     echo "Downloading $1"
     curl --fail --location --proto '=https' --retry 3 --output "$tmp/$2" "$1"
 }
-repo=https://github.com/chigwell/rattle
+repo=https://github.com/chigwell/rattlex
 if [[ $tag == latest ]]; then
     # Resolve once so a new release cannot change versions between downloads.
     url=$(curl --proto '=https' -fsSL --retry 3 --head --output /dev/null \
         --write-out '%{url_effective}' "$repo/releases/latest")
     tag=${url#"$repo/releases/tag/"}
     if [[ $url == "$tag" || ! $tag =~ $version ]]; then
-        echo "Could not resolve the latest chigwell/rattle release." >&2
+        echo "Could not resolve the latest chigwell/rattlex release." >&2
         exit 1
     fi
     echo "Latest release: $tag"
@@ -78,7 +78,7 @@ tar -xzf "$tmp/source.tar.gz" --strip-components=1
 for file in rattle/MODULE.bazel rattle/bootstrap.sh antt/Cargo.toml x86-model/README.md skills/{rattle,antt}/SKILL.md; do
     [[ -f $file ]] || { echo "Incomplete archive, missing $file" >&2; exit 1; }
 done
-echo "Extracted chigwell/rattle $tag in $PWD"
+echo "Extracted chigwell/rattlex $tag in $PWD"
 if [[ $mode == --binary ]]; then
     mkdir -p rattle/build
     install -m 755 "$tmp/compiler" rattle/build/rattle
