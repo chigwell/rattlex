@@ -1,7 +1,7 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
 
-# Download build/rattle first, or run ./bootstrap.sh, as README.md says.
+# The chigwell/rattle installer runs ./bootstrap.sh to produce build/rattle.
 genrule(
     name = "bootstrapped",
     srcs = ["build/rattle"],

@@ -6,6 +6,8 @@ The main difference is that Rattle asks for a proof wherever the type system can
 
 ## Setting up a crate
 
+For a separate project, [configure the root MODULE.bazel](../README.md#using-this-fork-from-another-project) before using the `BUILD.bazel` example below. Both `@rattle` labels resolve to the checkout selected there.
+
 A crate keeps its code, specifications and proofs in separate folders. To learn what a crate promises, you only need to read its contracts, its `specs/`, the definitions that they import, and its Bazel file, since AnTT checks the proofs for you.
 
 | Path | Contents |

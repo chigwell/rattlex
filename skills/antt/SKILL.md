@@ -6,7 +6,7 @@ license: Apache-2.0
 
 # AnTT
 
-AnTT is a proof checker: dependent types, Agda-like syntax, a cubical core. A proof is a term. There are no tactic scripts: `rw`, `simp`, `omega` and `grind` are terms that stand where a proof is expected. Lean and Agda habits give wrong text often, so read the tables below before writing. Paths here are relative to the AnTT folder, written `ANTT`. Build the checker there with `cargo build --release -p antt`.
+AnTT is a proof checker: dependent types, Agda-like syntax, a cubical core. A proof is a term. There are no tactic scripts: `rw`, `simp`, `omega` and `grind` are terms that stand where a proof is expected. Lean and Agda habits give wrong text often, so read the tables below before writing. Paths here are relative to the `antt/` directory in the [chigwell/rattle release tree](https://github.com/chigwell/rattle#install-a-release) or development clone. The `--source-only` option is sufficient to get the AnTT sources. Replace `ANTT` in paths and project mounts with the path to that directory. Build the checker there with `cargo build --release -p antt`.
 
 ## Project and loop
 

@@ -28,7 +28,7 @@ A verified program can still abort by running out of stack or heap, and the back
 
 ## Getting started
 
-You will need x86-64 Linux with AVX2, 16 GiB of memory, about 10 GB of disk, network access, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`. [Build the compiler from source](#building-from-source), which takes four to six hours and also needs rustup and 32 GiB of memory, and then run the following from this folder.
+You will need x86-64 Linux with AVX2, 16 GiB of memory, about 10 GB of disk, network access, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`. [Install a tagged release](../README.md#install-a-release) or [build from an existing source tree](#building-from-source). Both use the [bootstrap prerequisites](#building-from-source), including rustup and 32 GiB of memory. Once you have `build/rattle`, run the following from this folder.
 
 ```sh
 echo hello | bazel run //tests/programs/cat   # prove a program that copies its input, and run it
@@ -36,6 +36,26 @@ bazel test //tests/runner/stack:stack_test    # run a crate's #[test] functions
 ```
 
 The first build checks the logic and standard library, which takes about 5 minutes on 12 cores. See [`tests/outside`](tests/outside) for how to use Rattle from your own Bazel module.
+
+## Using this fork from another project
+
+After [installing a tagged release](../README.md#install-a-release) into the default `rattle/` directory, run these commands from its parent. They create a project next to the installation using the [external example](tests/outside).
+
+```sh
+mkdir my-app && cd my-app
+example=../rattle/rattle/tests/outside
+cp -R "$example/.bazelversion" "$example/BUILD.bazel" "$example/src" .
+cat > MODULE.bazel <<'EOF'
+bazel_dep(name = "rattle")
+local_path_override(module_name = "rattle", path = "../rattle/rattle")
+EOF
+bazel query '//:program + @rattle//library/std' --output=location
+bazel build //:program
+```
+
+The root project's `MODULE.bazel` selects the source. Adjust the path to the directory containing [Rattle's MODULE.bazel](MODULE.bazel) if you use a different layout. The query loads the build rules and lists the program and standard library targets. The build then checks and compiles the program.
+
+In `BUILD.bazel`, `@rattle//bazel:rules.bzl` loads [the rules](bazel/rules.bzl) and `@rattle//library/std` selects [the standard library](library/std) from that same installation. Keep both labels unchanged. When switching versions, update the override to the new module directory. For a development clone named `rattle-dev`, use `../rattle-dev/rattle` instead.
 
 ## Building without proofs
 
@@ -52,7 +72,7 @@ build/bank
 
 ## Building from source
 
-Bootstrapping the compiler takes four to six hours on 12 cores with 32 GiB of memory. You will need [rustup](https://rustup.rs), network access, Bash 4.4 or later, the GNU command line tools (coreutils 8.31 or later), and the x86 model in `../x86-model`. Then run:
+Run these commands from the inner `rattle/` directory of the [release source tree or development clone](../README.md#getting-started). Bootstrapping the compiler takes four to six hours on 12 cores with 32 GiB of memory. You will need [rustup](https://rustup.rs), network access, Bash 4.4 or later, the GNU command line tools (coreutils 8.31 or later), and the x86 model in `../x86-model`. Then run:
 
 ```sh
 (cd ../antt && rustup target add x86_64-unknown-linux-musl)

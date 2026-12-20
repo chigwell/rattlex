@@ -6,7 +6,7 @@ license: Apache-2.0
 
 # Writing and proving Rattle
 
-Rattle looks like Rust, but contracts and proofs are written in AnTT, a proof assistant like Agda. Paths here start at the root of Rattle's repository, which holds `rattle/` and `antt/`. From another Bazel module, the `local_path_override` in `MODULE.bazel` names the `rattle/` folder.
+Rattle looks like Rust, but contracts and proofs are written in AnTT, a proof assistant like Agda. Paths start at the root of the [chigwell/rattle release tree](https://github.com/chigwell/rattle#install-a-release) or development clone. Use the project's pinned tag when available. Check for `rattle/build/rattle` before bootstrapping. A source-only installation still needs the build steps in `rattle/README.md`.
 
 Read `rattle/docs/GUIDE.md` once (5,000 tokens). This page adds what the guide leaves you to find out. For AnTT's syntax and tactics, use the `antt` skill. Search the long documents by heading, and don't read them whole.
 
@@ -24,6 +24,15 @@ Open goals are normal, and most proofs come to a few short lemmas by induction. 
 Never get a pass by weakening a contract, strengthening a `requires`, or adding `proved = False`, `unproved` or `axioms`, unless you were asked to. If a claim can't be proved, say which goal is open and why.
 
 ## A whole crate
+
+For a separate project next to the default `rattle/` installation, use these entries in the **root** `MODULE.bazel`. Adjust the path to the directory containing Rattle's `MODULE.bazel`. Skip this step when working inside the Rattle module itself.
+
+```starlark
+bazel_dep(name = "rattle")
+local_path_override(module_name = "rattle", path = "../rattle/rattle")
+```
+
+`@rattle` is a Bazel repository name. With this override, both labels below use your local fork. See `rattle/tests/outside` in the source tree for a complete example with a different relative path.
 
 `BUILD.bazel`. `Vec` and `Box` come with `std`.
 

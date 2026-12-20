@@ -1,6 +1,6 @@
 # Rattle
 
-[chigwell/rattle](https://github.com/chigwell/rattle) is an independently maintained fork of [anthropics/rattle](https://github.com/anthropics/rattle). **PRs are welcome!** Please select `chigwell/rattle` as the base repository and `main` as the base branch.
+[chigwell/rattle](https://github.com/chigwell/rattle) is an independently maintained fork of Anthropic's original Rattle research preview. **PRs are welcome!** Please select `chigwell/rattle` as the base repository and `main` as the base branch.
 
 [Website](http://rattle.beer/) · [Contributing guide](CONTRIBUTING.md) · [Report an issue](https://github.com/chigwell/rattle/issues/new) · [Open a pull request](https://github.com/chigwell/rattle/compare)
 
@@ -62,7 +62,34 @@ The compiler itself is [bootstrapped directly from AnTT](rattle/README.md#bootst
 
 ## Getting Started
 
-- To write Rattle programs, [build the compiler](rattle/README.md#building-from-source) and read [the guide](rattle/docs/GUIDE.md).
+### Install a release
+
+Choose a tag from [chigwell/rattle releases](https://github.com/chigwell/rattle/releases). The [installer](install.sh) downloads the full source archive and builds the compiler locally. No Git clone or Bazel registry entry is required.
+
+Read the [build requirements](rattle/README.md#getting-started) first. Allow four to six hours on x86-64 Linux with AVX2, 12 cores and 32 GiB of RAM. You also need Bash, curl and tar. From a directory without an existing `rattle/`, run the following in Bash.
+
+```bash
+tag=v0.0.0
+curl -fsSL "https://raw.githubusercontent.com/chigwell/rattle/$tag/install.sh" -o install-rattle.sh &&
+  bash install-rattle.sh "$tag"
+```
+
+The compiler is `rattle/rattle/build/rattle`. Run Bazel from `rattle/rattle/` or [connect a separate project](rattle/README.md#using-this-fork-from-another-project). Keep the full tree together, including `antt/` and `x86-model/`.
+
+For just the sources and skills, use `bash install-rattle.sh --source-only "$tag"` in place of the build command. You can [bootstrap later](rattle/README.md#building-from-source). To install another version alongside it, change `tag`, download the matching script again and pass a fresh directory as the last argument, e.g. `bash install-rattle.sh "$tag" "rattle-$tag"`.
+
+### Work on the fork
+
+For development on `main`, use a separate clone and [build from source](rattle/README.md#building-from-source).
+
+```sh
+git clone https://github.com/chigwell/rattle.git rattle-dev
+cd rattle-dev/rattle
+```
+
+### Learn Rattle
+
+- To write Rattle programs, read [the guide](rattle/docs/GUIDE.md).
 - To learn AnTT, read [the primer](antt/docs/primer.md).
 - To work with an AI model, give it [the two skills](skills). They follow the Agent Skills format, so you can copy them into your tool's folder of skills.
 - To run binaries on the x86 processor model, follow [its build instructions](x86-model/README.md#building) and look at [the demo applications](x86-model/x86-examples/README.md).
