@@ -31,6 +31,7 @@ class Selection(unittest.TestCase):
     def test_schedule_never_allocates(self):
         self.assertIsNone(r.select_request([], False))
         self.assertIsNone(r.select_request([dict(DRAFT, body="Other draft")], False))
+        self.assertIsNone(r.select_request([dict(DRAFT, tag_name="v0.0.0", draft=False)], False))
 
     def test_duplicate_dispatch_keeps_original_commit(self):
         with patch.dict(os.environ, GITHUB_SHA="c" * 40):
@@ -102,6 +103,11 @@ class Publication(unittest.TestCase):
         r.collect(DRAFT, True)
         self.ssh.assert_called_once_with(f"start v0.0.1 {SHA} 42")
         self.assertFalse(self.assets or self.published)
+
+    def test_ignore_published_releases(self):
+        with self.assertRaisesRegex(RuntimeError, "Expected a release workflow draft"):
+            r.collect(dict(DRAFT, draft=False, tag_name="v0.0.0"), False)
+        self.ssh.assert_not_called()
 
     def test_wrong_commit(self):
         self.commit = "d" * 40

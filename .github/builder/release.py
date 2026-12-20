@@ -136,16 +136,11 @@ def collect(release, manual):
     require(VERSION.fullmatch(tag) and re.fullmatch("[0-9a-f]{40}", sha)
             and not release["prerelease"], "Invalid release target.")
     command = f"status {tag} {sha}"
-    if release["draft"]:
-        match = REQUEST.match(release["body"])
-        require(match and release["author"]["login"] == "github-actions[bot]",
-                "Unrecognized draft.")
-        if manual:
-            command = f"start {tag} {sha} {match.group(1)}"
-    else:
-        # The first source release predates the manual workflow. Only collect it.
-        require(tag == INITIAL and api(f"git/ref/tags/{tag}")["object"]["sha"] == sha,
-                "Unexpected published release.")
+    match = REQUEST.match(release["body"] or "")
+    require(release["draft"] and match and release["author"]["login"] == "github-actions[bot]",
+            "Expected a release workflow draft.")
+    if manual:
+        command = f"start {tag} {sha} {match.group(1)}"
 
     require(api(f"compare/{sha}...main?per_page=1")["status"] in ("ahead", "identical"),
             "Requested commit is outside main.")
@@ -179,10 +174,9 @@ def collect(release, manual):
     for name, value in expected.items():
         require(assets[name]["state"] == "uploaded" and assets[name]["digest"] == value,
                 f"Could not verify {name}.")
-    if release["draft"]:
-        require(next_tag(listing("tags"), sha) == tag, "Version changed while building.")
-        api(endpoint, "PATCH", draft=False, target_commitish=sha, make_latest="true",
-            body=REQUEST.sub("", release["body"], count=1).lstrip())
+    require(next_tag(listing("tags"), sha) == tag, "Version changed while building.")
+    api(endpoint, "PATCH", draft=False, target_commitish=sha, make_latest="true",
+        body=REQUEST.sub("", release["body"], count=1).lstrip())
     require(api(f"git/ref/tags/{tag}")["object"]["sha"] == sha, "Unexpected tag commit.")
     report(f"Verified [{tag}](https://github.com/{REPO}/releases/tag/{tag}) and both assets.")
 
@@ -204,12 +198,6 @@ def main():
         request = select_request(releases, manual)
         if request:
             collect(request, manual)
-        if not manual:
-            for release in releases:
-                if release["tag_name"] == INITIAL and not release["draft"]:
-                    files = {a["name"] for a in release["assets"] if a["state"] == "uploaded"}
-                    if {ARCHIVE, CHECKSUM} - files:
-                        collect(release, False)
 
 
 if __name__ == "__main__":

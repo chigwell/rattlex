@@ -80,7 +80,7 @@ The compiler is `rattle/rattle/build/rattle`. Run Bazel from `rattle/rattle/` or
 - For sources and skills alone, run `bash install-rattle.sh --source-only latest`.
 - To [build from source](rattle/README.md#building-from-source), run `bash install-rattle.sh --build latest`. Allow four to six hours on 12 cores with 32 GiB of RAM.
 
-If a release lacks the compiler or checksum, the installer stops. You can retry after both files appear or explicitly choose a source install.
+The first release was source-only. If a release lacks the compiler or checksum, choose a source install or wait for a newer release.
 
 ### Work on the fork
 

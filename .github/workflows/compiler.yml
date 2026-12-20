@@ -28,11 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           requested=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
-            jq 'flatten | any(
-              (.draft and ((.body // "") | startswith("<!-- rattle-build:"))) or
-              (.tag_name == "v0.0.0" and (.draft | not) and
-                ((["rattle-linux-x86_64.tar.gz","SHA256SUMS"] -
-                  [.assets[] | select(.state == "uploaded") | .name]) | length > 0)))')
+            jq 'flatten | any(.draft and ((.body // "") | startswith("<!-- rattle-build:")))')
           echo "requested=$requested" >> "$GITHUB_OUTPUT"
 
   compiler:
