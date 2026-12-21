@@ -1,4 +1,8 @@
-# rattlex
+<p align="center">
+  <img src="logo-transparent.png" width="160" alt="Rattlex">
+</p>
+
+<h1 align="center">Rattlex</h1>
 
 [chigwell/rattlex](https://github.com/chigwell/rattlex) is an independently maintained fork of Anthropic's original Rattle research preview. **PRs are welcome!** Please select `chigwell/rattlex` as the base repository and `main` as the base branch.
 
