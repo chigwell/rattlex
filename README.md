@@ -90,19 +90,15 @@ For releases with a Linux compiler, look for the matching **`vX.Y.Z`** tag on [D
 docker run --rm --pull=always rattlex/rattlex:latest --help
 ```
 
-Replace `latest` with the full GitHub release tag to pin a version. The image contains the compiler and license notices. For Bazel, the standard library, examples and skills, [install the release](#install-a-release). The container runs as a non-root user in `/work`. To work with local files, add `--user "$(id -u):$(id -g)" -v "$PWD:/work"` before the image name.
+Replace `latest` with the full GitHub release tag to pin a version. The image includes the compiler, its standard library and license notices. For Bazel, examples and skills, [install the release](#install-a-release). The container runs as a non-root user in `/work`. To work with local files, add `--user "$(id -u):$(id -g)" -v "$PWD:/work"` before the image name.
 
 ### Hello World with Docker
 
-Use Bash, curl, tar and Docker with Linux amd64 support and AVX2. Start in a writable directory. The image provides the compiler. The commands below download the matching source archive and extract only the standard library. No local compiler or Bazel installation is required.
+Start in an empty directory with Bash and Docker. The image targets Linux amd64 with AVX2. Pull it once, even if you cached the earlier compiler-only image. After that, compilation and execution work offline.
 
 ```bash
-set -e
-mkdir rattlex-hello
-cd rattlex-hello
-tag=v0.0.1
-curl -fLsS "https://github.com/chigwell/rattlex/archive/refs/tags/$tag.tar.gz" -o source.tar.gz
-tar -xzf source.tar.gz --strip-components=2 "rattlex-${tag#v}/rattlex/library"
+image=rattlex/rattlex:v0.0.1
+docker pull --platform linux/amd64 "$image"
 
 cat > hello.rt <<'EOF'
 fn main() {
@@ -110,21 +106,13 @@ fn main() {
 }
 EOF
 
-image=rattlex/rattlex:$tag
-docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -v "$PWD:/work" "$image" \
-  build --unproved --crate-name hello --output hello \
-  --library-crates core,os,access,heap,global,alloc,std \
-  core=library/core/src/lib.rt os=library/os/src/lib.rt,core \
-  access=library/access/src/lib.rt,core,os heap=library/heap/src/lib.rt,core,access,os \
-  global=library/global/src/lib.rt,core alloc=library/alloc/src/lib.rt,core,global \
-  std=library/std/src/lib.rt,core,access,alloc,global,heap,os hello=hello.rt,core,std
-
-docker run --rm --platform linux/amd64 -v "$PWD:/work:ro" --entrypoint /work/hello "$image"
+docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" -v "$PWD:/work" "$image" build hello.rt
+docker run --rm --platform linux/amd64 --network none -v "$PWD:/work:ro" --entrypoint /work/hello "$image"
 ```
 
-The first container writes the Linux executable to `./hello`. The second overrides the compiler entrypoint to run it and prints `Hello, world!`. Edit `hello.rt` and repeat the two Docker commands to rebuild and run it.
+The first `docker run` compiles `hello.rt` into `./hello` in one command. The second runs the executable and prints `Hello, world!`. Edit the file and repeat the two commands to try changes.
 
-The `--unproved` option skips proof checking for this example. The compiler's notice about unchecked proofs is expected. Use the [Bazel workflow](rattlex/README.md#getting-started) for verification.
+The Docker shortcut `build FILE.rt` links the bundled standard library and writes the executable next to the source, dropping the `.rt` suffix. It uses `--unproved`, so expect a notice about unchecked proofs. Other argument lists pass directly to the compiler. Use the [Bazel workflow](rattlex/README.md#getting-started) for verification.
 
 ### Migrating an existing project
 

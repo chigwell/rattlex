@@ -50,11 +50,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/builder/prepare_image.py
+      - name: Get the standard library at the verified compiler commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ steps.release.outputs.revision }}
+          path: release-source
+          persist-credentials: false
+          sparse-checkout: /rattlex/library/
+          sparse-checkout-cone-mode: false
       - name: Package and test the compiler without registry credentials
         shell: bash
         env:
           REVISION: ${{ steps.release.outputs.revision }}
         run: |
+          cp -R release-source/rattlex/library "$RUNNER_TEMP/compiler-image/library"
+          cp .github/builder/entrypoint.sh "$RUNNER_TEMP/compiler-image/"
           docker build --platform linux/amd64 --network none --provenance=false \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.version=$TAG" \
@@ -64,6 +74,13 @@ jobs:
           docker run --rm --platform linux/amd64 --network none --read-only --cap-drop ALL \
             --security-opt no-new-privileges "$IMAGE:$TAG" --help > "$RUNNER_TEMP/usage"
           grep '^usage: rattlex ' "$RUNNER_TEMP/usage"
+          demo=$(mktemp -d)
+          echo 'fn main() { println!("Hello, world!"); }' > "$demo/hello.rt"
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            -v "$demo:/work" "$IMAGE:$TAG" build hello.rt
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            -v "$demo:/work:ro" --entrypoint /work/hello "$IMAGE:$TAG" > "$RUNNER_TEMP/result"
+          grep -Fx 'Hello, world!' "$RUNNER_TEMP/result"
       - name: Push the version and update latest only for the current release
         shell: bash
         env:

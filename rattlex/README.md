@@ -26,7 +26,7 @@ Rattlex only supports x86-64 Linux. The language and standard library are [incom
 
 A verified program can still abort by running out of stack or heap, and the backend's theorem allows a stack overflow at any call. [The threat model](docs/THREAT_MODEL.md) enumerates the trusted base and lists known holes.
 
-For a first program without installing Bazel, try [Hello World with Docker](../README.md#hello-world-with-docker). This example compiles and runs a program without checking proofs.
+For a first program without installing Bazel, try [Hello World with Docker](../README.md#hello-world-with-docker). The image bundles the standard library and supports `build hello.rt` without checking proofs.
 
 ## Getting started
 
