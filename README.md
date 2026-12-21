@@ -107,7 +107,7 @@ fn main() {
 EOF
 
 docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" -v "$PWD:/work" "$image" build hello.rt
-docker run --rm --platform linux/amd64 --network none -v "$PWD:/work:ro" --entrypoint /work/hello "$image"
+docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" -v "$PWD:/work:ro" --entrypoint /work/hello "$image"
 ```
 
 The first `docker run` compiles `hello.rt` into `./hello` in one command. The second runs the executable and prints `Hello, world!`. Edit the file and repeat the two commands to try changes.
