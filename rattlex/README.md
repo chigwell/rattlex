@@ -26,6 +26,8 @@ Rattlex only supports x86-64 Linux. The language and standard library are [incom
 
 A verified program can still abort by running out of stack or heap, and the backend's theorem allows a stack overflow at any call. [The threat model](docs/THREAT_MODEL.md) enumerates the trusted base and lists known holes.
 
+For a first program without installing Bazel, try [Hello World with Docker](../README.md#hello-world-with-docker). This example compiles and runs a program without checking proofs.
+
 ## Getting started
 
 You will need x86-64 Linux with AVX2, 16 GiB of memory, about 10 GB of disk, network access, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`. [Install a tagged release](../README.md#install-a-release) for a prebuilt compiler or [build from an existing source tree](#building-from-source). Only a local bootstrap requires rustup and 32 GiB of memory. Once you have `build/rattlex`, run the following from this folder.

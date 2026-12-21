@@ -8,6 +8,8 @@ license: Apache-2.0
 
 AnTT is a proof checker: dependent types, Agda-like syntax, a cubical core. A proof is a term. There are no tactic scripts: `rw`, `simp`, `omega` and `grind` are terms that stand where a proof is expected. Lean and Agda habits give wrong text often, so read the tables below before writing. Paths here are relative to the `antt/` directory in the [chigwell/rattlex release tree](https://github.com/chigwell/rattlex#install-a-release) or development clone. The `--source-only` option is sufficient to get the AnTT sources. Replace `ANTT` in paths and project mounts with the path to that directory. Build the checker there with `cargo build --release -p antt`.
 
+For a [Rattlex Hello World with Docker](https://github.com/chigwell/rattlex#hello-world-with-docker), follow the Rattlex skill. That example uses `--unproved` and skips AnTT proof checking. Keep using the AnTT checker for `.antt` files.
+
 ## Project and loop
 
 `antt-project.json`, beside a folder `src/` whose root module is `src/Lib.antt`:
