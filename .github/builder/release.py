@@ -168,6 +168,17 @@ def verify_archive(path, sha):
                 package.extractfile(commit).read() == (sha + "\n").encode(), "Wrong build commit.")
 
 
+def upload_missing_assets(release_id, existing, expected):
+    # Check every conflict before uploading any missing file.
+    for name, value in expected.items():
+        if name in existing:
+            require(existing[name]["digest"] == value and existing[name]["state"] == "uploaded",
+                    f"Conflicting asset {name}. No files overwritten.")
+    for name in expected:
+        if name not in existing:
+            upload(release_id, Path(name))
+
+
 def collect(release, manual):
     tag = release["tag_name"]
     sha = release["target_commitish"]
@@ -215,13 +226,7 @@ def collect(release, manual):
     else:
         require(MAC_ARCHIVE not in existing and MAC_CHECKSUM not in existing,
                 "Unexpected macOS assets on a Linux-only draft.")
-    for name, value in expected.items():
-        if name in existing:
-            require(existing[name]["digest"] == value and existing[name]["state"] == "uploaded",
-                    f"Conflicting asset {name}. No files overwritten.")
-    for name in expected:
-        if name not in existing:
-            upload(release["id"], Path(name))
+    upload_missing_assets(release["id"], existing, expected)
     assets = current()
     for name, value in expected.items():
         require(assets[name]["state"] == "uploaded" and assets[name]["digest"] == value,
