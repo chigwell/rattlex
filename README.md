@@ -108,6 +108,6 @@ The frontend that translates source to MIR is trusted. Rattlex has not been secu
 
 Rattlex is an independently maintained fork of Anthropic’s Rattle. See the [acknowledgments](ACKNOWLEDGMENTS.md).
 
-Copyright 2026 Anthropic PBC
+The original upstream code is Copyright 2026 Anthropic PBC. Rattlex modifications and additions are Copyright 2026 Eugene Evstafev.
 
-The code is under the [Apache License 2.0](LICENSE), except where a folder's `NOTICE` or license file says otherwise. [`NOTICE`](NOTICE) lists the notices for the work of others.
+The upstream code and the Rattlex modifications and additions are available under the [Apache License 2.0](LICENSE), except where a folder's `NOTICE` or license file says otherwise. [`NOTICE`](NOTICE) lists the notices for the work of others.
