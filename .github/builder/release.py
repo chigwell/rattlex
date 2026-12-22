@@ -53,6 +53,12 @@ def listing(path):
     return [entry for page in json.loads(pages) for entry in page]
 
 
+def increment_version(major, minor, patch):
+    if patch >= 99:
+        return f"v{major}.{minor + 1}.0"
+    return f"v{major}.{minor}.{patch + 1}"
+
+
 def next_tag(tags, sha):
     versions = []
     for tag in tags:
@@ -63,8 +69,7 @@ def next_tag(tags, sha):
             versions.append(tuple(map(int, match.groups())))
     if not versions:
         return INITIAL
-    major, minor, patch = max(versions)
-    return f"v{major}.{minor + 1}.0" if patch >= 99 else f"v{major}.{minor}.{patch + 1}"
+    return increment_version(*max(versions))
 
 
 def reusable_draft(releases, tag):
