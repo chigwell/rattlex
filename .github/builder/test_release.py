@@ -143,6 +143,11 @@ class Publication(unittest.TestCase):
                 member.size = len(content)
                 package.addfile(member, io.BytesIO(content))
 
+    def assert_publication_blocked(self, message):
+        with self.assertRaisesRegex(RuntimeError, message):
+            r.collect(self.draft, False)
+        self.assertFalse(self.published)
+
     def test_schedule_publishes_only_after_verification(self):
         r.collect(DRAFT, False)
         self.assertEqual(self.ssh.call_args_list[0].args, (f"status v0.0.1 {SHA}",))
@@ -162,13 +167,9 @@ class Publication(unittest.TestCase):
         mac = "c" * 64
         self.draft = dict(DRAFT, body=f"<!-- rattlex-build:42 macos-arm64:{mac} -->\r\n\r\nNotes")
         self.expected_assets.update((r.MAC_ARCHIVE, r.MAC_CHECKSUM))
-        with self.assertRaisesRegex(RuntimeError, "Attach"):
-            r.collect(self.draft, False)
-        self.assertFalse(self.published)
+        self.assert_publication_blocked("Attach")
         self.assets[r.MAC_ARCHIVE] = dict(name=r.MAC_ARCHIVE, state="uploaded", digest="wrong")
-        with self.assertRaisesRegex(RuntimeError, "Conflicting asset"):
-            r.collect(self.draft, False)
-        self.assertFalse(self.published)
+        self.assert_publication_blocked("Conflicting asset")
         self.assertEqual(set(self.assets), {r.MAC_ARCHIVE})
         self.assets[r.MAC_ARCHIVE]["digest"] = "sha256:" + mac
         r.collect(self.draft, False)
@@ -178,9 +179,7 @@ class Publication(unittest.TestCase):
 
     def test_unrequested_mac_asset_blocks_publication(self):
         self.assets[r.MAC_ARCHIVE] = dict(name=r.MAC_ARCHIVE, state="uploaded", digest="wrong")
-        with self.assertRaisesRegex(RuntimeError, "Unexpected macOS"):
-            r.collect(DRAFT, False)
-        self.assertFalse(self.published)
+        self.assert_publication_blocked("Unexpected macOS")
 
     def test_wrong_tag_commit_does_not_trigger_docker(self):
         def moved_tag(path, *args, **kwargs):
@@ -206,9 +205,7 @@ class Publication(unittest.TestCase):
 
     def test_refuse_overwrite(self):
         self.assets[r.ARCHIVE] = dict(name=r.ARCHIVE, digest="wrong")
-        with self.assertRaisesRegex(RuntimeError, "Conflicting asset"):
-            r.collect(DRAFT, False)
-        self.assertFalse(self.published)
+        self.assert_publication_blocked("Conflicting asset")
 
 
 if __name__ == "__main__":
