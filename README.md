@@ -6,7 +6,7 @@
 
 Rattlex is a Rust-like systems language with contracts and proofs written in [AnTT](antt/README.md). Its verified backends compile programs from the compiler’s intermediate representation (MIR) to x86-64 Linux executables.
 
-[Language guide](rattlex/docs/GUIDE.md) · [Releases](https://github.com/chigwell/rattlex/releases) · [Contributing](CONTRIBUTING.md) · [Website](http://rattle.beer/)
+[Language guide](rattlex/docs/GUIDE.md) · [Releases](https://github.com/chigwell/rattlex/releases) · [Contributing](CONTRIBUTING.md)
 
 ## Getting started
 
