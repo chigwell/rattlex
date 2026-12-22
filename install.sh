@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install a tagged chigwell/rattlex tree and its matching Linux compiler.
+# Install a tagged chigwell/rattlex tree and its native compiler.
 set -euo pipefail
 
 usage() {
@@ -23,10 +23,26 @@ if [[ -e $dest || -L $dest ]]; then
 fi
 
 if [[ $mode != --source-only ]]; then
-    if [[ $(uname -sm) != "Linux x86_64" ]] || ! grep -qw avx2 /proc/cpuinfo; then
-        echo "Rattlex requires x86-64 Linux with AVX2. Use --source-only to download." >&2
-        exit 1
-    fi
+    platform=$(uname -sm)
+    case $platform in
+        "Linux x86_64")
+            grep -qw avx2 /proc/cpuinfo || { echo "Linux requires AVX2." >&2; exit 1; }
+            archive=rattlex-linux-x86_64.tar.gz
+            sums=SHA256SUMS
+            ;;
+        "Darwin arm64")
+            if [[ $mode == --build ]]; then
+                echo "For a macOS source build, use macos/build.py in a Git checkout. See macos/README.md." >&2
+                exit 1
+            fi
+            archive=rattlex-macos-arm64.tar.gz
+            sums=SHA256SUMS-macos-arm64
+            ;;
+        *)
+            echo "Use x86-64 Linux with AVX2 or a native Apple Silicon terminal. For sources use --source-only." >&2
+            exit 1
+            ;;
+    esac
 fi
 if [[ $mode == --build ]]; then
     for tool in rustup cargo gcc bazel; do
@@ -35,8 +51,14 @@ if [[ $mode == --build ]]; then
 fi
 
 unset CDPATH
-tmp=$(mktemp -d)
-tmp=$(cd "$tmp" && pwd -P)
+if [[ $mode == --binary && $platform == "Darwin arm64" ]]; then
+    # Keep downloads and extraction on the chosen volume, even on an external disk.
+    parent=$(cd -- "$(dirname -- "$dest")" && pwd -P)
+    tmp=$(mktemp -d "$parent/.rattlex.XXXXXXXX")
+else
+    tmp=$(mktemp -d)
+    tmp=$(cd "$tmp" && pwd -P)
+fi
 trap 'rm -rf -- "$tmp"' EXIT
 download() {
     echo "Downloading $1"
@@ -55,6 +77,10 @@ if [[ $tag == latest ]]; then
     echo "Latest release: $tag"
 fi
 tool=rattlex
+if [[ $mode == --binary && $platform == "Darwin arm64" && $tag =~ ^v0\.0\.[012]$ ]]; then
+    echo "The first macOS ARM64 binary release is v0.0.3. Use --source-only for $tag." >&2
+    exit 1
+fi
 # The immutable first source archive predates the language rename.
 if [[ $tag == v0.0.0 ]]; then
     if [[ $mode == --binary ]]; then
@@ -64,21 +90,31 @@ if [[ $tag == v0.0.0 ]]; then
     tool=rattle
 fi
 if [[ $mode == --binary ]]; then
-    archive=rattlex-linux-x86_64.tar.gz
     release="$repo/releases/download/$tag"
-    if ! download "$release/SHA256SUMS" SHA256SUMS; then
-        echo "Cannot fetch the checksum for $tag. Check the release, retry later or use --build." >&2
+    if ! download "$release/$sums" "$sums"; then
+        echo "Cannot fetch $sums for $tag. Check the release for your platform or retry later." >&2
         exit 1
     fi
-    checksum=$(<"$tmp/SHA256SUMS")
-    if [[ ! $checksum =~ ^[0-9a-f]{64}\ \ rattlex-linux-x86_64\.tar\.gz$ ]]; then
+    checksum=$(<"$tmp/$sums")
+    hash='^([0-9a-f]{64})  '
+    if [[ ! $checksum =~ $hash || $checksum != "${BASH_REMATCH[1]}  $archive" ]]; then
         echo "Invalid checksum file." >&2
         exit 1
     fi
     download "$release/$archive" "$archive"
-    (cd "$tmp" && printf '%s\n' "$checksum" | sha256sum --check --strict -)
+    if [[ $platform == "Linux x86_64" ]]; then
+        (cd "$tmp" && printf '%s\n' "$checksum" | sha256sum --check --strict -)
+    else
+        (cd "$tmp" && printf '%s\n' "$checksum" | shasum -a 256 --check -)
+        tar -xOzf "$tmp/$archive" libantt_facade.dylib > "$tmp/libantt_facade.dylib"
+        test -s "$tmp/libantt_facade.dylib"
+        codesign --verify "$tmp/libantt_facade.dylib"
+    fi
     tar -xOzf "$tmp/$archive" rattlex > "$tmp/compiler"
     test -s "$tmp/compiler"
+    if [[ $platform == "Darwin arm64" ]]; then
+        codesign --verify "$tmp/compiler"
+    fi
 fi
 download "$repo/archive/refs/tags/$tag.tar.gz" source.tar.gz
 mkdir -- "$dest"
@@ -91,6 +127,11 @@ echo "Extracted chigwell/rattlex $tag in $PWD"
 if [[ $mode == --binary ]]; then
     mkdir -p rattlex/build
     install -m 755 "$tmp/compiler" rattlex/build/rattlex
+    if [[ $platform == "Darwin arm64" ]]; then
+        test -f macos/compile.py
+        install -m 755 "$tmp/libantt_facade.dylib" rattlex/build/libantt_facade.dylib
+        ln -s ../rattlex/build macos/bin
+    fi
 elif [[ $mode == --build ]]; then
     (cd antt && rustup target add x86_64-unknown-linux-musl)
     (cd "$tool" && ./bootstrap.sh)

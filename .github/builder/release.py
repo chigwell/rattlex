@@ -11,10 +11,13 @@ from pathlib import Path
 
 REPO = "chigwell/rattlex"
 VERSION = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
-REQUEST = re.compile(r"<!-- rattlex-build:([1-9][0-9]*) -->\r?\n")
-PAUSED = re.compile(r"<!-- rattlex-paused:([1-9][0-9]*) -->\r?\n")
+MARKER = r"([1-9][0-9]*)(?: macos-arm64:([0-9a-f]{64}))? -->\r?\n"
+REQUEST = re.compile(r"<!-- rattlex-build:" + MARKER)
+PAUSED = re.compile(r"<!-- rattlex-paused:" + MARKER)
 ARCHIVE = "rattlex-linux-x86_64.tar.gz"
 CHECKSUM = "SHA256SUMS"
+MAC_ARCHIVE = "rattlex-macos-arm64.tar.gz"
+MAC_CHECKSUM = "SHA256SUMS-macos-arm64"
 INITIAL = "v0.0.0"
 
 
@@ -91,10 +94,19 @@ def select_request(releases, manual):
         return None
     paused = reusable_draft(releases, tag)
     run = os.environ["GITHUB_RUN_ID"]
+    mac = os.environ.get("MACOS_SHA256", "")
+    require(not mac or re.fullmatch("[0-9a-f]{64}", mac), "Invalid macOS SHA-256.")
+    marker = f" macos-arm64:{mac}" if mac else ""
     notes = api("releases/generate-notes", "POST", tag_name=tag, target_commitish=sha)
+    intro = ""
+    if mac:
+        intro = (f"[Install Rattlex {tag}](https://github.com/{REPO}/blob/{tag}/README.md#install-a-release) "
+                 "on Linux x86-64 with AVX2 or macOS ARM64 (experimental). "
+                 "The macOS archive includes the compiler, its AnTT library and the original CI revision. "
+                 "ARM64 code generation and the Darwin runtime are outside the Linux verification theorem.\n\n")
     endpoint = f"releases/{paused['id']}" if paused else "releases"
     draft = api(endpoint, "PATCH" if paused else "POST", draft=True, tag_name=tag,
-                target_commitish=sha, name=tag, body=f"<!-- rattlex-build:{run} -->\n\n{notes['body']}")
+                target_commitish=sha, name=tag, body=f"<!-- rattlex-build:{run}{marker} -->\n\n{intro}{notes['body']}")
     require(draft["draft"] and draft["target_commitish"] == sha and draft["tag_name"] == tag,
             "GitHub did not pin the requested version and commit.")
     return draft
@@ -187,11 +199,23 @@ def collect(release, manual):
         return {a["name"]: a for a in fresh["assets"]}
 
     existing = current()
+    # The maintainer stages the checked Mac archive on this draft while Linux builds.
+    # Keep the Linux checksum single-entry for older installers and Docker.
+    mac = match.group(2)
+    if mac:
+        require(MAC_ARCHIVE in existing, "Attach the requested macOS archive before publication.")
+        Path(MAC_CHECKSUM).write_text(f"{mac}  {MAC_ARCHIVE}\n")
+        expected[MAC_ARCHIVE] = "sha256:" + mac
+        expected[MAC_CHECKSUM] = "sha256:" + digest(Path(MAC_CHECKSUM))
+    else:
+        require(MAC_ARCHIVE not in existing and MAC_CHECKSUM not in existing,
+                "Unexpected macOS assets on a Linux-only draft.")
     for name, value in expected.items():
         if name in existing:
             require(existing[name]["digest"] == value and existing[name]["state"] == "uploaded",
                     f"Conflicting asset {name}. No files overwritten.")
-        else:
+    for name in expected:
+        if name not in existing:
             upload(release["id"], Path(name))
     assets = current()
     for name, value in expected.items():
@@ -205,7 +229,7 @@ def collect(release, manual):
     require(not published["draft"] and not published["prerelease"] and published["tag_name"] == tag
             and published["published_at"], "GitHub did not publish the release.")
     require(api(f"git/ref/tags/{tag}")["object"]["sha"] == sha, "Unexpected tag commit.")
-    report(f"Verified [{tag}](https://github.com/{REPO}/releases/tag/{tag}) and both assets.")
+    report(f"Verified [{tag}](https://github.com/{REPO}/releases/tag/{tag}) and {len(expected)} assets.")
     set_output("published", tag)
 
 

@@ -82,6 +82,17 @@ class Selection(unittest.TestCase):
             api.assert_called_with("releases", "POST", draft=True, name="v0.0.1",
                                    target_commitish=SHA, tag_name="v0.0.1", body=DRAFT["body"])
 
+    def test_mac_request_pins_digest_before_starting(self):
+        with self.draft_dispatch() as api, patch.dict(os.environ, MACOS_SHA256="bad"):
+            with self.assertRaisesRegex(RuntimeError, "Invalid macOS"):
+                r.select_request([], True)
+            api.assert_not_called()
+            os.environ["MACOS_SHA256"] = "c" * 64
+            r.select_request([], True)
+            body = api.call_args.kwargs["body"]
+            self.assertEqual(r.REQUEST.match(body).groups(), ("42", "c" * 64))
+            self.assertIn("macOS ARM64", body)
+
 
 class Publication(unittest.TestCase):
     def setUp(self):
@@ -97,6 +108,8 @@ class Publication(unittest.TestCase):
         self.assets = {}
         self.published = False
         self.commit = SHA
+        self.draft = DRAFT
+        self.expected_assets = {r.ARCHIVE, r.CHECKSUM}
 
     def github(self, path, method="GET", **fields):
         if path.startswith("compare/"):
@@ -109,9 +122,9 @@ class Publication(unittest.TestCase):
             self.assertEqual(fields["tag_name"], DRAFT["tag_name"])
             self.assertEqual(fields["target_commitish"], SHA)
             self.assertEqual(fields["body"], "Notes")
-            self.assertEqual(set(self.assets), {r.ARCHIVE, r.CHECKSUM})
+            self.assertEqual(set(self.assets), self.expected_assets)
             self.published = True
-        return dict(DRAFT, assets=list(self.assets.values()), draft=not self.published,
+        return dict(self.draft, assets=list(self.assets.values()), draft=not self.published,
                     published_at="2026-12-01T12:00:00Z" if self.published else None)
 
     def upload(self, release_id, path):
@@ -144,6 +157,30 @@ class Publication(unittest.TestCase):
         self.ssh.assert_called_once_with(f"start v0.0.1 {SHA} 42")
         self.assertFalse(self.assets or self.published)
         self.assertEqual(self.outputs.read_text(), "building=v0.0.1\n")
+
+    def test_dual_release_requires_checked_mac_archive(self):
+        mac = "c" * 64
+        self.draft = dict(DRAFT, body=f"<!-- rattlex-build:42 macos-arm64:{mac} -->\r\n\r\nNotes")
+        self.expected_assets.update((r.MAC_ARCHIVE, r.MAC_CHECKSUM))
+        with self.assertRaisesRegex(RuntimeError, "Attach"):
+            r.collect(self.draft, False)
+        self.assertFalse(self.published)
+        self.assets[r.MAC_ARCHIVE] = dict(name=r.MAC_ARCHIVE, state="uploaded", digest="wrong")
+        with self.assertRaisesRegex(RuntimeError, "Conflicting asset"):
+            r.collect(self.draft, False)
+        self.assertFalse(self.published)
+        self.assertEqual(set(self.assets), {r.MAC_ARCHIVE})
+        self.assets[r.MAC_ARCHIVE]["digest"] = "sha256:" + mac
+        r.collect(self.draft, False)
+        self.assertTrue(self.published)
+        self.assertEqual(Path(r.MAC_CHECKSUM).read_text(), f"{mac}  {r.MAC_ARCHIVE}\n")
+        self.assertEqual(Path(r.CHECKSUM).read_text(), f"{r.digest(Path(r.ARCHIVE))}  {r.ARCHIVE}\n")
+
+    def test_unrequested_mac_asset_blocks_publication(self):
+        self.assets[r.MAC_ARCHIVE] = dict(name=r.MAC_ARCHIVE, state="uploaded", digest="wrong")
+        with self.assertRaisesRegex(RuntimeError, "Unexpected macOS"):
+            r.collect(DRAFT, False)
+        self.assertFalse(self.published)
 
     def test_wrong_tag_commit_does_not_trigger_docker(self):
         def moved_tag(path, *args, **kwargs):

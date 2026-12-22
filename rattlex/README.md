@@ -30,6 +30,10 @@ For a first program without installing Bazel, try [Hello World with Docker](../R
 
 ## Getting started
 
+On Apple Silicon, [install the macOS ARM64 release](../README.md#install-a-release)
+and [compile a native program](../README.md#hello-world-on-apple-silicon).
+The Bazel instructions below are for Linux.
+
 You will need x86-64 Linux with AVX2, 16 GiB of memory, about 10 GB of disk, network access, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`. [Install a tagged release](../README.md#install-a-release) for a prebuilt compiler or [build from an existing source tree](#building-from-source). Only a local bootstrap requires rustup and 32 GiB of memory. Once you have `build/rattlex`, run the following from this folder.
 
 ```sh

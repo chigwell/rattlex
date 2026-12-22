@@ -1,4 +1,4 @@
-# Linux release builder
+# Release builder
 
 Only a maintainer running [Release](../workflows/release.yml) on `main` can request a new version. Use **Actions → Release → Run workflow** or `gh workflow run release.yml --ref main`. Merges do not run this workflow.
 
@@ -10,6 +10,21 @@ Only a maintainer running [Release](../workflows/release.yml) on `main` can requ
 4. [Collect release builds](../workflows/compiler.yml) checks the pending draft. While the build is running, a 25-minute environment timer delays the next check without holding a runner or the release lock. The chain stops after publication, failure, a missing request or 88 delayed checks. An independent schedule at minutes 27 and 57 of each hour can also collect a finished build. Run the workflow manually with `checks=0` for one immediate check. It never creates drafts or starts builds.
 5. A hosted job verifies the archive's commit, uploads `rattlex-linux-x86_64.tar.gz` and `SHA256SUMS` to the draft by ID, checks both SHA-256 digests returned by GitHub and publishes the release. Only then does the new version become available through `latest`. The initial `v0.0.0` remains a source-only release.
 6. After verifying the published tag's commit, the controller dispatches [Publish compiler image](../workflows/docker.yml) on `main`. A separate runner [verifies the published assets](prepare_image.py) against the tag, their GitHub digests and the checksum. It [packages the compiler](Dockerfile) for Linux amd64, bundles the standard library from the verified commit and the [entrypoint](entrypoint.sh), tests `--help`, compiles and runs Hello World offline, then logs in to Docker Hub and pushes `rattlex/rattlex:vX.Y.Z`. It updates `latest` only for the current GitHub release and compares the two manifests.
+
+## Include a checked macOS ARM64 build
+
+1. Download the successful [Check Apple Silicon](../workflows/macos.yml) artifact.
+   Verify the CI archive digest against the job log. On the intended release
+   commit, run `python3 macos/package.py PATH/TO/rattlex-macos-arm64.tar.gz CI_SHA256 rattlex-macos-arm64.tar.gz`.
+   This keeps the verified binaries and original `REVISION`, rejects changed compiler
+   sources and adds the license notices. Test the packaged pair on Apple Silicon.
+2. Supply the **packaged** archive digest from that command as `macos_sha256`
+   when starting **Release** on the same commit. Leave the field empty for a Linux-only release.
+3. Check the draft’s tag, target SHA and request marker. Upload the packaged
+   `rattlex-macos-arm64.tar.gz` to that draft while the Linux bootstrap runs.
+   Leave the draft unpublished. The controller verifies its GitHub digest and
+   adds `SHA256SUMS-macos-arm64`. A missing or conflicting archive blocks publication.
+   Linux retains the single-entry `SHA256SUMS` for older installers and Docker.
 
 ## Operations
 

@@ -10,9 +10,9 @@ Rattlex is a Rust-like systems language with contracts and proofs written in [An
 
 ## Getting started
 
-On Apple Silicon, follow the [experimental native macOS build](macos/README.md).
-It checks contracts at the MIR level. The ARM64 backend and Darwin runtime
-are outside the x86-64 Linux verification theorem.
+[Install a prebuilt compiler](#install-a-release) on Linux x86-64 or Apple Silicon.
+For a first program, use [Docker on Linux](#hello-world-with-docker) or
+[run the native macOS example](#hello-world-on-apple-silicon).
 
 ### Hello World with Docker
 
@@ -36,7 +36,16 @@ This prints `Hello, world!`. Docker’s `build` shortcut skips proofs (`--unprov
 
 ### Install a release
 
-For local projects, run the [installer](install.sh) with Bash, curl, tar and GNU coreutils on x86-64 Linux with AVX2. Start in a directory without a `rattlex/` subdirectory.
+Run the [installer](install.sh) in a directory without a `rattlex/` subdirectory.
+Both platforms need Bash, curl and tar.
+
+- **Linux x86-64** requires AVX2 and GNU coreutils.
+- **macOS ARM64** requires an Apple Silicon Mac running macOS 15 or newer.
+  Use a native terminal (`uname -m` should print `arm64`). The installer uses
+  the system `shasum` and `codesign`. The example below needs Python 3.11+.
+  To use an external drive, pass a new directory there as the last argument,
+  for example `bash install-rattlex.sh v0.0.3 /Volumes/Elements/rattlex`.
+  Downloads and extraction use the destination volume.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/chigwell/rattlex/main/install.sh -o install-rattlex.sh &&
@@ -44,7 +53,27 @@ curl -fsSL https://raw.githubusercontent.com/chigwell/rattlex/main/install.sh -o
   ./rattlex/rattlex/build/rattlex --help
 ```
 
-Replace `latest` with a tag such as `v0.0.1` to pin the toolchain. Keep the full tree together. The Bazel module lives in the inner `rattlex/rattlex/` directory.
+Replace `latest` with `v0.0.3` to pin the first release with both binaries.
+The installer verifies the archive checksum and installs the compiler and
+matching source tree together. Keep that directory intact. On macOS the
+compiler loads `libantt_facade.dylib` from the same directory as the executable.
+The Linux Bazel module lives in the inner `rattlex/rattlex/` directory.
+
+### Hello World on Apple Silicon
+
+From the same directory, compile the bundled example and run it.
+
+```bash
+python3 rattlex/macos/compile.py --unproved rattlex/rattlex/tests/programs/hello/src/main.rt -o ./hello
+./hello
+```
+
+This prints `hello`. Choose a new output path on each run. The helper skips
+proofs. The [experimental macOS port](macos/README.md) can check contracts at
+the MIR level. The ARM64 backend and Darwin runtime are outside the x86-64
+Linux verification theorem. For a source build on Mac use the
+[Git checkout instructions](macos/README.md#build-and-run). The installer’s
+`--build` option and the Docker image target Linux x86-64.
 
 ## Manage dependencies with rpack
 

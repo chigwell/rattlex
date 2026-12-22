@@ -1,11 +1,14 @@
 # Rattlex on Apple Silicon (experimental)
 
-Build a native compiler and run a program on an arm64 Mac. The existing
-[Linux compiler and its bootstrap](../rattlex/README.md) stay independent.
-Use a trusted checkout. The build executes a third-party bootstrap compiler
-and programs produced by an experimental backend.
+On macOS 15 or newer, [install a prebuilt compiler](../README.md#install-a-release)
+from v0.0.3 and [run the example](../README.md#hello-world-on-apple-silicon).
+This path needs no Rust toolchain or bootstrap. From the installed tree,
+`macos/bin` links to `rattlex/build`. Keep the compiler and its dynamic library together.
 
 ## Build and run
+
+For a source build, use a trusted Git checkout. The build executes a third-party
+bootstrap compiler and programs produced by an experimental backend.
 
 Use Git, Python 3.11 or newer, Xcode Command Line Tools, and Rust via rustup
 with the [pinned AnTT toolchain](../antt/rust-toolchain.toml). Run from the
@@ -51,8 +54,8 @@ AnTT checks the sample against Rattlex MIR using the existing logic. The
 ARM64 emitter, Mach-O linker, ABI and Darwin runtime are outside the Linux
 backend theorem. Host-dependent behavior such as system calls needs separate
 testing. The port does not establish Linux-equivalent verification on macOS.
-The Linux installer, Bazel release process and Docker image still target
-Linux x86-64. See [NOTICE](NOTICE) for the upstream revision.
+The Bazel workflow and Docker image target Linux x86-64.
+See [NOTICE](NOTICE) for the upstream revision.
 
 [Check Apple Silicon](../.github/workflows/macos.yml) runs manually on the
 public repository's main branch. It uploads the checked pair with its Git

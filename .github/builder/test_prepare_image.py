@@ -39,7 +39,9 @@ class ImageTests(unittest.TestCase):
                 for p in (archive, sums)]
 
     def test_compiler_and_licenses_only(self):
-        image.unpack(self.root, self.context, SHA, self.package())
+        assets = self.package()
+        assets.append(dict(name="rattlex-macos-arm64.tar.gz", state="uploaded", digest="sha256:unused"))
+        image.unpack(self.root, self.context, SHA, assets)
         self.assertEqual({p.name for p in self.context.iterdir()},
                          {"rattlex", "COMMIT", "LICENSE", "NOTICE", "licenses"})
         self.assertEqual((self.context / "licenses/deps/NOTICE").read_bytes(), b"dependency")

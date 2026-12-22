@@ -2,6 +2,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      macos_sha256:
+        description: SHA-256 of the macOS ARM64 release archive to attach to the draft (empty for Linux only)
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -29,6 +34,7 @@ jobs:
         id: controller
         env:
           GH_TOKEN: ${{ github.token }}
+          MACOS_SHA256: ${{ inputs.macos_sha256 }}
           BUILDER_SSH_KEY: ${{ secrets.BUILDER_SSH_KEY }}
           BUILDER_KNOWN_HOSTS: ${{ secrets.BUILDER_KNOWN_HOSTS }}
         run: python3 .github/builder/release.py
