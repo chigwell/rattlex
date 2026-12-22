@@ -69,3 +69,18 @@ pub fn others() -> (bool, char)
 {
     (IS_ON, LETTER)
 }
+
+macro_rules! check_bounds {
+    ($($name:ident: $T:ident),*) => {$(
+        pub fn $name() -> bool
+            ensures { result ≡ true }
+        {
+            $T::min_value() == $T::MIN && $T::max_value() == $T::MAX
+        }
+    )*};
+}
+
+check_bounds! {
+    bounds_u8: u8, bounds_u16: u16, bounds_u32: u32, bounds_u64: u64, bounds_u128: u128, bounds_usize: usize,
+    bounds_i8: i8, bounds_i16: i16, bounds_i32: i32, bounds_i64: i64, bounds_i128: i128, bounds_isize: isize
+}

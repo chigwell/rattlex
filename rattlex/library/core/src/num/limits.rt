@@ -3,6 +3,8 @@
 
 //! The least and greatest numbers.
 
+use super::unsigned::each_unsigned;
+
 impl u8 {
     pub const MIN: u8 = 0;
     pub const MAX: u8 = 0xff;
@@ -64,22 +66,42 @@ impl isize {
 }
 
 macro_rules! functions {
-    ($($T:ident)*) => {$(
+    ($($T:ident, $Signed:ident, $at:path, $least:literal, $width:expr, $half:expr;)*) => {$(
         impl $T {
             #[inline]
-            pub const fn min_value() -> $T {
+            pub const fn min_value() -> $T
+                ensures { result ≡ 0 }
+            {
                 $T::MIN
             }
 
             #[inline]
-            pub const fn max_value() -> $T {
+            pub const fn max_value() -> $T
+                ensures { $at usize_bits λ bits. result ≡ 2 ^ bits - 1 }
+            {
                 $T::MAX
+            }
+        }
+
+        impl $Signed {
+            #[inline]
+            pub const fn min_value() -> $Signed
+                ensures { $at usize_bits λ bits. result ≡ specs.int.least bits }
+            {
+                $Signed::MIN
+            }
+
+            #[inline]
+            pub const fn max_value() -> $Signed
+                ensures { $at usize_bits λ bits. result ≡ specs.int.greatest bits }
+            {
+                $Signed::MAX
             }
         }
     )*};
 }
 
-functions!(u8 u16 u32 u64 u128 usize i8 i16 i32 i64 i128 isize);
+each_unsigned!(functions);
 
 /// As in `core::u8::MAX`.
 pub(crate) mod modules {
