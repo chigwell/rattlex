@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Callers that rely on the value of a `mul_add` that gives a number.
+//! Callers that rely on the contracts of `mul_add` and the float classification tests.
 
 #![total]
 
@@ -17,4 +17,29 @@ pub fn fused_narrow(x: f32, factor: f32, term: f32) -> f32
     ensures { result ≡ specs.mul_add specs.binary32 x factor term }
 {
     x.mul_add(factor, term)
+}
+
+macro_rules! check_classes {
+    ($($name:ident: $value:expr => ($normal:ident, $subnormal:ident)),*) => {$(
+        pub fn $name() -> (bool, bool)
+            ensures { result ≡ ( $normal, $subnormal ) }
+        {
+            let x = $value;
+            (x.is_normal(), x.is_subnormal())
+        }
+    )*};
+}
+
+// The largest subnormal is one bit pattern below the smallest positive normal.
+check_classes! {
+    normal_f32: f32::MIN_POSITIVE => (true, false),
+    subnormal_f32: f32::from_bits(0x007f_ffff) => (false, true),
+    zero_f32: -0.0f32 => (false, false),
+    infinite_f32: f32::INFINITY => (false, false),
+    nan_f32: f32::NAN => (false, false),
+    normal_f64: f64::MIN_POSITIVE => (true, false),
+    subnormal_f64: f64::from_bits(0x000f_ffff_ffff_ffff) => (false, true),
+    zero_f64: -0.0f64 => (false, false),
+    infinite_f64: f64::NEG_INFINITY => (false, false),
+    nan_f64: f64::NAN => (false, false)
 }
