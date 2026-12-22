@@ -35,7 +35,7 @@ def unpack(directory, context, sha, assets):
         package.extractall(context, filter="data")
 
 
-def prepare(tag, context):
+def resolve_release(tag):
     require(VERSION.fullmatch(tag), "Expected a version tag such as v0.0.1.")
     release = api(f"releases/tags/{tag}")
     require(release["tag_name"] == tag and not release["draft"] and not release["prerelease"]
@@ -44,6 +44,11 @@ def prepare(tag, context):
     sha = ref["sha"]
     require(ref["type"] == "commit" and re.fullmatch("[0-9a-f]{40}", sha)
             and release["target_commitish"] == sha, "Release and tag commits differ.")
+    return release, sha
+
+
+def prepare(tag, context):
+    release, sha = resolve_release(tag)
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["gh", "release", "download", tag, "--repo", REPO, "--dir", tmp,
                         "--pattern", ARCHIVE, "--pattern", CHECKSUM], check=True)
