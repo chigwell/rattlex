@@ -28,4 +28,10 @@ error: a contract can't be passed to a macro
 31 |     discards! { fn f(x: [u8; { 1 }]) spec { specs.f_spec } {} }
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-found 5 errors
+error: could not read the file for `include_bytes!`. Use a literal path inside the folder of the crate's root
+  --> early_macros.rt:35:13
+   |
+35 |     let _ = include_bytes!("missing.bin");
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+found 6 errors

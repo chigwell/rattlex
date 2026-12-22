@@ -27,6 +27,8 @@ rattlex_binary(
 
 The rule's name is the crate's, so it has to be an identifier, and not a keyword. The crate's root is `src/main.rt` or `src/lib.rt`. By default, every rule in a Bazel package takes that package's `src/`, `specs/` and `proofs/`, so give a library with proofs and its binary a folder each.
 
+`include_bytes!("data.bin")` reads a file at compile time and expands to a byte string literal with exactly those bytes. `include_str!("message.txt")` reads a UTF-8 file and expands to a string literal. Both take a string literal path relative to the file containing the call. The path must stay within the folder containing the crate's root. The compiler reads the files before expanding macros, so you can't build the path with `concat!`.
+
 A crate may be in a Bazel module of your own, as [this one](../tests/outside) is. Copy `.bazelversion` there, and write our labels as `@rattlex//library/std`, and our flags as `--@rattlex//bazel:max_type_depth`. A crate is visible to every package unless its rule says otherwise, but a `rattlex_logic` needs a `visibility` for that. Each module checks the logic and the library's proofs again.
 
 A crate's name is its target's, up to the first dot. So a second rule for the same proved source, such as one with `o3 = True`, needs a name like `NAME.o3`. With `whole_program = True` as well, O3 optimizes all of a program's crates as one, which can make it faster.
@@ -517,7 +519,7 @@ The READMEs of [`core`](../library/core/README.md) and [`std`](../library/std/RE
 
 ## What is missing
 
-- **Some of the language.** There is no `static mut`, `union`, `repr(packed)`, `repr(C)` or 128-bit `repr` on an enum, `asm!`, `core::arch` or `include_bytes!`, and no procedural macros or build scripts. For Bazel dependencies, see [rpack](https://github.com/chigwell/rpack). `GlobalAlloc`, `read_volatile`, `#[link]`, `extern "system"` and statics in `extern` blocks are refused too.
+- **Some of the language.** There is no `static mut`, `union`, `repr(packed)`, `repr(C)` or 128-bit `repr` on an enum, `asm!` or `core::arch`, and no procedural macros or build scripts. For Bazel dependencies, see [rpack](https://github.com/chigwell/rpack). `GlobalAlloc`, `read_volatile`, `#[link]`, `extern "system"` and statics in `extern` blocks are refused too.
 - **A full standard library.** It has most of the usual types, but lacks their rarer methods, and can't start a process. `Vec` and `Box` take an allocator, but `String`, the maps, `VecDeque`, `Rc` and `Arc` don't. `os::linux` has only some system calls, and not `mmap`, `mprotect`, `sigaltstack` or `io_uring`.
 - **Contracts for most of that library.** It is proved safe, but for a few modules that its READMEs name. Nothing yet says what some iterators yield, or what the collections' rarer methods do. So you can't prove a claim that depends on those.
 - **Proofs of foreign code.** A program that calls [a foreign function](../compiler/backend/abi/ffi/README.md#with-a-verdict) takes its contract as an axiom, and no theorem covers its executable. One that foreign code calls needs `proved = False`.

@@ -880,6 +880,14 @@ step contracts
 echo 'after' > "$work/note.txt"
 refused "note.txt has changed"
 
+printf '\000\377' > "$work/data.bin"
+echo 'macro_rules! include_bytes { ($path:literal) => { builtin # include_bytes }; }
+macro_rules! data { () => { include_bytes!("data.bin") }; }
+fn main() {}' > "$work/main.rt"
+step contracts
+printf '\000\200' > "$work/data.bin"
+refused "data.bin has changed"
+
 echo 'mod outer; fn main() {}' > "$work/main.rt"
 echo '#[path = "named.in"] mod inner;' > "$work/outer.rs"
 echo '// before' > "$work/named.in"

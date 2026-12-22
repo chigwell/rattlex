@@ -30,3 +30,7 @@ fn nor_a_mark() {
 fn nor_a_clause_after_braces() {
     discards! { fn f(x: [u8; { 1 }]) spec { specs.f_spec } {} }
 }
+
+fn an_included_file_must_exist() {
+    let _ = include_bytes!("missing.bin");
+}

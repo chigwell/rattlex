@@ -265,6 +265,7 @@ Pinning is part of the language, so futures are polled through `&pin mut` refere
 
 ### Other features
 
+- **Embed files at compile time** with `include_bytes!("data.bin")` for arbitrary bytes or `include_str!("message.txt")` for UTF-8 text. Both take a [literal path relative to the source file](REFERENCE.md#a-crate).
 - **Trait laws**: A handwritten `PartialEq` or `Ord` impl has to prove that it's lawful, for example that its order is transitive. Its specification goes in `specs/Impls.antt` and its proofs go in `proofs/Impls.antt`.
 - **Named impls**: A type can implement a trait in more than one way, since any crate can add [a named impl](../tests/programs/orders/README.md) such as `impl Ord for Point as ByX`.
 - **Closure contracts**: Closures have contracts too, so calling an `F: Fn(u8)` means proving its `requires`. Add an `F: Unconditional` bound to only accept closures that can always be called.
@@ -276,7 +277,7 @@ See the READMEs for [`core`](../library/core/README.md) and [`std`](../library/s
 
 ## What is missing
 
-- **Language features**: There is no `static mut`, `union`, `repr(packed)`, `repr(C)` on enums, `asm!`, `core::arch` or `include_bytes!`. We also don't have procedural macros or build scripts. For Bazel dependencies, use [rpack](https://github.com/chigwell/rpack).
+- **Language features**: There is no `static mut`, `union`, `repr(packed)`, `repr(C)` on enums, `asm!` or `core::arch`. We also don't have procedural macros or build scripts. For Bazel dependencies, use [rpack](https://github.com/chigwell/rpack).
 - **A full standard library**: The library has most of the usual types, but it lacks their rarer methods and can't start a process. `os::linux` only has some system calls, and it doesn't have `mmap` or `io_uring`.
 - **Library contracts**: All but a few modules of the library are proven safe, but most of it doesn't have functional contracts yet. For example, you can't prove anything that depends on what some iterators yield.
 - **Verified FFI**: Calling [a foreign function](../compiler/backend/abi/ffi/README.md#with-a-verdict) takes its contract as an axiom, and no theorem covers the resulting executable. A program that foreign code calls into needs `proved = False`.
