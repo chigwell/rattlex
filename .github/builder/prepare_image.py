@@ -9,15 +9,19 @@ from pathlib import Path, PurePosixPath
 from release import ARCHIVE, CHECKSUM, REPO, VERSION, api, digest, require, verify_archive
 
 
-def unpack(directory, context, sha, assets):
-    archive = directory / ARCHIVE
-    checksum = directory / CHECKSUM
+def verify_checksums(archive, checksum, assets):
     uploaded = {a["name"]: a["digest"] for a in assets if a["state"] == "uploaded"}
     for path in (archive, checksum):
         require(uploaded.get(path.name) == "sha256:" + digest(path),
                 f"GitHub digest mismatch for {path.name}.")
     require(checksum.read_bytes() == f"{digest(archive)}  {ARCHIVE}\n".encode(),
             "Unexpected SHA256SUMS.")
+
+
+def unpack(directory, context, sha, assets):
+    archive = directory / ARCHIVE
+    checksum = directory / CHECKSUM
+    verify_checksums(archive, checksum, assets)
     verify_archive(archive, sha)
     required = {"rattlex", "COMMIT", "LICENSE", "NOTICE"}
     seen = set()
