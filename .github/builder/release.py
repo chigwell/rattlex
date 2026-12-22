@@ -64,6 +64,18 @@ def next_tag(tags, sha):
     return f"v{major}.{minor + 1}.0" if patch >= 99 else f"v{major}.{minor}.{patch + 1}"
 
 
+def reusable_draft(releases, tag):
+    # Only an explicitly paused, empty workflow draft can be retargeted.
+    reserved = [r for r in releases if r["tag_name"] == tag]
+    if not reserved:
+        return None
+    old = reserved[0]
+    require(len(reserved) == 1 and old["draft"] and not old["prerelease"]
+            and old["author"]["login"] == "github-actions[bot]" and not old["assets"]
+            and PAUSED.match(old["body"] or ""), f"{tag} is already reserved.")
+    return old
+
+
 def select_request(releases, manual):
     drafts = [r for r in releases if r["draft"] and REQUEST.match(r["body"] or "")]
     require(len(drafts) <= 1, "Multiple build drafts need review.")
@@ -77,18 +89,11 @@ def select_request(releases, manual):
     if tag is None:
         report(f"{sha} already has a version. Nothing to release.")
         return None
-    # An explicitly paused, empty workflow draft can be retargeted only by a
-    # fresh manual request. Never change an active build or a maintainer draft.
-    reserved = [r for r in releases if r["tag_name"] == tag]
-    if reserved:
-        old = reserved[0]
-        require(len(reserved) == 1 and old["draft"] and not old["prerelease"]
-                and old["author"]["login"] == "github-actions[bot]" and not old["assets"]
-                and PAUSED.match(old["body"] or ""), f"{tag} is already reserved.")
+    paused = reusable_draft(releases, tag)
     run = os.environ["GITHUB_RUN_ID"]
     notes = api("releases/generate-notes", "POST", tag_name=tag, target_commitish=sha)
-    endpoint = f"releases/{reserved[0]['id']}" if reserved else "releases"
-    draft = api(endpoint, "PATCH" if reserved else "POST", draft=True, tag_name=tag,
+    endpoint = f"releases/{paused['id']}" if paused else "releases"
+    draft = api(endpoint, "PATCH" if paused else "POST", draft=True, tag_name=tag,
                 target_commitish=sha, name=tag, body=f"<!-- rattlex-build:{run} -->\n\n{notes['body']}")
     require(draft["draft"] and draft["target_commitish"] == sha and draft["tag_name"] == tag,
             "GitHub did not pin the requested version and commit.")

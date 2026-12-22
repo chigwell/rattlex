@@ -60,9 +60,13 @@ class Selection(unittest.TestCase):
             self.assertIsNone(r.select_request([paused], False))
             api.assert_not_called()
             for unsafe in (dict(paused, assets=[{}]), dict(paused, author={"login": "owner"}),
-                           dict(paused, draft=False), dict(paused, body="Unrelated draft")):
+                           dict(paused, draft=False), dict(paused, prerelease=True),
+                           dict(paused, body="Unrelated draft")):
                 with self.assertRaises(RuntimeError):
                     r.select_request([unsafe], True)
+            with self.assertRaisesRegex(RuntimeError, "already reserved"):
+                r.select_request([paused, dict(paused, id=2)], True)
+            api.assert_not_called()
             self.assertEqual(r.select_request([paused], True), DRAFT)
             api.assert_called_with("releases/1", "PATCH", draft=True, name="v0.0.1",
                                    target_commitish=SHA, tag_name="v0.0.1", body=DRAFT["body"])
