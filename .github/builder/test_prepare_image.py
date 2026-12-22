@@ -64,14 +64,21 @@ class ImageTests(unittest.TestCase):
                 image.prepare(TAG, self.context)
         download.assert_not_called()
 
-    def test_wrong_digest_checksum_or_commit(self):
-        for changes in [{"commit": "c" * 40}, {"checksum": "bad"}, {}]:
-            assets = self.package(**changes)
-            if not changes:
-                assets[0]["digest"] = "wrong"
-            with self.assertRaises(RuntimeError):
-                image.unpack(self.root, self.context, SHA, assets)
-            self.assertFalse(self.context.exists())
+    def assert_unpack_rejected(self, assets):
+        with self.assertRaises(RuntimeError):
+            image.unpack(self.root, self.context, SHA, assets)
+        self.assertFalse(self.context.exists())
+
+    def test_wrong_commit(self):
+        self.assert_unpack_rejected(self.package(commit="c" * 40))
+
+    def test_wrong_checksum(self):
+        self.assert_unpack_rejected(self.package(checksum="bad"))
+
+    def test_wrong_archive_digest(self):
+        assets = self.package()
+        assets[0]["digest"] = "wrong"
+        self.assert_unpack_rejected(assets)
 
     def test_unsafe_or_duplicate_members_never_extracted(self):
         link = tarfile.TarInfo("licenses/link")
@@ -79,9 +86,7 @@ class ImageTests(unittest.TestCase):
         link.linkname = "/etc/passwd"
         for member in [link, tarfile.TarInfo("licenses/../../escape"),
                        tarfile.TarInfo("LICENSE"), tarfile.TarInfo("Dockerfile")]:
-            with self.assertRaises(RuntimeError):
-                image.unpack(self.root, self.context, SHA, self.package(member))
-            self.assertFalse(self.context.exists())
+            self.assert_unpack_rejected(self.package(member))
 
 
 if __name__ == "__main__":
