@@ -231,6 +231,14 @@ rebuild 52
 printf 6 > digit
 rebuild 54
 
+# Byte strings preserve non-UTF-8 data, NUL, quoting and line endings across edits.
+printf '\000\377"\\\r\n' > data.bin
+program 'fn main() -> u8 { if include_bytes!("data.bin") == b"\0\xff\"\\\r\n" { 55 } else { 56 } }' 55
+printf '\000\200"\\\r\n' > data.bin
+rebuild 56
+program 'fn main() -> u8 { include_str!("data.bin").as_bytes()[0] }' none
+grep -q 'needs a UTF-8 file' fresh.errors
+
 # The executable is running, or has become a link to a file, which stays as it was.
 echo '#![dialect(Rust)] use core::hint::black_box; fn main() -> u8 { while black_box(true) {} 60 }' > app.rt
 echo >&"${COPROC[1]}"

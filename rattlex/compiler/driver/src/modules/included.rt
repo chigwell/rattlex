@@ -4,7 +4,6 @@
 //! The files that a source includes. They are read with it, before any macro is expanded.
 
 use super::paths::{folder_of, within};
-use super::read_source;
 use files::Files;
 use resolve::Surroundings;
 use syntax::TokenKind::{OpenBrace, OpenBracket, OpenParen};
@@ -15,13 +14,15 @@ use syntax::{escapes, token_after};
 pub(super) fn surroundings<F: Files>(files: &F, top: &str, path: &str, text: &str) -> Surroundings {
     let (mut included, mut included_paths, mut rest) = (Vec::new(), Vec::new(), text);
     while let Some((before, after)) = rest.split_once('!') {
-        if before.trim_end().ends_with("include_str")
+        let name = before.trim_end();
+        if (name.ends_with("include_str") || name.ends_with("include_bytes"))
             && let Some(written) = literal_argument(after)
             && let Some(full) = within(top, folder_of(path), written.as_str())
-            && let Ok(source) = &read_source(files, full.as_str())
+            && let Ok(bytes) = files.read(full.as_str())
+            && bytes.len() <= limits::MAX_FILE_BYTES as usize
         {
-            included.push((written.clone(), String::from(source.as_str())));
-            included_paths.push(full.clone());
+            included.push((written, bytes));
+            included_paths.push(full);
         }
         rest = after;
     }
