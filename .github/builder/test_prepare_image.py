@@ -55,12 +55,14 @@ class ImageTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "published stable"):
                     image.prepare(TAG, self.context)
 
-    def test_mismatched_release_ref(self):
+    @patch.object(image.subprocess, "run")
+    def test_mismatched_release_ref(self, download):
         release = dict(tag_name=TAG, draft=False, prerelease=False, published_at="today",
                        target_commitish="b" * 40)
         with patch.object(image, "api", side_effect=[release, {"object": {"sha": SHA, "type": "commit"}}]):
             with self.assertRaisesRegex(RuntimeError, "commits differ"):
                 image.prepare(TAG, self.context)
+        download.assert_not_called()
 
     def test_wrong_digest_checksum_or_commit(self):
         for changes in [{"commit": "c" * 40}, {"checksum": "bad"}, {}]:
