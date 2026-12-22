@@ -1,0 +1,20 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- Adapted for Rattlex from xymoxy/rattle's proved_demo.
+
+from RattlexGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattlex.proved_demo.crate.needs as needs
+
+pub add_checked-overflow_add-result {𝓁} : needs.add_checked-overflow_add-result-goal {𝓁}
+add_checked-overflow_add-result known = grind_qf
+
+pub add_checked-returns {𝓁} : needs.add_checked-returns-goal {𝓁}
+add_checked-returns known = grind_qf
+
+pub main-add_checked-requires {𝓁} : needs.main-add_checked-requires-goal {𝓁}
+main-add_checked-requires known = grind_qf
+
+pub main-returns {𝓁} : needs.main-returns-goal {𝓁}
+main-returns known = grind_qf

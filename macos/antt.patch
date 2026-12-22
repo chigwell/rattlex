@@ -1,0 +1,493 @@
+diff --git a/antt/Cargo.lock b/antt/Cargo.lock
+index ea385ff15..de341f74d 100644
+--- a/antt/Cargo.lock
++++ b/antt/Cargo.lock
+@@ -139,6 +139,9 @@ version = "0.0.0"
+ [[package]]
+ name = "antt-meter"
+ version = "0.0.0"
++dependencies = [
++ "antt-process-sys",
++]
+
+ [[package]]
+ name = "antt-native"
+@@ -344,27 +347,27 @@ dependencies = [
+
+ [[package]]
+ name = "serde"
+-version = "1.0.229"
++version = "1.0.230"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
++checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
+ dependencies = [
+  "serde_core",
+ ]
+
+ [[package]]
+ name = "serde_core"
+-version = "1.0.229"
++version = "1.0.230"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
++checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
+ dependencies = [
+  "serde_derive",
+ ]
+
+ [[package]]
+ name = "serde_derive"
+-version = "1.0.229"
++version = "1.0.230"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
++checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+@@ -373,9 +376,9 @@ dependencies = [
+
+ [[package]]
+ name = "serde_json"
+-version = "1.0.151"
++version = "1.0.157"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
++checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
+ dependencies = [
+  "itoa",
+  "memchr",
+diff --git a/antt/crates/antt-cli/src/lib.rs b/antt/crates/antt-cli/src/lib.rs
+index 0d3621cc1..4fccc18b8 100644
+--- a/antt/crates/antt-cli/src/lib.rs
++++ b/antt/crates/antt-cli/src/lib.rs
+@@ -162,7 +162,7 @@ fn usage_text(registry: NativeRegistry) -> String {
+          a step is a term node evaluated, a definition unfolded, a rule applied, a comparison taken up, a value node read back, or a node or binder that the elaborator takes up or its substitution visits,\n\
+          and a task that goes past either limit is refused with [ResourceLimit] (but a declaration whose fault antt had found, and was putting into words when the limit came, is refused with that fault's kind). Each step of the limit also allows 32 parts of very large terms (arguments on one head, dimensions or faces of one extension type, definitions of one chain in which each unfolds to the next, fields or parameters of one record or data type, levels of one reference, entries of one context beneath which something is left to be filled in) to be copied or read again, work that steps do not count; a task past that is refused the same way, and --step-limit raises both. In an item's check, values past the first 512 MiB count as steps too. SIZE is a whole number with its unit, MiB or GiB: 16GiB, 512MiB. N threads (-j N) can hold N tasks' values at once. The cache stays on under both:\n\
+          a cached module states the two limits it was checked under, and the room of the term arena (--arena-nodes), and a run uses it when it has that step limit and at least that memory and room (that very memory, if the module's check met it): so the first run under another step limit checks again all that it imports. When one of the two limits is not the default, `antt check` says so on its summary line and `antt report` under \"trust\"; a rejected core file, a file that does not parse or is no module of its library, `nf`, `type` and `print` do not\n\
+-         --process-memory SIZE (every command takes it): the most memory that the process may hold, all told (default: nine tenths of the machine's memory, or of the container's). antt looks at least once a second, and every 10 ms near SIZE. Past SIZE it says so in one line and ends at once with exit status 3: no verdict, no report, nothing more saved. SIZE limits the whole run, not any one declaration, so the cache does not record it: a run over the cache holds less, and can pass where --no-cache is stopped. On Linux only\n\
++         --process-memory SIZE (every command takes it): the most memory that the process may hold, all told (default: nine tenths of the machine's memory, or of the container's). antt looks at least once a second, and every 10 ms near SIZE. Past SIZE it says so in one line and ends at once with exit status 3: no verdict, no report, nothing more saved. SIZE limits the whole run, not any one declaration, so the cache does not record it: a run over the cache holds less, and can pass where --no-cache is stopped. On Linux and macOS only. Linux counts all resident memory. macOS counts the footprint, which leaves out unchanged pages of files, and includes what was compressed or swapped out\n\
+          -j N: up to N threads at work (default: the CPUs available, at most 8). They share the kernel's check of a core file's items (.core.antt); `antt check DIR` also reads cached files ahead on as many. What is said here of `antt check DIR` holds of `antt report DIR`.\n\
+          From -j 2 on `antt check DIR` also elaborates up to N modules of the project side by side, on threads; `antt check FILE`, nf, type and print do the same with the modules that FILE's imports reach. Each thread has --memory-limit to itself for a task, and up to as much again for each tactic's call that runs inside it. When some of the N are idle, they check the bodies of a long file's abstract definitions.\n\
+          Verdicts and printed lines do not depend on N, except times, `antt report DIR`'s \"arena\", --timings' last line, the counts of what was opened of the cache, and a run in which the term arena fills (it takes an arena far below the default): that can end with another exit status than at -j 1, at another module and with other lines, and -j N can be refused where -j 1 passes (docs/parallelism.md, \"The exceptions\"). (docs/parallelism.md, \"Known edges\", lists three rarer differences, each met only at a memory or stack limit or where a folder of the cache cannot be written.)\n\
+@@ -334,7 +334,7 @@ const FLAGS: [(&str, &str); 25] = [
+     ),
+     (
+         "--process-memory",
+-        "the most memory that the whole run may hold; past it antt says so in one line and ends with exit status 3 (Linux only)",
++        "the most memory that the whole run may hold; past it antt says so in one line and ends with exit status 3 (Linux and macOS only)",
+     ),
+ ];
+
+diff --git a/antt/crates/antt-core/src/lib.rs b/antt/crates/antt-core/src/lib.rs
+index 6094230de..c17ca0db9 100644
+--- a/antt/crates/antt-core/src/lib.rs
++++ b/antt/crates/antt-core/src/lib.rs
+@@ -240,8 +240,8 @@ fn begin(asked: &Asked, stack: StackBudget, kernel: &str, more: More) -> Result<
+         let set = NativeRegistry::new(antt_native::ALL).select(natives);
+         g = g.with_natives(set.map_err(|e| (2, in_words(&e).to_string()))?);
+     }
+-    if kernel == "proved" && !cfg!(target_os = "linux") {
+-        let why = "the proved kernel runs on Linux alone; use --kernel new";
++    if kernel == "proved" && !(cfg!(target_os = "linux") || cfg!(target_os = "macos")) {
++        let why = "the proved kernel runs on Linux and macOS alone; use --kernel new";
+         return Err((2, why.into()));
+     }
+     // (the kernels bind operations by their numbers)
+diff --git a/antt/crates/antt-elab/src/artifact.rs b/antt/crates/antt-elab/src/artifact.rs
+index 49c11bc7a..0bc15c200 100644
+--- a/antt/crates/antt-elab/src/artifact.rs
++++ b/antt/crates/antt-elab/src/artifact.rs
+@@ -449,22 +449,33 @@ fn build_stamp() -> &'static (String, Option<String>) {
+ }
+
+ /// The running executable's build id, in hex: the linker's own hash of the file it wrote, kept in
+-/// a note inside the file ([`build_id_of`]). Read from the file the process was started from:
+-/// `/proc/self/exe` opens that file even after a rebuild has put another at its path. `Err`: why
+-/// there is none to read, and what to do about it.
++/// a note inside the file ([`build_id_of`]). On Linux, read from `/proc/self/exe`; on macOS, read
++/// from `LC_UUID` in the Mach-O executable via `std::env::current_exe()`. `Err`: why there is none
++/// to read, and what to do about it.
+ fn linker_build_id() -> Result<String, String> {
++    #[cfg(target_os = "macos")]
++    let mut exe = {
++        let path = std::env::current_exe().map_err(|e| {
++            format!("it cannot locate its own executable to read the Mach-O UUID ({e})")
++        })?;
++        std::fs::File::open(&path).map_err(|e| {
++            format!(
++                "it cannot open its own executable ({}) to read the Mach-O UUID ({e})",
++                path.display()
++            )
++        })?
++    };
++    #[cfg(not(target_os = "macos"))]
+     let mut exe = std::fs::File::open("/proc/self/exe").map_err(|e| {
+         format!("it cannot open its own executable to read the build id (/proc/self/exe: {e}). antt finds its executable through /proc, as on Linux: on a system without it there is no cache")
+     })?;
+     build_id_of(&mut exe).ok_or_else(|| {
+-        "its executable has no build id that antt can read, which is the one a linker writes into a 64-bit little-endian ELF file. antt's cargo build asks for one on Linux (crates/antt/build.rs); under another build system, pass -Wl,--build-id to the compiler driver that links".to_string()
++        "its executable has no build id that antt can read (ELF NT_GNU_BUILD_ID on Linux or Mach-O LC_UUID on macOS). antt's cargo build asks for one on Linux (crates/antt/build.rs); under another build system, pass -Wl,--build-id to the compiler driver that links".to_string()
+     })
+ }
+
+-/// The GNU build id of a 64-bit little-endian ELF file, in hex; `None` for any other file, for one
+-/// linked without a build id, and for one whose headers do not hold together. It is the note
+-/// named `GNU` of type 3 in a `PT_NOTE` segment. Three reads where the first such segment holds it:
+-/// the file header, the table of program headers, the segment.
++/// The GNU build id of a 64-bit little-endian ELF file or the `LC_UUID` of a 64-bit little-endian
++/// Mach-O file, in hex; `None` for any other file or one whose headers do not hold together.
+ fn build_id_of(file: &mut (impl std::io::Read + std::io::Seek)) -> Option<String> {
+     use std::io::SeekFrom;
+     let u16_at =
+@@ -476,6 +487,32 @@ fn build_id_of(file: &mut (impl std::io::Read + std::io::Seek)) -> Option<String
+     let mut head = [0u8; 64];
+     file.seek(SeekFrom::Start(0)).ok()?;
+     file.read_exact(&mut head).ok()?;
++    // 64-bit little-endian Mach-O (`MH_MAGIC_64` = 0xfeedfacf): read `LC_UUID` (0x1b).
++    if u32_at(&head, 0)? == 0xfeed_facf {
++        const LC_UUID: u32 = 0x1b;
++        let ncmds = usize::try_from(u32_at(&head, 16)?).ok()?;
++        let sizeofcmds = usize::try_from(u32_at(&head, 20)?).ok()?;
++        if sizeofcmds > 1 << 20 {
++            return None;
++        }
++        let mut cmds = vec![0u8; sizeofcmds];
++        file.seek(SeekFrom::Start(32)).ok()?;
++        file.read_exact(&mut cmds).ok()?;
++        let mut off = 0usize;
++        for _ in 0..ncmds {
++            let cmd = u32_at(&cmds, off)?;
++            let cmdsize = usize::try_from(u32_at(&cmds, off + 4)?).ok()?;
++            if cmdsize < 8 || off.checked_add(cmdsize)? > cmds.len() {
++                return None;
++            }
++            if cmd == LC_UUID && cmdsize >= 24 {
++                let uuid = cmds.get(off + 8..off + 24)?;
++                return Some(uuid.iter().map(|b| format!("{b:02x}")).collect());
++            }
++            off += cmdsize;
++        }
++        return None;
++    }
+     // the magic number, then the class (2: 64-bit) and the byte order (1: little-endian)
+     if head[..6] != *b"\x7fELF\x02\x01" {
+         return None;
+diff --git a/antt/crates/antt-elab/src/tests/modules.rs b/antt/crates/antt-elab/src/tests/modules.rs
+index 5543f5e93..8a7b8af55 100644
+--- a/antt/crates/antt-elab/src/tests/modules.rs
++++ b/antt/crates/antt-elab/src/tests/modules.rs
+@@ -16145,7 +16145,8 @@ fn a_name_that_cannot_be_read_by_eye_is_an_error_not_a_skip() {
+             "a character that does not show is printed: {e:?}"
+         );
+     }
+-    #[cfg(unix)]
++    // (macOS makes no file with such a name)
++    #[cfg(all(unix, not(target_os = "macos")))]
+     {
+         use std::os::unix::ffi::OsStrExt;
+         let tree = Tree::new("bytes", &[("src/Two.antt", two)]);
+diff --git a/antt/crates/antt-meter/Cargo.toml b/antt/crates/antt-meter/Cargo.toml
+index 00aad679e..b73df0ff2 100644
+--- a/antt/crates/antt-meter/Cargo.toml
++++ b/antt/crates/antt-meter/Cargo.toml
+@@ -7,5 +7,9 @@ name = "antt-meter"
+ edition.workspace = true
+ publish.workspace = true
+
++# What macOS says of the process's memory.
++[target.'cfg(target_os = "macos")'.dependencies]
++antt-process-sys = { path = "../antt-process-sys" }
++
+ [lints]
+ workspace = true
+diff --git a/antt/crates/antt-meter/src/lib.rs b/antt/crates/antt-meter/src/lib.rs
+index b7b46467b..35ba566b1 100644
+--- a/antt/crates/antt-meter/src/lib.rs
++++ b/antt/crates/antt-meter/src/lib.rs
+@@ -14,10 +14,11 @@
+ //! A program that links antt and runs its work by `antt_terms::with_large_stack` calls [`run`] in its
+ //! place.
+ //!
+-//! Linux alone ([`resident`]): elsewhere nothing is watched.
++//! Linux and macOS alone ([`resident`]): elsewhere nothing is watched.
+ #![forbid(unsafe_code)]
+
+ use std::fs::File;
++#[cfg(not(target_os = "macos"))]
+ use std::io::Read;
+ use std::path::Path;
+ #[cfg(test)]
+@@ -58,8 +59,18 @@ impl Hold {
+     }
+ }
+
++/// What this process holds of the machine's memory, in bytes, if the system says. On macOS that is the footprint, which
++/// differs from the resident size that Linux gives: it leaves out unchanged pages of files, such as the program's own, and
++/// counts what was compressed or swapped out.
++/// It allocates nothing and takes no lock, so a host's `fork` on another thread cannot catch it holding one.
++#[cfg(target_os = "macos")]
++pub fn resident() -> Option<u64> {
++    antt_process_sys::memory::footprint()
++}
++
+ /// The bytes of memory that this process holds resident, if the system says.
+ /// It allocates nothing and takes no lock, so a host's `fork` on another thread cannot catch it holding one.
++#[cfg(not(target_os = "macos"))]
+ pub fn resident() -> Option<u64> {
+     let mut text = [0u8; 4096];
+     let n = (std::fs::File::open("/proc/self/status")
+@@ -109,12 +120,12 @@ fn kib_after(text: &[u8], key: &[u8]) -> Option<u64> {
+ pub fn default_limit() -> Option<u64> {
+     let groups = groups();
+     let limits = groups.iter().filter_map(Group::limit);
+-    Some(limits.fold(of_the_machine(b"MemTotal:")?, u64::min) / 10 * 9)
++    Some(limits.fold(total()?, u64::min) / 10 * 9)
+ }
+
+ /// How much more memory this process could have now: what the machine has available or, if that is less, what such a group has left.
+ pub fn free() -> Option<u64> {
+-    let available = of_the_machine(b"MemAvailable:")?;
++    let available = available()?;
+     Some(
+         groups()
+             .iter()
+@@ -130,6 +141,20 @@ fn given_up(stat: &[u8], cached: &[&[u8]]) -> u64 {
+ /// Pages of files, and the kernel's caches of their names and places, as cgroup v2 names them.
+ const CACHED_V2: &[&[u8]] = &[b"active_file ", b"inactive_file ", b"slab_reclaimable "];
+
++#[cfg(target_os = "macos")]
++use antt_process_sys::memory::{available, of_the_machine as total};
++
++#[cfg(not(target_os = "macos"))]
++fn total() -> Option<u64> {
++    of_the_machine(b"MemTotal:")
++}
++
++#[cfg(not(target_os = "macos"))]
++fn available() -> Option<u64> {
++    of_the_machine(b"MemAvailable:")
++}
++
++#[cfg(not(target_os = "macos"))]
+ fn of_the_machine(key: &[u8]) -> Option<u64> {
+     kib_after(&std::fs::read("/proc/meminfo").ok()?, key)?.checked_mul(1024)
+ }
+@@ -306,7 +331,7 @@ mod tests {
+
+     /// A test holds this lock while it relies on [`resident`] or changes it by tens of MB. All the tests here run in one process
+     /// and [`resident`] counts them all, so memory that one takes or frees between another's two readings spoils its sums.
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "macos"))]
+     fn alone_with_what_is_resident() -> std::sync::MutexGuard<'static, ()> {
+         static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+         ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner)
+@@ -373,22 +398,23 @@ mod tests {
+
+     /// What the system says moves with what the process touches.
+     #[test]
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "macos"))]
+     fn what_is_touched_is_seen() {
+         let _alone = alone_with_what_is_resident();
+-        let before = resident().expect("Linux says");
+-        let held = vec![1u8; 64 << 20];
+-        let after = resident().expect("Linux says");
++        let before = resident().expect("the system says");
++        // (more than other tests gave back, which macOS's allocator keeps for a while)
++        let held = vec![1u8; 256 << 20];
++        let after = resident().expect("the system says");
+         assert!(after >= before + (48 << 20), "{before} {after}");
+         drop(held);
+         assert!(default_limit().is_some_and(|l| l > after));
+     }
+
+     #[test]
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "macos"))]
+     fn what_is_left_goes_by_the_limit_and_by_the_machine() {
+         let _alone = alone_with_what_is_resident();
+-        let near = resident().expect("Linux says") + (64 << 20);
++        let near = resident().expect("the system says") + (64 << 20);
+         assert!(left(near).is_some_and(|left| left <= 128 << 20));
+         assert!(left(u64::MAX) < default_limit() && left(0) == Some(0));
+     }
+@@ -421,7 +447,7 @@ mod tests {
+     /// until the thread in [`run`] that watches the limit (the waiter) reaches [`Hold::during`], or `over` has been called, and
+     /// then for one fixed sleep. A busy machine cannot fail a sound hold, unless the waiter gets no processor for all of the `TURNS` sleeps.
+     #[test]
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "macos"))]
+     fn what_is_held_is_finished_before_the_process_is_given_up() {
+         use std::sync::atomic::{AtomicU8, Ordering::SeqCst};
+         const NOT_BEGUN: u8 = 0;
+@@ -435,7 +461,7 @@ mod tests {
+         let (sees, writes) = (state.clone(), state);
+         let (finds, asks) = (over_found.clone(), over_found.clone());
+         let over = move |_| finds.store(sees.load(SeqCst), SeqCst);
+-        let limit = resident().expect("Linux says") + (32 << 20);
++        let limit = resident().expect("the system says") + (32 << 20);
+         let done = run(Builder::new(), limit, over, move |hold: Hold| {
+             hold.during(|| {
+                 writes.store(WRITING, SeqCst);
+diff --git a/antt/crates/antt-process-sys/src/lib.rs b/antt/crates/antt-process-sys/src/lib.rs
+index b8a2bfef0..57b0b5ad5 100644
+--- a/antt/crates/antt-process-sys/src/lib.rs
++++ b/antt/crates/antt-process-sys/src/lib.rs
+@@ -2,8 +2,8 @@
+ // SPDX-License-Identifier: Apache-2.0
+
+ //! The process-level system calls that std does not offer safely: an exit status in place of an abort where memory runs out
+-//! ([`exit_where_memory_ran_out`]), no huge pages ([`no_huge_pages`]), an exit that runs nothing more ([`exit_now`]), and two
+-//! questions about processes. Each unsafe block carries its safety argument; nothing here touches antt's own data.
++//! ([`exit_where_memory_ran_out`]), no huge pages ([`no_huge_pages`]), an exit that runs nothing more ([`exit_now`]), two
++//! questions about processes, and what macOS says about memory ([`memory`]), where Linux has `/proc`. Each unsafe block carries its safety argument; nothing here touches antt's own data.
+ #![allow(unsafe_code)]
+ #![deny(unsafe_op_in_unsafe_fn, clippy::undocumented_unsafe_blocks)]
+
+@@ -102,3 +102,82 @@ pub fn pid_alive(pid: u32) -> bool {
+     let r = unsafe { libc::kill(pid, 0) };
+     r == 0 || std::io::Error::last_os_error().raw_os_error() == Some(libc::EPERM)
+ }
++
++/// What Linux's `/proc` says about memory, asked of macOS. None of these allocates or takes a lock.
++#[cfg(target_os = "macos")]
++pub mod memory {
++    use std::mem::{MaybeUninit, size_of};
++
++    /// The bytes that this process holds: its footprint, which is what the system itself goes by.
++    /// It counts pages that were compressed or swapped out, which a resident size leaves out.
++    pub fn footprint() -> Option<u64> {
++        let mut usage = MaybeUninit::<libc::rusage_info_v4>::zeroed();
++        // SAFETY: the buffer is a whole `rusage_info_v4`, the type that this flavor fills in. Each of
++        // its fields is a plain number, so zeros are a value of it too.
++        let usage = unsafe {
++            let status = libc::proc_pid_rusage(
++                libc::getpid(),
++                libc::RUSAGE_INFO_V4,
++                usage.as_mut_ptr().cast(),
++            );
++            (status == 0).then(|| usage.assume_init())
++        }?;
++        Some(usage.ri_phys_footprint)
++    }
++
++    /// How many bytes of memory the machine has.
++    pub fn of_the_machine() -> Option<u64> {
++        let (mut bytes, mut size) = (0u64, size_of::<u64>());
++        // SAFETY: `hw.memsize` is a 64-bit number, and `size` says that there is room for one.
++        let status = unsafe {
++            libc::sysctlbyname(
++                c"hw.memsize".as_ptr(),
++                (&raw mut bytes).cast(),
++                &raw mut size,
++                std::ptr::null_mut(),
++                0,
++            )
++        };
++        (status == 0 && size == size_of::<u64>()).then_some(bytes)
++    }
++
++    /// How many bytes the machine could give out without swapping: pages that are free, and those
++    /// of files that it can read again.
++    #[allow(deprecated)] // (libc names another crate for `mach_host_self`, which is this same call)
++    pub fn available() -> Option<u64> {
++        let mut pages = MaybeUninit::<libc::vm_statistics64>::zeroed();
++        let mut count = libc::HOST_VM_INFO64_COUNT;
++        // SAFETY: `count` is the buffer's size in the call's units, and the call writes no more than
++        // that. Each field is a plain number, so zeros are a value of it too.
++        let pages = unsafe {
++            let status = libc::host_statistics64(
++                libc::mach_host_self(),
++                libc::HOST_VM_INFO64,
++                pages.as_mut_ptr().cast(),
++                &raw mut count,
++            );
++            (status == libc::KERN_SUCCESS).then(|| pages.assume_init())
++        }?;
++        // SAFETY: the call takes and returns plain numbers.
++        let size = u64::try_from(unsafe { libc::sysconf(libc::_SC_PAGESIZE) }).ok()?;
++        // (`free_count` has the speculative pages too)
++        Some((u64::from(pages.free_count) + u64::from(pages.external_page_count)) * size)
++    }
++
++    #[cfg(test)]
++    mod tests {
++        use super::*;
++
++        #[test]
++        fn what_is_touched_is_seen() {
++            let before = footprint().expect("macOS says");
++            let held = vec![1u8; 64 << 20];
++            let after = footprint().expect("macOS says");
++            assert!(after >= before + (48 << 20), "{before} {after}");
++            drop(held);
++            let machine = of_the_machine().expect("macOS says");
++            assert!(after < machine);
++            assert!(available().is_some_and(|it| 0 < it && it < machine));
++        }
++    }
++}
+diff --git a/antt/crates/antt/tests/cli_process_memory.rs b/antt/crates/antt/tests/cli_process_memory.rs
+index e172c73e8..f82ae1986 100644
+--- a/antt/crates/antt/tests/cli_process_memory.rs
++++ b/antt/crates/antt/tests/cli_process_memory.rs
+@@ -6,7 +6,7 @@
+ //! exit status 3, whichever part of antt holds the memory. No time is asserted, and nothing turns on
+ //! how soon the watching thread runs: each text needs several times SIZE, and would hold it for
+ //! seconds or minutes.
+-#![cfg(target_os = "linux")]
++#![cfg(any(target_os = "linux", target_os = "macos"))]
+
+ mod common;
+
+diff --git a/antt/kernels/proved/store/src/raw.rs b/antt/kernels/proved/store/src/raw.rs
+index 352763ab5..7b8ef5528 100644
+--- a/antt/kernels/proved/store/src/raw.rs
++++ b/antt/kernels/proved/store/src/raw.rs
+@@ -65,9 +65,13 @@ unsafe extern "C" {
+
+ /// Fresh memory at that address, or anywhere if it is 0. It replaces no mapping.
+ fn map(at: usize, len: usize) -> Option<usize> {
+-    // read and write; private, anonymous, not reserved
++    // read and write; private, anonymous (and not reserved on Linux)
++    #[cfg(target_os = "macos")]
++    const MAP_FLAGS: i32 = 0x1002; // MAP_PRIVATE | MAP_ANON
++    #[cfg(not(target_os = "macos"))]
++    const MAP_FLAGS: i32 = 0x4022; // MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE
+     // SAFETY: the address is a hint, so nothing that is mapped moves.
+-    let base = unsafe { mmap(at, len, 3, 0x4022, -1, 0) };
++    let base = unsafe { mmap(at, len, 3, MAP_FLAGS, -1, 0) };
+     if base != usize::MAX && (at != 0 && base != at || (base + len) >> 48 != 0) {
+         // SAFETY: it was made just now.
+         unsafe { munmap(base, len) };
+@@ -76,10 +80,13 @@ fn map(at: usize, len: usize) -> Option<usize> {
+     (base != usize::MAX).then_some(base)
+ }
+
+-/// Asks for large pages past the first 8 MiB.
++/// Asks for large pages past the first 8 MiB (Linux THP only).
+ fn large_pages(a: &Arena) {
++    #[cfg(target_os = "linux")]
+     // SAFETY: the range is within the mapping, or empty, and this advice changes no byte.
+     unsafe { madvise(a.base + (1 << 23), a.size.saturating_sub(1 << 23), 14) };
++    #[cfg(not(target_os = "linux"))]
++    let _ = a;
+ }
+
+ /// # Safety
+@@ -148,8 +155,12 @@ pub fn reset(a: &mut Arena, c: &mut Cells, bytes: usize) {
+     if a.grows && a.size > KEPT && unsafe { munmap(a.base + KEPT, a.size - KEPT) } == 0 {
+         a.size = KEPT;
+     } else if used(a) > KEPT {
++        #[cfg(target_os = "macos")]
++        const DISCARD: i32 = 5; // MADV_FREE
++        #[cfg(not(target_os = "macos"))]
++        const DISCARD: i32 = 4; // MADV_DONTNEED
+         // SAFETY: the same.
+-        unsafe { madvise(a.base + KEPT, used(a) - KEPT, 4) };
++        unsafe { madvise(a.base + KEPT, used(a) - KEPT, DISCARD) };
+     }
+     a.limit = bytes.min(a.most);
+     (a.next, a.end, c.from, c.clean) = (a.base, a.base + bytes.min(a.size), a.base, a.base);

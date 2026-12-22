@@ -10,6 +10,10 @@ Rattlex is a Rust-like systems language with contracts and proofs written in [An
 
 ## Getting started
 
+On Apple Silicon, follow the [experimental native macOS build](macos/README.md).
+It checks contracts at the MIR level. The ARM64 backend and Darwin runtime
+are outside the x86-64 Linux verification theorem.
+
 ### Hello World with Docker
 
 Run this in an empty directory on x86-64 Linux with AVX2, Bash and Docker.

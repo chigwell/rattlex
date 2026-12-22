@@ -1,0 +1,14 @@
+Rattlex experimental macOS port
+Copyright 2026 Anthropic PBC
+
+This product includes software developed at Anthropic PBC.
+It incorporates code from https://github.com/xymoxy/rattle at
+25449b748cabe8d687e29faa0b4a30f8eef438ad (Apache-2.0).
+
+arm64/ contains its compiler/backend/arm64 sources with the Bazel rule
+renamed for Rattlex. The two patches adapt selected AnTT, backend and CLI
+changes to the Rattlex tree. The generators, stage builder and proof test
+derive from rattle/bootstrap/macos in that revision. They have been modified
+for the Rattlex namespace, isolated build tree and regression checks.
+
+See ../LICENSE, ../NOTICE, ../rattlex/NOTICE and ../antt/NOTICE.md.

@@ -1,0 +1,18 @@
+// Copyright 2026 Anthropic PBC
+// SPDX-License-Identifier: Apache-2.0
+// Adapted for Rattlex from xymoxy/rattle's proved_demo.
+
+#![total]
+
+fn add_checked(a: u8, b: u8) -> u8
+    requires { a + b < 256 }
+    ensures { result ≡ a + b }
+{
+    a + b
+}
+
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    add_checked(19, 23)
+}

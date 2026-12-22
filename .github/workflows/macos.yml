@@ -1,0 +1,53 @@
+name: Check Apple Silicon
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-arm64
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'chigwell/rattlex' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Select the Rust toolchain pinned by AnTT
+        working-directory: antt
+        run: |
+          set -euo pipefail
+          channel=$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')
+          rustup toolchain install "$channel" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Build twice with Rattlex and test the resulting compiler
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          python3 -V
+          df -h .
+          python3 -Bu macos/build.py macos/bin
+      - name: Pack the checked pair with its revision
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$GITHUB_SHA" > macos/bin/REVISION
+          tar -C macos/bin -czf rattlex-macos-arm64.tar.gz rattlex libantt_facade.dylib REVISION
+          shasum -a 256 rattlex-macos-arm64.tar.gz | tee SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rattlex-macos-arm64
+          path: |
+            rattlex-macos-arm64.tar.gz
+            SHA256SUMS
+          if-no-files-found: error
+          retention-days: 3
