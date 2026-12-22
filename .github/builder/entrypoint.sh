@@ -1,10 +1,13 @@
 #!/bin/sh
 set -eu
 
-# Only the two-argument shorthand opts into compilation without proofs.
+# Keep the shim only for older releases that lack the native shortcut.
 if [ "$#" -eq 2 ] && [ "$1" = build ]; then
     case "$2" in
         *.rt)
+            if /usr/local/bin/rattlex --help | grep -F 'build FILE.rt' >/dev/null; then
+                exec /usr/local/bin/rattlex "$@"
+            fi
             src=$2
             out=${src%.rt}
             case "$src" in

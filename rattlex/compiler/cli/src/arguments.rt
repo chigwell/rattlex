@@ -10,6 +10,11 @@ use runtime::RuntimeConfig;
 pub const USAGE: &str = "\
 usage: rattlex STEP --crate-name NAME --output FILE [OPTION]... INPUT...
 
+single files (skip proofs):
+  build FILE.rt           create FILE beside the source, refusing to replace an existing file
+  run FILE.rt             compile in a temporary directory and run, returning the program's status
+  prepare                 precompile the standard library for these commands on Apple Silicon
+
 steps:
   build NAME=ROOT[,DEPENDENCY]...
                           compile these crates and link them, with no proofs; for a crate that is

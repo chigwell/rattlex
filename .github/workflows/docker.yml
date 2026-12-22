@@ -81,6 +81,11 @@ jobs:
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
             --user "$(id -u):$(id -g)" -v "$demo:/work:ro" --entrypoint /work/hello "$IMAGE:$TAG" > "$RUNNER_TEMP/result"
           grep -Fx 'Hello, world!' "$RUNNER_TEMP/result"
+          if grep -F 'run FILE.rt' "$RUNNER_TEMP/usage"; then
+            docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+              -v "$demo:/work:ro" --user "$(id -u):$(id -g)" "$IMAGE:$TAG" run hello.rt > "$RUNNER_TEMP/ran"
+            cmp "$RUNNER_TEMP/result" "$RUNNER_TEMP/ran"
+          fi
       - name: Push the version and update latest only for the current release
         shell: bash
         env:

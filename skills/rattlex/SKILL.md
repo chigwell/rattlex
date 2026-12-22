@@ -15,7 +15,7 @@ Read `rattlex/docs/GUIDE.md` once (5,000 tokens). This page adds what the guide 
 Start in an empty directory with Bash and Docker. The image targets Linux amd64 with AVX2. Pull it once, even if you cached the earlier compiler-only image. After that, compilation and execution work offline.
 
 ```bash
-image=rattlex/rattlex:v0.0.1
+image=rattlex/rattlex:latest
 docker pull --platform linux/amd64 "$image"
 
 cat > hello.rt <<'EOF'

@@ -37,6 +37,7 @@ mod snippet;
 mod term;
 
 pub use error::Error;
+pub use facade::single_file;
 pub use import::Import;
 pub use level::{Level, Signature};
 pub use location::Location;

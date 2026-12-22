@@ -22,13 +22,18 @@ git merge-base --is-ancestor "$sha" refs/remotes/origin/main
 git checkout --quiet --detach "$sha"
 test "$(git rev-parse HEAD)" = "$sha"
 
-(cd antt && rustup target add x86_64-unknown-linux-musl && rustc --version)
-(cd rattlex && JOBS=9 ./bootstrap.sh)
-test -x rattlex/build/rattlex
-cmp rattlex/build/stage4/rattlex rattlex/build/stage5/rattlex
-cmp rattlex/build/stage5/rattlex rattlex/build/rattlex
-rattlex/build/rattlex --help >/dev/null
-install -Dm755 rattlex/build/rattlex "$work/package/rattlex"
+if python3 -I /usr/local/libexec/reuse.py "$work/reused" && timeout 30 "$work/reused" --help >/dev/null; then
+    install -Dm755 "$work/reused" "$work/package/rattlex"
+else
+    echo "Starting a clean Linux bootstrap"
+    (cd antt && rustup target add x86_64-unknown-linux-musl && rustc --version)
+    (cd rattlex && JOBS=9 ./bootstrap.sh)
+    test -x rattlex/build/rattlex
+    cmp rattlex/build/stage4/rattlex rattlex/build/stage5/rattlex
+    cmp rattlex/build/stage5/rattlex rattlex/build/rattlex
+    rattlex/build/rattlex --help >/dev/null
+    install -Dm755 rattlex/build/rattlex "$work/package/rattlex"
+fi
 printf '%s\n' "$sha" > "$work/package/COMMIT"
 # Carry the project's and dependencies' notices with the standalone compiler.
 mkdir "$work/package/licenses"

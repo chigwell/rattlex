@@ -33,6 +33,7 @@ case "$1" in
     *) exit 1 ;;
 esac
 """)
+        self.stub("sysctl", "echo 0\n")
         self.stub("grep", """
 case "$*" in
     *avx2*/proc/cpuinfo*) exit 0 ;;
@@ -134,6 +135,18 @@ fi
             "--unproved", source, "-o", self.root / "example",
         ], text=True)
         self.assertIn("--target arm64-macos", args)
+
+    def test_rosetta_uses_native_mac_archive(self):
+        self.stub("sysctl", '[ "$*" = "-n hw.optional.arm64" ] && echo 1\n')
+        self.source("v0.0.3")
+        self.binary(MAC)
+        urls = self.install("Darwin x86_64", "latest")
+        self.assertIn(f"{REPO}/releases/download/v0.0.3/rattlex-macos-arm64.tar.gz", urls)
+        self.assertTrue(self.compiler.samefile(self.dest / "macos/bin/rattlex"))
+
+    def test_unknown_intel_host_is_rejected(self):
+        self.stub("sysctl", "exit 1\n")
+        self.assertEqual(self.install("Darwin x86_64", "latest", success=False), [])
 
     def test_mac_rejects_linux_only_tags_and_build(self):
         for args in [("v0.0.2",), ("--build", "v0.0.3")]:

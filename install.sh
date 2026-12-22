@@ -24,6 +24,10 @@ fi
 
 if [[ $mode != --source-only ]]; then
     platform=$(uname -sm)
+    # A translated shell reports x86_64 even when the host can run native ARM64.
+    if [[ $platform == "Darwin x86_64" && $(sysctl -n hw.optional.arm64 2>/dev/null || :) == 1 ]]; then
+        platform="Darwin arm64"
+    fi
     case $platform in
         "Linux x86_64")
             grep -qw avx2 /proc/cpuinfo || { echo "Linux requires AVX2." >&2; exit 1; }
@@ -39,7 +43,7 @@ if [[ $mode != --source-only ]]; then
             sums=SHA256SUMS-macos-arm64
             ;;
         *)
-            echo "Use x86-64 Linux with AVX2 or a native Apple Silicon terminal. For sources use --source-only." >&2
+            echo "Use x86-64 Linux with AVX2 or an Apple Silicon Mac. For sources use --source-only." >&2
             exit 1
             ;;
     esac

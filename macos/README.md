@@ -1,7 +1,7 @@
 # Rattlex on Apple Silicon (experimental)
 
 On macOS 15 or newer, [install a prebuilt compiler](../README.md#install-a-release)
-from v0.0.3 and [run the example](../README.md#hello-world-on-apple-silicon).
+from v0.0.4 and [run the example](../README.md#hello-world-on-apple-silicon).
 This path needs no Rust toolchain or bootstrap. From the installed tree,
 `macos/bin` links to `rattlex/build`. Keep the compiler and its dynamic library together.
 
@@ -18,14 +18,24 @@ outside the checkout. The first build needs network access.
 ```sh
 python3 -Bu macos/build.py macos/bin
 macos/bin/rattlex --help
-python3 macos/compile.py --unproved rattlex/tests/programs/hello/src/main.rt -o ./hello
-./hello
+export RATTLEX_LIBRARY="$PWD/rattlex/library"
+macos/bin/rattlex run rattlex/tests/programs/hello/src/main.rt
 ```
 
-The last command prints `hello`. Choose new output paths for each build.
-Keep `libantt_facade.dylib` beside `rattlex`. The single-file helper uses
-the standard library from this checkout. It explicitly skips proofs. Use
-the low-level compiler for multi-crate builds. To retest a downloaded pair
+The last command prints `hello`. A release installation locates its own library
+and needs no environment variable or Python for single files. Both `run FILE.rt`
+and `build FILE.rt` skip proofs. Use only trusted code. The latter creates
+`FILE` beside the source and refuses to overwrite an existing file.
+
+On the first invocation, the compiler prepares the standard library. You can
+do this ahead of time with `rattlex prepare`. Each cache lives in a
+`stdlib-<hash>` directory beside the compiler. Editing the library or changing
+the compiler's source hash selects a new cache. A read-only install can use an
+existing cache or build directly from sources. To recover a damaged cache,
+remove just its reported directory and run `rattlex prepare` again.
+Keep `libantt_facade.dylib` beside `rattlex`. The older `macos/compile.py`
+helper remains available for v0.0.3 and for custom output paths. Use the
+low-level compiler for multi-crate builds. To retest a v0.0.4 or newer pair
 against the matching checkout, run both checks.
 
 ```sh
@@ -47,7 +57,8 @@ python3 -B macos/prove.py /path/to/rattlex
    is built from this tree's Rust sources and rebuilt when the shims change.
 4. Require byte-identical compiler executables and generated shims across the
    last two builds. Test native code signing, output, arithmetic, threads, file
-   I/O, x86-64 ELF generation, a valid contract and rejection of a false one.
+   I/O, single-file commands, standard library cache invalidation, x86-64 ELF
+   generation, a valid contract and rejection of a false one.
    Reproducibility does not establish correctness or remove trust in the seed.
 
 AnTT checks the sample against Rattlex MIR using the existing logic. The
