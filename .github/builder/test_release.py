@@ -181,6 +181,21 @@ class Publication(unittest.TestCase):
         self.assets[r.MAC_ARCHIVE] = dict(name=r.MAC_ARCHIVE, state="uploaded", digest="wrong")
         self.assert_publication_blocked("Unexpected macOS")
 
+    def test_draft_changed_before_upload(self):
+        self.draft = dict(DRAFT, body="Edited notes")
+        with self.assertRaisesRegex(RuntimeError, "Release changed during upload"):
+            r.collect(DRAFT, False)
+        self.assertFalse(self.assets or self.published)
+
+    def test_draft_changed_during_upload(self):
+        def edit_after_upload(release_id, path):
+            self.upload(release_id, path)
+            self.draft = dict(DRAFT, body="Edited notes")
+
+        with patch.object(r, "upload", side_effect=edit_after_upload):
+            self.assert_publication_blocked("Release changed during upload")
+        self.assertEqual(set(self.assets), self.expected_assets)
+
     def test_wrong_tag_commit_does_not_trigger_docker(self):
         def moved_tag(path, *args, **kwargs):
             if path.startswith("git/ref/"):

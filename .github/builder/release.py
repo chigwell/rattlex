@@ -168,6 +168,14 @@ def verify_archive(path, sha):
                 package.extractfile(commit).read() == (sha + "\n").encode(), "Wrong build commit.")
 
 
+def current_assets(endpoint, release):
+    fresh = api(endpoint)
+    require(all(fresh[k] == release[k] for k in
+                ("tag_name", "draft", "prerelease", "target_commitish", "body")),
+            "Release changed during upload.")
+    return {a["name"]: a for a in fresh["assets"]}
+
+
 def upload_missing_assets(release_id, existing, expected):
     # Check every conflict before uploading any missing file.
     for name, value in expected.items():
@@ -207,14 +215,7 @@ def collect(release, manual):
     checksum.write_text(f"{digest(archive)}  {ARCHIVE}\n")
     expected = {p.name: "sha256:" + digest(p) for p in (archive, checksum)}
 
-    def current():
-        fresh = api(endpoint)
-        require(all(fresh[k] == release[k] for k in
-                    ("tag_name", "draft", "prerelease", "target_commitish", "body")),
-                "Release changed during upload.")
-        return {a["name"]: a for a in fresh["assets"]}
-
-    existing = current()
+    existing = current_assets(endpoint, release)
     # The maintainer stages the checked Mac archive on this draft while Linux builds.
     # Keep the Linux checksum single-entry for older installers and Docker.
     mac = match.group(2)
@@ -227,7 +228,7 @@ def collect(release, manual):
         require(MAC_ARCHIVE not in existing and MAC_CHECKSUM not in existing,
                 "Unexpected macOS assets on a Linux-only draft.")
     upload_missing_assets(release["id"], existing, expected)
-    assets = current()
+    assets = current_assets(endpoint, release)
     for name, value in expected.items():
         require(assets[name]["state"] == "uploaded" and assets[name]["digest"] == value,
                 f"Could not verify {name}.")
