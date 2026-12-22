@@ -22,15 +22,22 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
-def notices(revision):
-    head = git("rev-parse", "HEAD").decode().strip()
+def verify_inputs(revision, head):
     git("merge-base", "--is-ancestor", revision, head)
-    changed = git("diff", "--name-only", "--no-renames", "-z", revision, head, "--", *TREES)
+    changed = git("diff", "--name-only", "--no-renames", "-z", revision, head, "--",
+                  ".gitattributes", *TREES)
     for name in changed.decode().split("\0")[:-1]:
-        if name == "macos/package.py" or name.endswith(".md") or NOTICE.fullmatch(Path(name).name):
+        if name in ("macos/package.py", "macos/reuse.py", "macos/NOTICE",
+                    "macos/README.md", "antt/README.md", "rattlex/README.md", "x86-model/README.md"):
+            continue
+        if name.startswith(("antt/docs/", "rattlex/docs/")) and name.endswith(".md"):
             continue
         raise SystemExit(f"Rebuild the Apple Silicon compiler. {name} changed since {revision}.")
 
+
+def notices(revision):
+    head = git("rev-parse", "HEAD").decode().strip()
+    verify_inputs(revision, head)
     paths = git("ls-tree", "-r", "-z", head, "--", *TREES)
     names = ["LICENSE", "NOTICE"]
     for entry in paths.decode().split("\0")[:-1]:
@@ -48,22 +55,35 @@ def notices(revision):
             yield (f"licenses/{name}" if "/" in name else name), source.extractfile(name).read()
 
 
-def package(archive, sha256, output):
-    data = archive.read_bytes()
-    if hashlib.sha256(data).hexdigest() != sha256:
-        raise SystemExit("CI archive SHA-256 mismatch.")
+def read_pair(data, *, published=False):
+    required = {*BINARIES, "REVISION"}
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as source:
-        if sorted(source.getnames()) != sorted((*BINARIES, "REVISION")):
-            raise SystemExit("Unexpected CI archive members.")
+        names = source.getnames()
+        if len(set(names)) != len(names) or not required.issubset(names):
+            raise SystemExit("Unexpected archive members.")
         for item in source:
-            if not item.isfile() or not item.size or (item.name in BINARIES and not item.mode & 0o111):
-                raise SystemExit(f"Invalid CI archive member {item.name}.")
+            if item.name not in required:
+                if not (published and item.isfile() and (item.name in ("LICENSE", "NOTICE")
+                        or (item.name.startswith("licenses/") and ".." not in Path(item.name).parts))):
+                    raise SystemExit(f"Unexpected archive member {item.name}.")
+                continue
+            if (not item.isfile() or not 0 < item.size <= 512 * 1024**2
+                    or (item.name in BINARIES and not item.mode & 0o111)):
+                raise SystemExit(f"Invalid archive member {item.name}.")
         revision = source.extractfile("REVISION").read()
         if not re.fullmatch(rb"[0-9a-f]{40}\n", revision):
             raise SystemExit("Invalid CI build revision.")
         files = {name: source.extractfile(name).read() for name in BINARIES}
     files["REVISION"] = revision
-    files.update(notices(revision.decode().strip()))
+    return files
+
+
+def package(archive, sha256, output):
+    data = archive.read_bytes()
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise SystemExit("CI archive SHA-256 mismatch.")
+    files = read_pair(data)
+    files.update(notices(files["REVISION"].decode().strip()))
 
     with (
         output.open("xb") as raw,

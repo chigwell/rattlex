@@ -67,6 +67,19 @@ fn run() -> Result<(), String>
         return print_usage();
     }
 
+    // Keep the long-form build and the proof machinery on their normal paths.
+    if let [action, source] = words.as_slice()
+        && (action.as_str() == "run"
+            || (action.as_str() == "build" && source.as_str().ends_with(".rt")))
+    {
+        let status = antt::single_file(action.as_str(), source.as_str(), cli::source_hash::SOURCE_HASH);
+        std::process::exit(i32::from(status));
+    }
+    if let [action] = words.as_slice() && action.as_str() == "prepare" {
+        let status = antt::single_file("prepare", "", cli::source_hash::SOURCE_HASH);
+        std::process::exit(i32::from(status));
+    }
+
     let arguments = Arguments::parse(&words)?;
     disk::remove_old_output(arguments.output)?;
     if !arguments.if_io_tests.is_empty() && !testing::has_io_test(&arguments.if_io_tests)? {

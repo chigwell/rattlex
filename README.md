@@ -19,7 +19,7 @@ For a first program, use [Docker on Linux](#hello-world-with-docker) or
 Run this in an empty directory on x86-64 Linux with AVX2, Bash and Docker.
 
 ```bash
-image=rattlex/rattlex:v0.0.1
+image=rattlex/rattlex:latest
 docker pull --platform linux/amd64 "$image"
 
 cat > hello.rt <<'EOF'
@@ -41,10 +41,10 @@ Both platforms need Bash, curl and tar.
 
 - **Linux x86-64** requires AVX2 and GNU coreutils.
 - **macOS ARM64** requires an Apple Silicon Mac running macOS 15 or newer.
-  Use a native terminal (`uname -m` should print `arm64`). The installer uses
-  the system `shasum` and `codesign`. The example below needs Python 3.11+.
+  The installer detects Apple Silicon even in a Rosetta shell. It uses
+  the system `shasum` and `codesign`.
   To use an external drive, pass a new directory there as the last argument,
-  for example `bash install-rattlex.sh v0.0.3 /Volumes/Elements/rattlex`.
+  for example `bash install-rattlex.sh latest /Volumes/Elements/rattlex`.
   Downloads and extraction use the destination volume.
 
 ```bash
@@ -53,15 +53,40 @@ curl -fsSL https://raw.githubusercontent.com/chigwell/rattlex/main/install.sh -o
   ./rattlex/rattlex/build/rattlex --help
 ```
 
-Replace `latest` with `v0.0.3` to pin the first release with both binaries.
+For reproducible builds, replace `latest` with a published release tag.
 The installer verifies the archive checksum and installs the compiler and
 matching source tree together. Keep that directory intact. On macOS the
 compiler loads `libantt_facade.dylib` from the same directory as the executable.
 The Linux Bazel module lives in the inner `rattlex/rattlex/` directory.
 
+For the compiler and standard library alone, use [Homebrew](https://github.com/chigwell/homebrew-tap)
+on Apple Silicon or Linux x86-64 with AVX2. The formula pins a tested release
+and may lag behind GitHub. Use the full installer above for Bazel projects.
+
+```bash
+brew install chigwell/tap/rattlex
+rattlex --help
+```
+
 ### Hello World on Apple Silicon
 
-From the same directory, compile the bundled example and run it.
+With v0.0.4 or later on macOS or Linux, run these commands from the installer’s
+parent directory. For a Homebrew installation, skip the `export` line.
+
+```bash
+export PATH="$PWD/rattlex/rattlex/build:$PATH"
+echo 'fn main() { println!("Hello, world!"); }' > hello.rt
+rattlex run hello.rt
+rattlex build hello.rt
+./hello
+```
+
+`run` uses a temporary executable and returns its exit status. `build` writes
+an executable beside the source and refuses to replace an existing file.
+Both shortcuts skip proofs. On Apple Silicon, the first build prepares the
+standard library for later runs. To prepare it ahead of time, use `rattlex prepare`.
+
+With the v0.0.3 installer on macOS, use Python 3.11+ for the bundled example.
 
 ```bash
 python3 rattlex/macos/compile.py --unproved rattlex/rattlex/tests/programs/hello/src/main.rt -o ./hello
@@ -77,12 +102,10 @@ Linux verification theorem. For a source build on Mac use the
 
 ## Manage dependencies with rpack
 
-From the installation’s parent directory, create a project and add [rattle-json](https://github.com/chigwell/rattle-json). [rpack](https://github.com/chigwell/rpack) requires Python 3.11+ and Git.
+From the installation’s parent directory, create a project and add [rattle-json](https://github.com/chigwell/rattle-json). [rpack](https://github.com/chigwell/rpack) runs as a standalone executable and uses Git for remote dependencies. The command below builds it with Cargo. You can also install it with `brew install chigwell/tap/rpack`. Building Bazel projects still requires Linux x86-64 with AVX2.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install 'https://github.com/chigwell/rpack/archive/refs/tags/v0.2.0.tar.gz'
+cargo install --git https://github.com/chigwell/rpack.git --locked rattlex-manager
 mkdir my_app && cd my_app
 rpack init --name my_app --toolchain ../rattlex/rattlex
 rpack add rattle_json --git https://github.com/chigwell/rattle-json.git --version '^0.2.0'

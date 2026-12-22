@@ -3,25 +3,29 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
+      build_macos:
+        description: Build and attach the Apple Silicon compiler in this run
+        type: boolean
+        default: false
       macos_sha256:
-        description: SHA-256 of the macOS ARM64 release archive to attach to the draft (empty for Linux only)
+        description: SHA-256 of the macOS ARM64 release archive to attach to the draft (leave empty for automatic builds)
         type: string
         required: false
 
 permissions:
   contents: write
 
-concurrency:
-  group: rattlex-release
-  queue: max
-
 jobs:
   release:
+    concurrency:
+      group: rattlex-release
+      queue: max
     if: github.repository_id == '1503341447' && github.repository == 'chigwell/rattlex' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: rattle-builder
     outputs:
+      macos_draft: ${{ steps.controller.outputs.macos_draft }}
       building: ${{ steps.controller.outputs.building }}
       published: ${{ steps.controller.outputs.published }}
     steps:
@@ -34,6 +38,7 @@ jobs:
         id: controller
         env:
           GH_TOKEN: ${{ github.token }}
+          BUILD_MACOS: ${{ inputs.build_macos }}
           MACOS_SHA256: ${{ inputs.macos_sha256 }}
           BUILDER_SSH_KEY: ${{ secrets.BUILDER_SSH_KEY }}
           BUILDER_KNOWN_HOSTS: ${{ secrets.BUILDER_KNOWN_HOSTS }}
@@ -57,3 +62,38 @@ jobs:
           else
             gh workflow run compiler.yml -R "$GITHUB_REPOSITORY" --ref main -f checks=88
           fi
+
+  macos:
+    needs: release
+    if: needs.release.outputs.macos_draft != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/macos.yml
+
+  stage-macos:
+    needs: [release, macos]
+    concurrency:
+      group: rattlex-release
+      queue: max
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: rattlex-macos-arm64
+          path: incoming
+      - name: Package checked binaries and pin the uploaded digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAC_DRAFT: ${{ needs.release.outputs.macos_draft }}
+          CI_DIGEST: ${{ needs.macos.outputs.sha256 }}
+        run: |
+          python3 macos/package.py incoming/rattlex-macos-arm64.tar.gz "$CI_DIGEST" rattlex-macos-arm64.tar.gz
+          python3 .github/builder/stage_macos.py

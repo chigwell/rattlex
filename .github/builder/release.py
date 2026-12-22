@@ -11,7 +11,7 @@ from pathlib import Path
 
 REPO = "chigwell/rattlex"
 VERSION = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
-MARKER = r"([1-9][0-9]*)(?: macos-arm64:([0-9a-f]{64}))? -->\r?\n"
+MARKER = r"([1-9][0-9]*)(?: macos-arm64:([0-9a-f]{64}|pending))? -->\r?\n"
 REQUEST = re.compile(r"<!-- rattlex-build:" + MARKER)
 PAUSED = re.compile(r"<!-- rattlex-paused:" + MARKER)
 ARCHIVE = "rattlex-linux-x86_64.tar.gz"
@@ -101,6 +101,9 @@ def select_request(releases, manual):
     run = os.environ["GITHUB_RUN_ID"]
     mac = os.environ.get("MACOS_SHA256", "")
     require(not mac or re.fullmatch("[0-9a-f]{64}", mac), "Invalid macOS SHA-256.")
+    if os.environ.get("BUILD_MACOS") == "true":
+        require(not mac, "Choose either an automatic Mac build or a pinned archive.")
+        mac = "pending"
     marker = f" macos-arm64:{mac}" if mac else ""
     notes = api("releases/generate-notes", "POST", tag_name=tag, target_commitish=sha)
     intro = ""
@@ -203,6 +206,13 @@ def collect(release, manual):
     require(api(f"compare/{sha}...main?per_page=1")["status"] in ("ahead", "identical"),
             "Requested commit is outside main.")
     state = builder(command)
+    if match.group(2) == "pending":
+        require(state in ("ready", "building"), "Unexpected response from the build host.")
+        if manual and os.environ["GITHUB_RUN_ID"] == match.group(1):
+            set_output("macos_draft", str(release["id"]))
+        report(f"{tag} is waiting for the checked Apple Silicon build from run {match.group(1)}.")
+        set_output("building", tag)
+        return
     if state == "building":
         report(f"{tag} ({sha}) is building. Scheduled checks will collect it.")
         set_output("building", tag)
@@ -216,7 +226,7 @@ def collect(release, manual):
     expected = {p.name: "sha256:" + digest(p) for p in (archive, checksum)}
 
     existing = current_assets(endpoint, release)
-    # The maintainer stages the checked Mac archive on this draft while Linux builds.
+    # The workflow or maintainer stages the checked Mac archive on this draft while Linux builds.
     # Keep the Linux checksum single-entry for older installers and Docker.
     mac = match.group(2)
     if mac:

@@ -34,6 +34,14 @@ On Apple Silicon, [install the macOS ARM64 release](../README.md#install-a-relea
 and [compile a native program](../README.md#hello-world-on-apple-silicon).
 The Bazel instructions below are for Linux.
 
+From v0.0.4, the installed compiler also handles a single trusted source file
+on either platform. `build/rattlex build hello.rt` creates `./hello` if that
+path is unused. `build/rattlex run hello.rt` compiles in a temporary directory,
+runs the program and returns its status. Both shortcuts pass `--unproved` and
+offer no verification guarantees. They read `library/` beside the `build/`
+directory. Set `RATTLEX_LIBRARY` to the matching library directory if you move
+the executable separately.
+
 You will need x86-64 Linux with AVX2, 16 GiB of memory, about 10 GB of disk, network access, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`. [Install a tagged release](../README.md#install-a-release) for a prebuilt compiler or [build from an existing source tree](#building-from-source). Only a local bootstrap requires rustup and 32 GiB of memory. Once you have `build/rattlex`, run the following from this folder.
 
 ```sh

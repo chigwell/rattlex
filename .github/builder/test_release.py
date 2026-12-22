@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import release as r
+import stage_macos
 
 SHA = "a" * 40
 DRAFT = dict(id=1, tag_name="v0.0.1", target_commitish=SHA, draft=True, prerelease=False,
@@ -81,6 +82,14 @@ class Selection(unittest.TestCase):
             self.assertEqual(r.select_request([], True), DRAFT)
             api.assert_called_with("releases", "POST", draft=True, name="v0.0.1",
                                    target_commitish=SHA, tag_name="v0.0.1", body=DRAFT["body"])
+
+    def test_automatic_build_marks_draft_pending(self):
+        with self.draft_dispatch() as api, patch.dict(os.environ, BUILD_MACOS="true", MACOS_SHA256=""):
+            r.select_request([], True)
+            self.assertEqual(r.REQUEST.match(api.call_args.kwargs["body"]).groups(), ("42", "pending"))
+            os.environ["MACOS_SHA256"] = "a" * 64
+            with self.assertRaisesRegex(RuntimeError, "either"):
+                r.select_request([], True)
 
     def test_mac_request_pins_digest_before_starting(self):
         with self.draft_dispatch() as api, patch.dict(os.environ, MACOS_SHA256="bad"):
@@ -162,6 +171,34 @@ class Publication(unittest.TestCase):
         self.ssh.assert_called_once_with(f"start v0.0.1 {SHA} 42")
         self.assertFalse(self.assets or self.published)
         self.assertEqual(self.outputs.read_text(), "building=v0.0.1\n")
+
+    def test_wait_for_automatic_mac_when_linux_is_ready(self):
+        draft = dict(DRAFT, body="<!-- rattlex-build:42 macos-arm64:pending -->\n\nNotes")
+        with patch.dict(os.environ, GITHUB_RUN_ID="42"):
+            r.collect(draft, True)
+        self.assertEqual(self.outputs.read_text(), "macos_draft=1\nbuilding=v0.0.1\n")
+        self.outputs.unlink()
+        r.collect(draft, False)
+        self.assertEqual(self.outputs.read_text(), "building=v0.0.1\n")
+        self.assertFalse(self.published or self.assets)
+
+    def test_automatic_mac_upload(self):
+        self.draft = dict(DRAFT, body="<!-- rattlex-build:42 macos-arm64:pending -->\n\nNotes")
+        archive = Path(r.MAC_ARCHIVE)
+        archive.write_bytes(b"checked")
+        digest = r.digest(archive)
+        updated = dict(self.draft, body=self.draft["body"].replace("pending", digest))
+        with patch.object(stage_macos, "api", side_effect=[self.draft, updated]) as api:
+            stage_macos.stage("1", "42", SHA)
+            self.assertEqual(api.call_args.kwargs["body"], self.draft["body"].replace("pending", digest))
+            self.assertEqual(self.assets[r.MAC_ARCHIVE]["digest"], "sha256:" + digest)
+        with patch.object(stage_macos, "api", return_value=self.draft):
+            for run, sha in [("41", SHA), ("42", "c" * 40)]:
+                with self.assertRaisesRegex(RuntimeError, "Wrong draft"):
+                    stage_macos.stage("1", run, sha)
+            archive.write_bytes(b"changed")
+            with self.assertRaisesRegex(RuntimeError, "Conflicting asset"):
+                stage_macos.stage("1", "42", SHA)
 
     def test_dual_release_requires_checked_mac_archive(self):
         mac = "c" * 64

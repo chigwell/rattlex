@@ -1,7 +1,8 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! The imports from the facade. We assume only that each is safe to call, and that it ends:
+//! The imports from the facade. Except for the unconfined CLI entry point, we assume
+//! only that each is safe to call, and that it ends:
 //! it returns or aborts. `AnttMayPanic` is true, so it assumes nothing. It is opaque so that no proof of ours
 //! can use it.
 
@@ -667,6 +668,11 @@ unsafe extern "Rust" {
     #[rust_name = "Error::message"]
     pub safe fn message(error: &Error) -> &str
         total_if { ⊤ }
+        panics_only_if { AnttMayPanic };
+
+    // Only the command-line driver uses this. Building and running a program may block.
+    #[unconfined]
+    pub safe fn single_file(action: &str, source: &str, compiler_hash: &[u8]) -> u8
         panics_only_if { AnttMayPanic };
 }
 
