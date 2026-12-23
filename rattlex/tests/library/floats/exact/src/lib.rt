@@ -1,9 +1,11 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Callers that rely on the contracts of `mul_add` and the float classification tests.
+//! Callers that rely on the contracts of float arithmetic and classification.
 
 #![total]
+
+ghost { from RattlexIeee.Float use canonical_nan, canonicalize, fin, inf };
 
 pub fn fused(x: f64, factor: f64, term: f64) -> f64
     requires { specs.NotNan (specs.mul_add specs.binary64 x factor term) }
@@ -18,6 +20,38 @@ pub fn fused_narrow(x: f32, factor: f32, term: f32) -> f32
 {
     x.mul_add(factor, term)
 }
+
+macro_rules! check_algebraic {
+    ($T:ident, $finite:ident, $zeros:ident, $nans:ident, $limit:literal, $power:literal, $payload:literal) => {
+        pub fn $finite() -> ($T, $T, $T)
+            ensures sum { canonicalize result.0 ≡ fin false 1 (pos $power ) }
+            ensures difference { canonicalize result.1 ≡ fin true 1 (pos 1) }
+            ensures remainder { canonicalize result.2 ≡ fin true 3 (pos 0) }
+        {
+            // At 2^24 for f32 and 2^53 for f64, adding one ties and rounds back to the even value.
+            ($T::algebraic_add($limit, 1.0), $T::algebraic_sub(1.0, 3.0), $T::algebraic_rem(-7.0, 4.0))
+        }
+
+        pub fn $zeros() -> ($T, $T, $T)
+            ensures product { canonicalize result.0 ≡ fin true 0 (pos 0) }
+            ensures quotient { canonicalize result.1 ≡ inf true }
+            ensures remainder { canonicalize result.2 ≡ fin true 0 (pos 0) }
+        {
+            ($T::algebraic_mul(-0.0, 2.0), $T::algebraic_div(1.0, -0.0), $T::algebraic_rem(-4.0, 2.0))
+        }
+
+        pub fn $nans() -> ($T, $T)
+            ensures invalid { canonicalize result.0 ≡ canonical_nan }
+            ensures propagated { canonicalize result.1 ≡ canonical_nan }
+        {
+            let nan = $T::from_bits($payload);
+            ($T::INFINITY.algebraic_sub($T::INFINITY), nan.algebraic_add(1.0))
+        }
+    };
+}
+
+check_algebraic!(f32, finite_f32, signed_zero_f32, nans_f32, 16777216.0, 24, 0x7fc0_0001);
+check_algebraic!(f64, finite_f64, signed_zero_f64, nans_f64, 9007199254740992.0, 53, 0x7ff8_0000_0000_0001);
 
 macro_rules! check_classes {
     ($($name:ident: $value:expr => ($normal:ident, $subnormal:ident)),*) => {$(
