@@ -100,30 +100,40 @@ macro_rules! float_parts {
                 if self <= other { 0.0 } else { self.sub(other) }
             }
 
-            // ---- Arithmetic that may be reordered, though it never is
+            // ---- Arithmetic with the same rounding and NaN rules as the operator traits
 
             #[inline]
-            pub const fn algebraic_add(self, other: $T) -> $T {
+            pub const fn algebraic_add(self, other: $T) -> $T
+                ensures { specs.float_operators.IsSum ( $format ) self other result }
+            {
                 choose_bits(rounding_cast::<_, MaybeNan<$T>>(self) + rounding_cast(other))
             }
 
             #[inline]
-            pub const fn algebraic_sub(self, other: $T) -> $T {
+            pub const fn algebraic_sub(self, other: $T) -> $T
+                ensures { specs.float_operators.IsDifference ( $format ) self other result }
+            {
                 choose_bits(rounding_cast::<_, MaybeNan<$T>>(self) - rounding_cast(other))
             }
 
             #[inline]
-            pub const fn algebraic_mul(self, other: $T) -> $T {
+            pub const fn algebraic_mul(self, other: $T) -> $T
+                ensures { specs.float_operators.IsProduct ( $format ) self other result }
+            {
                 choose_bits(rounding_cast::<_, MaybeNan<$T>>(self) * rounding_cast(other))
             }
 
             #[inline]
-            pub const fn algebraic_div(self, other: $T) -> $T {
+            pub const fn algebraic_div(self, other: $T) -> $T
+                ensures { specs.float_operators.IsQuotient ( $format ) self other result }
+            {
                 choose_bits(rounding_cast::<_, MaybeNan<$T>>(self) / rounding_cast(other))
             }
 
             #[inline]
-            pub const fn algebraic_rem(self, other: $T) -> $T {
+            pub const fn algebraic_rem(self, other: $T) -> $T
+                ensures { specs.float_operators.IsRemainder ( $format ) self other result }
+            {
                 $remainder(self, other)
             }
         }
