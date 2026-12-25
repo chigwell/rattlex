@@ -3,8 +3,10 @@
 
 -- The tests, signs, order and rounding of both formats. A result that is a NaN is written as the canonical one.
 
+from Rattlex.core.specs.Numbers.F64.Methods use zero
+from Rattlex.core.specs.Numbers.F64.Operators use IsDifference
 from RattlexIeee.Arithmetic use div, sub
-from RattlexIeee.Compare use lt
+from RattlexIeee.Compare use le, lt
 from RattlexIeee.Convert use of_int
 from RattlexIeee.Float use Float, Format, fin, inf, is_nan
 from RattlexIntegers.Integer use pos, ℤ
@@ -29,6 +31,10 @@ least x y = cond (lt x y || is_nan y) x y
 
 abbrev pub greatest : Float → Float → Float
 greatest x y = cond (lt y x || is_nan y) x y
+
+-- Equal infinities give positive zero. An unordered pair takes the subtraction branch.
+abbrev pub IsAbsSub : Format → (x y result : Float) → Type 0
+IsAbsSub f x y result = cond (le x y) (result ≡ zero) (IsDifference f x y result)
 
 abbrev pub fraction : Format → Float → Float
 fraction f x = sub f x (to_whole toward_zero f x)

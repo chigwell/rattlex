@@ -53,6 +53,44 @@ macro_rules! check_algebraic {
 check_algebraic!(f32, finite_f32, signed_zero_f32, nans_f32, 16777216.0, 24, 0x7fc0_0001);
 check_algebraic!(f64, finite_f64, signed_zero_f64, nans_f64, 9007199254740992.0, 53, 0x7ff8_0000_0000_0001);
 
+macro_rules! check_abs_sub {
+    ($T:ident, $clamped:ident, $positive:ident, $nans:ident, $limit:literal, $power:literal, $payload:literal) => {
+        pub fn $clamped() -> ($T, $T, $T, $T)
+            ensures equal { result.0 ≡ fin false 0 (pos 0) }
+            ensures less { result.1 ≡ fin false 0 (pos 0) }
+            ensures signed_zero { result.2 ≡ fin false 0 (pos 0) }
+            ensures equal_infinities { result.3 ≡ fin false 0 (pos 0) }
+        {
+            (
+                $T::abs_sub(3.0, 3.0),
+                $T::abs_sub(1.0, 3.0),
+                $T::abs_sub(-0.0, 0.0),
+                $T::INFINITY.abs_sub($T::INFINITY),
+            )
+        }
+
+        pub fn $positive() -> ($T, $T, $T)
+            ensures difference { canonicalize result.0 ≡ fin false 5 (pos 0) }
+            ensures rounded { canonicalize result.1 ≡ fin false 1 (pos $power ) }
+            ensures infinite { canonicalize result.2 ≡ inf false }
+        {
+            // Subtracting -1 at 2^24 or 2^53 ties and rounds back to the even value.
+            ($T::abs_sub(7.0, 2.0), $T::abs_sub($limit, -1.0), $T::INFINITY.abs_sub(1.0))
+        }
+
+        pub fn $nans() -> ($T, $T)
+            ensures left { canonicalize result.0 ≡ canonical_nan }
+            ensures right { canonicalize result.1 ≡ canonical_nan }
+        {
+            let nan = $T::from_bits($payload);
+            (nan.abs_sub(1.0), $T::abs_sub(1.0, nan))
+        }
+    };
+}
+
+check_abs_sub!(f32, clamped_f32, positive_f32, unordered_f32, 16777216.0, 24, 0x7fc0_0001);
+check_abs_sub!(f64, clamped_f64, positive_f64, unordered_f64, 9007199254740992.0, 53, 0x7ff8_0000_0000_0001);
+
 macro_rules! check_classes {
     ($($name:ident: $value:expr => ($normal:ident, $subnormal:ident)),*) => {$(
         pub fn $name() -> (bool, bool)
