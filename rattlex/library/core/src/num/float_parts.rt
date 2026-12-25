@@ -94,9 +94,11 @@ macro_rules! float_parts {
 
             // ---- Arithmetic
 
-            /// `self - other`, or 0 if that is negative.
+            /// Positive zero if `self <= other`, otherwise the rounded difference.
             #[inline]
-            pub fn abs_sub(self, other: $T) -> $T {
+            pub fn abs_sub(self, other: $T) -> $T
+                ensures { specs.plain_floats.IsAbsSub ( $format ) self other result }
+            {
                 if self <= other { 0.0 } else { self.sub(other) }
             }
 
