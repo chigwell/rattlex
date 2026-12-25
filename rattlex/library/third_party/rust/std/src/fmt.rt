@@ -205,7 +205,16 @@ pub trait Write {
             ]
         };
 
-    fn write_char(&mut self, character: char) -> Result {
+    fn write_char(&mut self, character: char) -> Result
+        ensures {
+            elim (failed self.old) [
+                None ↦ ⊤
+              | Some _ ↦ specs.fmt.Reports (failed self.new) result
+                    × (specs.fmt.is_ok result ≡ true
+                      → specs.fmt.Appends written (specs.utf8.encode character) self.old self.new)
+            ]
+        }
+    {
         self.write_str(character.encode_utf8(&mut [0; 4]))
     }
 

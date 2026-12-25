@@ -2,4 +2,5 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 pub use Rattlex.core.specs.Numbers.Writing as writing
+pub use Rattlex.core.specs.Text.Utf8 as utf8
 pub use Rattlex.std.specs.Debug as debug
