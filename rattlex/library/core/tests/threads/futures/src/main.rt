@@ -54,10 +54,22 @@ async fn at_once() -> u8
     future::ready(7).await
 }
 
+#[total]
+fn poll_twice<T>(context: &mut Context<'_>) -> (Poll<T>, Poll<T>)
+    ensures { (result.0 ≡ Poll.Pending) × (result.1 ≡ Poll.Pending) }
+{
+    let mut future = future::pending::<T>();
+    (future.poll(context), future.poll(context))
+}
+
 fn main() -> u8
     ensures { result ≡ 42 }
 {
     let mut context = Context::from_waker(Waker::noop());
+    let (Poll::Pending, Poll::Pending) = poll_twice::<u8>(&mut context) else {
+        return 1
+    };
+
     let mut future = start(send(Request { size: 7 }));
     let Poll::Ready(7) = future.poll(&mut context) else { abort() };
 
