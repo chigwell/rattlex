@@ -6,6 +6,20 @@
 
 use std::path::{Path, PathBuf};
 
+pub fn deref_keeps_separators() -> bool
+    ensures { result ≡ true }
+{
+    let path = PathBuf::from("a//b");
+    let borrowed: &Path = &*path;
+    borrowed.as_os_str().as_bytes() == b"a//b"
+}
+
+pub fn deref_empty() -> bool
+    ensures { result ≡ true }
+{
+    PathBuf::new().as_os_str().is_empty()
+}
+
 pub fn joined_len() -> usize
     ensures { result ≡ 3 }
 {
