@@ -5,12 +5,13 @@
 
 from Rattlex.core.specs.Numbers.F64.Methods use zero
 from Rattlex.core.specs.Numbers.F64.Operators use IsDifference
-from RattlexIeee.Arithmetic use div, sub
+from RattlexIeee.Arithmetic use div, mul, sub
 from RattlexIeee.Compare use le, lt
 from RattlexIeee.Convert use of_int
 from RattlexIeee.Float use Float, Format, fin, inf, is_nan
+from RattlexIeee.Round use round
 from RattlexIntegers.Integer use pos, ℤ
-from Prim.Native.Nat use ℕ
+from Prim.Native.Nat use ℕ, ◌^◌
 from std.Bool use Bool, cond, false, true, ◌||◌
 from std.Path use ◌≡◌
 pub from RattlexIeee.Arithmetic use
@@ -41,6 +42,13 @@ fraction f x = sub f x (to_whole toward_zero f x)
 
 abbrev pub reciprocal : Format → Float → Float
 reciprocal f x = div f (fin false 1 (pos 0)) x
+
+-- Round each decimal literal to the input format before multiplying.
+abbrev pub to_degrees : Format → Float → Float
+to_degrees f x = mul f x (round f false 57295779513082320877 (10 ^ 18))
+
+abbrev pub to_radians : Format → Float → Float
+to_radians f x = mul f x (round f false 17453292519943295769 (10 ^ 21))
 
 -- ---- From an integer
 

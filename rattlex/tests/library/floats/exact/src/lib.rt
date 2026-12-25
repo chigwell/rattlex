@@ -5,6 +5,7 @@
 
 #![total]
 
+ghost { from RattlexIeee.Bits use of_bits };
 ghost { from RattlexIeee.Float use canonical_nan, canonicalize, fin, inf };
 
 pub fn fused(x: f64, factor: f64, term: f64) -> f64
@@ -90,6 +91,35 @@ macro_rules! check_abs_sub {
 
 check_abs_sub!(f32, clamped_f32, positive_f32, unordered_f32, 16777216.0, 24, 0x7fc0_0001);
 check_abs_sub!(f64, clamped_f64, positive_f64, unordered_f64, 9007199254740992.0, 53, 0x7ff8_0000_0000_0001);
+
+macro_rules! check_angle {
+    ($name:ident, $T:ident, $format:path, $method:ident, $input:literal, $bits:literal, $payload:literal) => {
+        pub fn $name() -> ($T, $T, $T, $T, $T, $T)
+            ensures rounded { canonicalize result.0 ≡ of_bits $format $bits }
+            ensures positive_zero { canonicalize result.1 ≡ fin false 0 (pos 0) }
+            ensures negative_zero { canonicalize result.2 ≡ fin true 0 (pos 0) }
+            ensures positive_infinity { canonicalize result.3 ≡ inf false }
+            ensures negative_infinity { canonicalize result.4 ≡ inf true }
+            ensures nan { canonicalize result.5 ≡ canonical_nan }
+        {
+            (
+                $T::$method($input),
+                $T::$method(0.0),
+                $T::$method(-0.0),
+                $T::INFINITY.$method(),
+                $T::NEG_INFINITY.$method(),
+                $T::from_bits($payload).$method(),
+            )
+        }
+    };
+}
+
+// For 9 radians and 321 degrees, rounding the factor before multiplying changes
+// the result by one unit in the last place in both formats.
+check_angle!(degrees_f32, f32, specs::binary32, to_degrees, 9.0, 0x4400ea5f, 0x7fc0_0001);
+check_angle!(radians_f32, f32, specs::binary32, to_radians, 321.0, 0x40b347bc, 0x7fc0_0001);
+check_angle!(degrees_f64, f64, specs::binary64, to_degrees, 9.0, 0x40801d4bced81d1c, 0x7ff8_0000_0000_0001);
+check_angle!(radians_f64, f64, specs::binary64, to_radians, 321.0, 0x401668f791899724, 0x7ff8_0000_0000_0001);
 
 macro_rules! check_classes {
     ($($name:ident: $value:expr => ($normal:ident, $subnormal:ident)),*) => {$(
