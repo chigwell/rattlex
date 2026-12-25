@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Counts and rotations at each width, with zero and with amounts of a whole turn or more.
+//! Counts, rotations and isolated bits, including zero and the sign bit.
 
 #![total]
 
@@ -26,6 +26,32 @@ fn rotations() -> bool {
         & (1usize.rotate_right(u32::MAX) == 2)
 }
 
+fn unsigned_bits() -> bool
+    ensures { result ≡ true }
+{
+    (0u8.isolate_lowest_one() == 0)
+        & (0u8.isolate_highest_one() == 0)
+        & (0x8000u16.isolate_lowest_one() == 0x8000)
+        & (0x8000u16.isolate_highest_one() == 0x8000)
+        & (0x34usize.isolate_lowest_one() == 4)
+        & (0x34usize.isolate_highest_one() == 32)
+}
+
+fn signed_bits() -> bool
+    ensures { result ≡ true }
+{
+    (0i32.isolate_lowest_one() == 0)
+        & (0i32.isolate_highest_one() == 0)
+        & (i128::MIN.isolate_lowest_one() == i128::MIN)
+        & (i128::MIN.isolate_highest_one() == i128::MIN)
+        & ((-12i8).isolate_lowest_one() == 4)
+        & ((-12i8).isolate_highest_one() == i8::MIN)
+}
+
 fn main() -> u8 {
-    if counts() & rotations() & (AT_COMPILE_TIME == 0) { 0 } else { 1 }
+    if counts() & rotations() & unsigned_bits() & signed_bits() & (AT_COMPILE_TIME == 0) {
+        0
+    } else {
+        1
+    }
 }

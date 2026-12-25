@@ -1,0 +1,42 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The masks used by isolate_lowest_one and isolate_highest_one.
+
+from Prim.Native.Nat use bit_and, log2, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattlex.core.specs.Lemmas.Numbers.Integers.Bits use one_shifted
+from Rattlex.core.specs.Numbers.Bits use LeadingZeros, highest_bit, lowest_bit
+from native.Bits use
+    bit_and-bit_not-add, bit_and-le_left, bit_and-two-pow, bit_not, bit_not_of_lt, log2_self-le,
+    lt-log2_self, test_bit_def, zero-bit_and
+from native.Nat use div-eq_of_lt-le, mod-add-mod, mod-eq-sub-mod, mod-eq_of_lt, pow-suc, zero-add
+from std.Path use ap, ◌∙◌, ◌≡◌
+
+-- Negating n complements n - 1. The bits shared by n and n - 1 are exactly those to clear.
+pub isolate_low : (bits n : ℕ) → n < 2 ^ bits → bit_and n ((2 ^ bits - n) % 2 ^ bits) ≡ lowest_bit n
+isolate_low bits zero _ = zero-bit_and _
+isolate_low bits (suc m) fits =
+    let n = suc m in
+    let neg : (2 ^ bits - n) % 2 ^ bits ≡ bit_not bits (n - 1) =
+      rw (bit_not_of_lt bits (n - 1) omega, mod-eq_of_lt {n = 2 ^ bits - n} omega) omega in
+    let small : bit_and n (n - 1) < 2 ^ bits = omega (bit_and-le_left n (n - 1)) in
+    ap (bit_and n) neg ∙ omega (bit_and-bit_not-add bits n (n - 1), mod-eq_of_lt fits, mod-eq_of_lt small)
+
+-- The shift count is the u32 complement of the leading zero count.
+-- Each integer width divides 2 ^ 32, so the wrapping shift uses the highest set place.
+highest_place : (bits place count : ℕ) → bits ≤ 2 ^ 32 → 2 ^ 32 % bits ≡ 0
+    → place + 1 + count ≡ bits → (2 ^ 32 - 1 - count) % bits ≡ place
+highest_place bits place count small divides position =
+    let offset : 2 ^ 32 - 1 - count ≡ 2 ^ 32 - bits + place = omega in
+    rw (offset, ← mod-add-mod, ← mod-eq-sub-mod small, divides, zero-add) (mod-eq_of_lt omega)
+
+pub isolate_high : (bits n count : ℕ)
+    → LeadingZeros bits n count → bits ≤ 2 ^ 32 → 2 ^ 32 % bits ≡ 0
+    → bit_and n (1 * 2 ^ ((2 ^ 32 - 1 - count) % bits) % 2 ^ bits) ≡ highest_bit n
+isolate_high bits zero count _ _ _ = zero-bit_and _
+isolate_high bits (suc m) count leading small divides =
+    let n = suc m in
+    let position = leading.above_one omega in
+    let place = highest_place bits (log2 n) count small divides position in
+    let first : n / 2 ^ log2 n ≡ 1 = div-eq_of_lt-le (2 ^ log2 n)
+      (omega (log2_self-le n omega)) (omega (lt-log2_self n, pow-suc 2 (log2 n))) in
+    rw (place, one_shifted (log2 n) bits omega, bit_and-two-pow, test_bit_def, first) grind_qf
