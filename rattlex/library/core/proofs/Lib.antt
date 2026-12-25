@@ -5,6 +5,7 @@ mod proofs {𝓁} where
 from RattlexStatements.ThisTarget use usize_bits_cases
 from Rattlex.core.crate.proofs.Numbers.Integers.NonZero.Methods {𝓁} use
     some_power, some_signed_power, some_times
+from Rattlex.core.crate.proofs.Numbers.Integers.Ones use isolate_high, isolate_low
 from Rattlex.core.crate.proofs.Numbers.Operators.Arithmetic use word_width
 from Rattlex.core.specs.Lemmas.Numbers.Integers.Digits use more
 from Rattlex.core.specs.Lemmas.Numbers.Integers.Signed use signed
@@ -1541,6 +1542,7 @@ pub from Rattlex.core.crate.proofs.Numbers.Integers.Word {𝓁} use
     num-unsigned-mixed-impl-usize-checked_signed_diff-returns
 
 pub ruleset num-unsigned-default_tactic = (more, word_width, usize_bits_cases)
+pub ruleset num-unsigned-ones-default_tactic = (num-unsigned-default_tactic, isolate_low, isolate_high)
 pub ruleset num-signed-default_tactic = (signed, word_width, usize_bits_cases)
 pub ruleset num-wrappers-default_tactic = (default_tactic, usize_bits_cases)
 pub ruleset num-nonzero-unsigned-default_tactic = (default_tactic, some_power, usize_bits_cases)
