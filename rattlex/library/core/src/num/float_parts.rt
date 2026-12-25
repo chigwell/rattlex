@@ -88,6 +88,7 @@ macro_rules! float_parts {
             pub unsafe fn to_int_unchecked<Int>(self) -> Int
             where
                 $T: FloatCast<Int>,
+                ensures { type-FloatCast.cast_gives self result }
             {
                 FloatCast::cast(self)
             }
