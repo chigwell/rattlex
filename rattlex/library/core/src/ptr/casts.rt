@@ -10,12 +10,6 @@ pub const fn from_ref<T>(item: &T) -> *const T {
     unsafe { intrinsics::retype(item) }
 }
 
-/// `with_addr`, for code that is proved.
-#[inline]
-pub(crate) fn moved_to<T>(pointer: *const T, address: usize) -> *mut T {
-    intrinsics::with_addr(pointer, address)
-}
-
 impl<T> *const T {
     #[inline]
     pub fn is_null(self) -> bool

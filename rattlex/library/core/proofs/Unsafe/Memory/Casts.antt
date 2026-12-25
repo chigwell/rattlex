@@ -8,7 +8,7 @@ use Rattlex.core.contracts {𝓁} as contracts
 use Rattlex.core.crate.contracts {𝓁} as private
 use Rattlex.core.crate.goals {𝓁} as goals
 use Rattlex.core.crate.src
-from Rattlex.core.specs.Lemmas.Steps.ByHand {𝓁} use naming_pointer, naming_size, plain_result
+from Rattlex.core.specs.Lemmas.Steps.ByHand {𝓁} use naming_pointer, plain_result
 from Rattlex.core.specs.Lemmas.Written use fact_of
 use Rattlex.core.specs.Lemmas.Written
 from RattlexAssertions.Assertion {𝓁} use Resources
@@ -17,7 +17,6 @@ from RattlexContracts.Steps {𝓁, 𝓁} use leaving
 from RattlexLanguage.Syntax use Ty
 from RattlexLanguage.Types use Concrete
 from RattlexLanguage.Value use Value
-from RattlexOwnership.Model use left_of, right_of
 from RattlexOwnership.Name {𝓁} use concrete_of
 from RattlexOwnership.References use pointer_from
 from RattlexOwnership.Setting {𝓁} use
@@ -26,8 +25,8 @@ from RattlexOwnership.Values use HasType, first_value, type_size
 from RattlexSep.Statements.Conversions {𝓁} use TransmutesTo, transmuting
 from RattlexSep.Statements.Copies {𝓁} use converting, past_copies
 from RattlexSep.Statements.Known use nothing_known
-from RattlexSep.Statements.Scalars use as_raw, typed_raw
-from RattlexSep.Statements.Steps {𝓁} use assigning, returning, rewriting, typing
+from RattlexSep.Statements.Scalars use as_raw
+from RattlexSep.Statements.Steps {𝓁} use returning, typing
 from RattlexSpecs.Contract {𝓁} use the_logic
 from RattlexSpecs.Proofs.SepAssertion {𝓁} use first, itself, ◌⨾◌
 from RattlexSpecs.Proofs.SepObtaining use obtain
@@ -69,20 +68,6 @@ mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
           naming_pointer 0 refl as_raw
           converting refl as_raw refl
           past_copies refl
-          returning refl
-          leaving [] refl (plain_result G Ty.raw_pointer _ _ λ _. tt)
-
-  pub ptr-casts-moved_to-by_hand : goals.ptr-casts-moved_to
-  ptr-casts-moved_to-by_hand G B g _ _ _ =
-      implementing src.ptr-casts-moved_to [ concrete_of g.T.name ]
-        (goal_contract private.ptr-casts-moved_to-contract none B g) nothing_known refl refl
-        λ (a, _) τ t _ _. do
-          have [ "pre" ] [ "arguments" ] (first _)
-          have [ "arguments" ] [ "pointer", "address" ] itself
-          typed ← typing 0 refl
-          rewriting 0 refl (typed_raw typed).0
-          _ ← naming_size _ (left_of (right_of a.models)) G 1 "address" refl
-          assigning refl
           returning refl
           leaving [] refl (plain_result G Ty.raw_pointer _ _ λ _. tt)
 

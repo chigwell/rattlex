@@ -5,6 +5,7 @@
 
 pub mod Index
 pub mod Parts
+pub mod Places
 pub mod Functions
 pub mod Arrays
 pub mod Views

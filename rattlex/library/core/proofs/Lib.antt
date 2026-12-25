@@ -1064,7 +1064,7 @@ pub from Rattlex.core.crate.proofs.Unsafe.Memory.Mem {𝓁} use
     mem-align_of-by_hand, mem-drop, mem-forget-by_hand, mem-forget_linear-by_hand,
     mem-replace-by_hand, mem-size_of-by_hand
 pub from Rattlex.core.crate.proofs.Unsafe.Memory.Casts {𝓁} use
-    ptr-casts-from_ref-by_hand, ptr-casts-moved_to-by_hand, ptr-casts-impl-const-T-cast_mut-by_hand,
+    ptr-casts-from_ref-by_hand, ptr-casts-impl-const-T-cast_mut-by_hand,
     ptr-casts-impl-mut-T-cast_const-by_hand, ptr-casts-from_mut-by_hand,
     ptr-functions-as_non_null-by_hand
 pub from Rattlex.core.crate.proofs.Unsafe.Memory.Swapping {𝓁} use
@@ -1245,6 +1245,9 @@ pub from Rattlex.core.crate.proofs.Sequences.Slice.Parts {𝓁} use
     slice-impl-MutSlice-a-T-as_mut_ptr-by_hand, slice-impl-MutSlice-a-T-as_mut_ptr-rows-by_hand,
     slice-impl-RefSlice-a-T-as_ptr-by_hand, slice-impl-RefSlice-a-T-as_ptr-rows-by_hand,
     slice-impl-RefSlice-a-T-3-len-rows-by_hand
+pub from Rattlex.core.crate.proofs.Sequences.Slice.Places {𝓁} use
+    slice-places-impl-RefSlice-a-T-as_ptr_range-by_hand,
+    slice-places-impl-MutSlice-a-T-as_mut_ptr_range-by_hand
 pub from Rattlex.core.crate.proofs.Sequences.Slice.Views {𝓁} use
     slice-views-are_bytes-by_hand, slice-views-array_of_one-by_hand, slice-views-empty_mut-by_hand,
     slice-views-from_ref-by_hand, slice-views-to_mut_array-by_hand

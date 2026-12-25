@@ -11,9 +11,14 @@ use crate::ptr;
 
 impl<'a, T> RefSlice<'a, T> {
     #[inline]
-    pub fn as_ptr_range(self) -> Range<*const T> {
-        let start = self.as_ptr();
-        start..past(start, self.len()).cast_const()
+    pub fn as_ptr_range(self) -> Range<*const T>
+        ensures ordered { result.start.address ≤ result.end.address }
+        ensures empty { length self.now ≡ 0 → result.end ≡ result.start }
+        ensures* { specs.fact (specs.slice.PointerRange T-name self-mir result-mir) }
+    {
+        let RefSlice { start, len } = self;
+        let start = start.as_ptr() as *const T;
+        start..start.wrapping_add(len)
     }
 
     /// The index of an element, by its address. It panics if `T` has no size.
@@ -42,16 +47,16 @@ impl<'a, T> RefSlice<'a, T> {
 
 impl<'a, T> MutSlice<'a, T> {
     #[inline]
-    pub fn as_mut_ptr_range(self) -> Range<*mut T> {
-        let len = self.len();
-        let start = self.as_mut_ptr();
-        start..past(start.cast_const(), len)
+    pub fn as_mut_ptr_range(self) -> Range<*mut T>
+        ensures unchanged { self.new ≡ self.old }
+        ensures ordered { result.start.address ≤ result.end.address }
+        ensures empty { length self.old ≡ 0 → result.end ≡ result.start }
+        ensures* { specs.fact (specs.slice.PointerRange T-name self-mir result-mir) }
+    {
+        let MutSlice { start, len } = self;
+        let start = start.as_ptr();
+        start..start.wrapping_add(len)
     }
-}
-
-#[inline]
-fn past<T>(start: *const T, len: usize) -> *mut T {
-    ptr::moved_to(start, start.addr().wrapping_add(len.wrapping_mul(size_of::<T>())))
 }
 
 #[derive_where(Clone, Drop)]

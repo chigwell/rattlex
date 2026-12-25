@@ -1,0 +1,231 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The exclusive end is representable even when no element occupies any bytes.
+from RattlexGenerated.Prelude use ThisTarget
+mod Places {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌≤◌
+use Rattlex.core.contracts {𝓁} as contracts
+use Rattlex.core.crate.goals {𝓁} as goals
+use Rattlex.core.crate.src
+from Rattlex.core.crate.proofs.Sequences.Slice.Dropping {𝓁, 𝓁} use ends_as_it_is
+use Rattlex.core.mir
+from Rattlex.core.specs.Lemmas.Steps.Allowances {𝓁} use asking_no_more
+from Rattlex.core.specs.Lemmas.Steps.ByHand {𝓁} use
+    and_scalar, asking_nothing, naming_latest_pointer, only_starred, rewriting_latest, scalars, starred_part
+from Rattlex.core.specs.Lemmas.Steps.Entering {𝓁} use entered, passed_on
+from Rattlex.core.specs.Lemmas.Steps.Invoking use invoking
+from Rattlex.core.specs.Lemmas.Tokens {𝓁} use bounded_callee, calls_bounded
+from Rattlex.core.specs.Lemmas.Unsafe.Memory.Addresses {𝓁} use away_is_element
+from Rattlex.core.specs.Lemmas.Unsafe.Slices {𝓁} use
+    arguments_of, decoded_length, from_fields, open_slice, slice_facts, slice_parts, slices_used
+from Rattlex.core.specs.Lemmas.Written use fact_of, to_clause
+from Rattlex.core.specs.Unsafe.Addresses use elements_away
+use Rattlex.core.types {𝓁} as types
+from RattlexAssertions.Assertion {𝓁} use Resources, emp, ◌⊢◌
+from RattlexAssertions.Quantifiers use truth
+from RattlexContracts.Steps use implementing
+from RattlexContracts.Steps {𝓁, 𝓁} use leaving
+from RattlexDescriptions.DataType {𝓁} use DataType, fields_use, owning_fields
+from RattlexDescriptions.Use {𝓁} use Basics
+from RattlexIntegers.Integer use pos
+from RattlexLanguage.Syntax use Ty
+from RattlexLanguage.Target use unsigned_word
+from RattlexLanguage.Types use instance_of, to_args
+from RattlexLanguage.Value use Pointer, aggregate, ptr, to_values
+from RattlexOwnership.Builtin {𝓁} use Scalar
+from RattlexOwnership.Meaning {𝓁} use own
+from RattlexOwnership.Model use left_of
+from RattlexOwnership.Name {𝓁} use Name, concrete_of
+from RattlexOwnership.Proofs.Lifetime use ⊑_trans
+from RattlexOwnership.References use mut_now, pointer_from, pointer_model, variant
+from RattlexOwnership.Setting {𝓁} use
+    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes
+from RattlexOwnership.Slice {𝓁} use Array, element_at
+from RattlexOwnership.Stored.Setting {𝓁} use Defines
+from RattlexOwnership.Values use
+    a_usize, first_value, pointer_of, slice_length, slice_start, type_size
+from RattlexSep.Obtaining use learn
+from RattlexSep.Places.Typing use declared_variants
+from RattlexSep.Statements.Copies {𝓁} use past_copies
+from RattlexSep.Statements.Steps {𝓁} use assigning, returning, rewriting, typing
+from RattlexSpecs.Contract {𝓁} use the_logic
+from RattlexSpecs.Proofs.SepAssertion {𝓁} use add_emp, alone, first, itself, mono, ◌⨾◌
+from RattlexSpecs.Proofs.SepObtaining use obtain
+from RattlexSpecs.Proofs.SepQuantifiers use choosing, give
+from RattlexSpecs.Proofs.SepScript {𝓁} use have, update, ◌>>=◌, ◌>>◌
+from RattlexStatements.Proofs.Calls {𝓁} use goal_contract, known_by
+from RattlexStatements.Use {𝓁} use calls_function
+from RattlexTypes.Observing use observed_always
+from RattlexTypes.Slice.Arrays {𝓁} use array_end
+from RattlexTypes.Slice.Lengths {𝓁} use slice_ends
+from RattlexTyping.Givens {𝓁} use use_among
+from std.List use [], ◌∷◌
+from std.Option use none
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+abbrev Range : Name
+Range = types.ops-range-Range-name (Scalar Ty.raw_pointer)
+
+abbrev range_type : DataType
+range_type = contracts.ops-range-Range-type mir.ops-range-Range
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where
+
+  range_owned : (G : Basics)
+      → Defines range_type.head.id (owning_fields range_type S.declarations)
+      → (p q : Pointer)
+      → emp ⊢ own Range (variant 0 [ pointer_model p, pointer_model q ])
+          (aggregate (concrete_of Range) 0 (to_values [ ptr p, ptr q ]))
+  range_owned G declared p q =
+      let instance builtins = G.runtime.builtins in
+      and_scalar G Ty.raw_pointer (ptr p) (and_scalar G Ty.raw_pointer (ptr q) itself)
+      ⨾ from_fields range_type declared (arguments_of Range)
+          0 [ pointer_model p, pointer_model q ] [ ptr p, ptr q ] refl (λ _. tt)
+
+  empty_range : (T : Name) (p : Pointer) (n : ℕ) → n ≡ 0
+      → pointer_from (pointer_model (element_at T p n)) ≡ pointer_from (pointer_model p)
+  empty_range T p n zero =
+      let same : p.address + n * type_size (concrete_of T) ≡ p.address =
+          rw zero (omega only) in
+      ap (λ a. record (pointer_from (pointer_model p)) { address = a }) same
+
+  pub slice-places-impl-RefSlice-a-T-as_ptr_range-by_hand :
+      goals.slice-places-impl-RefSlice-a-T-as_ptr_range
+  slice-places-impl-RefSlice-a-T-as_ptr_range-by_hand G B x uses met _ =
+      let used = goals.slice-places-impl-RefSlice-a-T-as_ptr_range-uses in
+      let has = use_among G B.callees used uses in
+      let K = known_by G B.callees used uses in
+      implementing src.slice-places-impl-RefSlice-a-T-as_ptr_range [ concrete_of x.T.name ]
+        (goal_contract contracts.slice-places-impl-RefSlice-a-T-as_ptr_range-contract none B x) K refl refl
+        λ g τ t lasts suits. do
+          let instance builtins = G.runtime.builtins
+          let instance slices = slices_used G B.callees used uses refl
+          let instance calm = entered B t suits
+          let T = x.T.name
+          let id = types.slice-RefSlice-head.id
+          let c = instance_of id (to_args [ concrete_of T ])
+          let v = first_value g.0.values
+          let m = left_of g.0.models
+          let p = pointer_of (slice_start v)
+          let n = slice_length v
+          let q = element_at T p n
+          typed ← typing 0 refl
+          let fields = declared_variants (K.has_types id _ refl) (to_args [ concrete_of T ]) refl
+          rewriting 0 refl (slice_parts fields typed).0
+          is ← learn [ "pre" ] (first _ ⨾ first _ ⨾ slice_facts c x.lifetime-a T m v)
+          let fits = is.1
+          let live = met.1.0
+          let raw = contracts.ptr-impl-NonNull-T-as_ptr-contract
+          let move = contracts.ptr-addresses-impl-const-T-2-wrapping_add-contract
+          past_copies refl
+          assigning refl
+          assigning refl
+          past_copies refl
+          u ← invoking τ t
+              (bounded_callee G B raw (record { T = x.T }) (has (calls_function raw) refl)
+                (tt, (live, tt)))
+              (scalars [ ptr p ]) [] "start" refl lasts (passed_on B t _ suits) (calls_bounded B 1)
+              (only_starred (and_scalar G Ty.non_null (ptr p) itself) λ _. asking_nothing B.wanted tt)
+          naming_latest_pointer refl (λ h. h)
+          start ← obtain "start" (starred_part _ _ (λ r. truth (r ≡ p)) u)
+          rewriting_latest refl (ap ptr start)
+          past_copies refl
+          w ← invoking τ t
+              (bounded_callee G B move (record { T = x.T }) (has (calls_function move) refl)
+                (tt, (live, tt)))
+              (scalars [ ptr p, a_usize n ]) [] "end" refl lasts (passed_on B t _ suits) (calls_bounded B 1)
+              (only_starred (and_scalar G Ty.raw_pointer (ptr p)
+                (and_scalar G (Ty.int (unsigned_word S.declarations.target)) (a_usize n) itself))
+                λ _. asking_no_more B.wanted tt)
+          naming_latest_pointer refl (λ h. h)
+          end ← obtain "end" (starred_part _ _ (λ r. truth (r ≡ elements_away T p (pos n))) w)
+          rewriting_latest refl (ap ptr (end ∙ away_is_element T p n fits))
+          past_copies refl
+          assigning refl
+          past_copies refl
+          returning refl
+          let models = [ pointer_model p, pointer_model q ]
+          let values = [ ptr p, ptr q ]
+          let result = aggregate (concrete_of Range) 0 (to_values values)
+          let owned = range_owned G (has (fields_use range_type) refl) p q
+          leaving [] refl (
+              choosing _ (variant 0 models, result) (
+                add_emp ⨾ mono (owned ⨾ give refl) (
+                  add_emp ⨾ mono (observed_always λ π. record { lower = record {
+                    ordered = omega only;
+                    empty = λ h. empty_range T p n (sym (decoded_length (x.T.decode π) m is.0) ∙ h);
+                  } }) (give refl))))
+
+  pub slice-places-impl-MutSlice-a-T-as_mut_ptr_range-by_hand :
+      goals.slice-places-impl-MutSlice-a-T-as_mut_ptr_range
+  slice-places-impl-MutSlice-a-T-as_mut_ptr_range-by_hand G B x uses met _ =
+      let used = goals.slice-places-impl-MutSlice-a-T-as_mut_ptr_range-uses in
+      let has = use_among G B.callees used uses in
+      let K = known_by G B.callees used uses in
+      implementing src.slice-places-impl-MutSlice-a-T-as_mut_ptr_range [ concrete_of x.T.name ]
+        (goal_contract contracts.slice-places-impl-MutSlice-a-T-as_mut_ptr_range-contract none B x) K refl refl
+        λ g τ t lasts suits. do
+          let instance builtins = G.runtime.builtins
+          let instance slices = slices_used G B.callees used uses refl
+          let instance calm = entered B t suits
+          let T = x.T.name
+          let id = types.slice-MutSlice-head.id
+          let c = instance_of id (to_args [ concrete_of T ])
+          let v = first_value g.0.values
+          let m = left_of g.0.models
+          let p = pointer_of (slice_start v)
+          let n = slice_length v
+          let q = element_at T p n
+          typed ← typing 0 refl
+          let fields = declared_variants (K.has_types id _ refl) (to_args [ concrete_of T ]) refl
+          rewriting 0 refl (slice_parts fields typed).0
+          let κ = x.lifetime-a
+          have [ "pre" ] [ "slice" ] (first _ ⨾ first _)
+          update [ "slice", "alive" ] [ "both" ]
+              (open_slice c τ T m v (⊑_trans lasts (fact_of met.0.satisfied)))
+          is ← obtain "both" itself
+          have [ "both" ] [ "ends", "alive" ]
+              (mono (ends_as_it_is G.runtime.builtins κ (Array T n) _ (ptr p)) itself)
+          let fits = array_end T is.1
+          let live = met.1.0
+          let raw = contracts.ptr-impl-NonNull-T-as_ptr-contract
+          let move = contracts.ptr-addresses-impl-mut-T-wrapping_add-contract
+          past_copies refl
+          assigning refl
+          assigning refl
+          past_copies refl
+          u ← invoking τ t
+              (bounded_callee G B raw (record { T = x.T }) (has (calls_function raw) refl)
+                (tt, (live, tt)))
+              (scalars [ ptr p ]) [] "start" refl lasts (passed_on B t _ suits) (calls_bounded B 1)
+              (only_starred (and_scalar G Ty.non_null (ptr p) itself) λ _. asking_nothing B.wanted tt)
+          naming_latest_pointer refl (λ h. h)
+          start ← obtain "start" (starred_part _ _ (λ r. truth (r ≡ p)) u)
+          rewriting_latest refl (ap ptr start)
+          past_copies refl
+          w ← invoking τ t
+              (bounded_callee G B move (record { T = x.T }) (has (calls_function move) refl)
+                (tt, (live, tt)))
+              (scalars [ ptr p, a_usize n ]) [] "end" refl lasts (passed_on B t _ suits) (calls_bounded B 1)
+              (only_starred (and_scalar G Ty.raw_pointer (ptr p)
+                (and_scalar G (Ty.int (unsigned_word S.declarations.target)) (a_usize n) itself))
+                λ _. asking_no_more B.wanted tt)
+          naming_latest_pointer refl (λ h. h)
+          end ← obtain "end" (starred_part _ _ (λ r. truth (r ≡ elements_away T p (pos n))) w)
+          rewriting_latest refl (ap ptr (end ∙ away_is_element T p n fits))
+          past_copies refl
+          assigning refl
+          past_copies refl
+          returning refl
+          let models = [ pointer_model p, pointer_model q ]
+          let values = [ ptr p, ptr q ]
+          let result = aggregate (concrete_of Range) 0 (to_values values)
+          let owned = range_owned G (has (fields_use range_type) refl) p q
+          leaving [ "ends" ] refl (
+              choosing _ (variant 0 models, result) (
+                add_emp ⨾ mono (owned ⨾ give refl) (
+                  alone ⨾ mono (to_clause λ π e. record {
+                    unchanged = slice_ends x.T.decode π m e;
+                    ordered = omega only;
+                    empty = λ h. empty_range T p n (sym (decoded_length (x.T.decode π) (mut_now m) is.0) ∙ h);
+                  }) (give refl))))
