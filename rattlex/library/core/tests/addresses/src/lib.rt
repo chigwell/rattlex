@@ -48,3 +48,19 @@ pub fn through_each_cast(it: *const u32) -> *const u16
 {
     it.cast::<u8>().cast_mut().cast::<u16>().cast_const()
 }
+
+pub fn empty_slice<T>(items: &[T]) -> bool
+    requires { length items.now ≡ 0 }
+    ensures { result ≡ true }
+{
+    let range = items.as_ptr_range();
+    core::ptr::eq(range.start, range.end)
+}
+
+pub fn mutable_span(items: &mut [u32]) -> usize
+    ensures { items.new ≡ items.old }
+    ensures { length items.old ≡ 0 → result ≡ 0 }
+{
+    let range = items.as_mut_ptr_range();
+    range.end.addr() - range.start.addr()
+}

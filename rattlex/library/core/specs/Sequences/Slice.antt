@@ -6,7 +6,7 @@ from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
 from Rattlex.core.specs.Unsafe.Memory use
     IsAddressable, IsSize, align_of, element, size_of, values_at
 from RattlexLanguage.Types use Declarations
-from RattlexLanguage.Value use Pointer
+from RattlexLanguage.Value use Pointer, Value, ptr, to_values
 from RattlexOwnership.Formula use Formula, fborrow, ftracks, ◌⋆◌
 from RattlexOwnership.Formula.Binders use fsome
 from RattlexOwnership.Lifetime use Lifetime
@@ -14,6 +14,7 @@ from RattlexOwnership.Model use Model, listed
 from RattlexOwnership.Name use Name
 from RattlexOwnership.References use MutValue, mut
 from RattlexOwnership.Slice use fshared_places
+from RattlexOwnership.Values use pointer_of, slice_length, slice_start, values_in
 from native.List use drop, get_elem?, length, take
 from std.Bool use Bool, cond
 from std.List use List, [], ◌++◌, ◌∷◌
@@ -109,6 +110,12 @@ abbrev pub mut_model : (name : ℕ) → List Model → Model
 mut_model name models = mut name (listed models)
 
 mod _ {𝓁} ⦃D : Declarations⦄ where
+  -- Both pointers retain the slice's provenance. This fact owns no memory.
+  abbrev pub PointerRange : Name {𝓁} → (slice range : Value) → Type 0
+  PointerRange T slice range =
+      let start = pointer_of (slice_start slice) in
+      values_in range ≡ to_values [ ptr start, ptr (element T start (slice_length slice)) ]
+
   abbrev pub AreParts : Name {𝓁} → Pointer → (count : ℕ) → Type 0
   AreParts T p count =
       0 < p.address
