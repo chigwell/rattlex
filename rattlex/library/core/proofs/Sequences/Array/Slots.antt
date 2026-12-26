@@ -9,7 +9,7 @@ use Rattlex.core.crate.needs {𝓁} as needs
 from Rattlex.core.specs.Traits.Iterator use listed
 from Rattlex.core.specs.Lemmas.Unsafe.Elements use at_bound
 from Rattlex.core.specs.Sequences.Slice.Slots use held
-from Rattlex.core.specs.Unsafe.Slot use filled
+from Rattlex.core.specs.Unsafe.Slot use AreFullIn, filled
 from native.List use get_elem?, get_elem?-eq-get_or, get_or, length, set
 from std.List use List, [], append-nil, append_assoc, ◌++◌, ◌∷◌
 from std.Logic use inl, inr, ◌≢◌, ◌⊎◌
@@ -56,6 +56,17 @@ mod _ {T : Type 0} where
         | none ↦ λ differs. absurd (differs refl)
         | some _ ↦ λ _. ap suc later
       ] (each start omega omega)
+
+  window_length : {slots : List (Option T)} {start end : ℕ} {items : List T}
+      → AreFullIn slots start end
+      → items ≡ held slots start (end - start)
+      → start ≤ end → end ≤ length slots
+      → end - start ≡ length items
+  window_length {slots} {start} {end} full is ordered fits =
+      sym (
+        ap length is
+        ∙ as_many slots (end - start) start λ i low high empty.
+            full i low omega (get_elem?-eq-get_or slots none omega ∙ ap some empty))
 
   shifted : (slot : Option T) (slots : List (Option T)) (count start : ℕ)
       → held (slot ∷ slots) (suc start) count ≡ held slots start count
@@ -112,12 +123,13 @@ array-iter-impl-DoubleEndedIterator-for-IntoIter-T-N-next_back-returns _ it =
       ∙ λ i. sym earlier i ++ listed ((ap (λ at. get_or left.items at none) last ∙ here) i) in
     grind only parts
 
+pub array-iter-impl-Iterator-for-IntoIter-T-N-size_hint-returns :
+    needs.array-iter-impl-Iterator-for-IntoIter-T-N-size_hint-returns-goal
+array-iter-impl-Iterator-for-IntoIter-T-N-size_hint-returns _ it =
+    let size = window_length it.ranges-fields_of-self.self-left-invariant.full it.fields_of-self.is omega omega in
+    ap (λ n. (n, some n)) (omega size)
+
 pub array-iter-impl-ExactSizeIterator-for-IntoIter-T-N-len-returns :
     needs.array-iter-impl-ExactSizeIterator-for-IntoIter-T-N-len-returns-goal
 array-iter-impl-ExactSizeIterator-for-IntoIter-T-N-len-returns _ it =
-    let left = it.fields_of-self.left in
-    let known = it.ranges-fields_of-self.self-left-invariant in
-    sym (
-      ap length it.fields_of-self.is
-      ∙ as_many left.items (left.end - left.start) left.start λ i low high empty.
-          known.full i low omega (get_elem?-eq-get_or left.items none omega ∙ ap some empty))
+    window_length it.ranges-fields_of-self.self-left-invariant.full it.fields_of-self.is omega omega

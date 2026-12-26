@@ -19,6 +19,9 @@ pub trait Iterator<level l> logic l {
     /// How a call of `next` relates the state before it, its result and the state after.
     ghost next_gives: { Self → Option Self-Item → Self → Type l } = { λ _ _ _. Unit {l} };
 
+    /// What this iterator promises about its hint. The default leaves both bounds unconstrained.
+    ghost size_hint_gives: { Self → (ℕ × Option ℕ) → Type 0 } = { λ _ _. ⊤ };
+
     /// How many items may be left. A method that runs the iterator ends only if this is finite.
     ghost remaining: { specs.ending.Remaining next_gives } = { specs.remaining.unknown next_gives };
 
@@ -46,7 +49,9 @@ pub trait Iterator<level l> logic l {
         ensures { next_gives self.old result self.new };
 
     /// The least and the most items that may be left. Nothing's safety may rest on it.
-    fn size_hint(&self) -> (usize, Option<usize>) {
+    fn size_hint(&self) -> (usize, Option<usize>)
+        ensures { size_hint_gives self.now result }
+    {
         (0, None)
     }
 

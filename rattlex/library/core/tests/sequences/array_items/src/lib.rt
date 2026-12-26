@@ -11,6 +11,26 @@ pub fn ends(items: [u8; 3]) -> (Option<u8>, Option<u8>, usize)
     (rest.next(), rest.next_back(), rest.len())
 }
 
+pub fn empty_hint(items: [u8; 0]) -> (usize, Option<usize>)
+    ensures { result ≡ (0, Some 0) }
+{
+    items.into_iter().size_hint()
+}
+
+pub fn initial_hint<const N: usize>(items: [u8; N]) -> (usize, Option<usize>)
+    ensures { result ≡ (N, Some N) }
+{
+    items.into_iter().size_hint()
+}
+
+pub fn hint_after_next(a: u8, b: u8, c: u8) -> (usize, Option<usize>)
+    ensures { result ≡ (2, Some 2) }
+{
+    let mut rest = [a, b, c].into_iter();
+    rest.next();
+    rest.size_hint()
+}
+
 pub fn first<T: Drop>(items: [T; 1]) -> T
     ensures { items ≡ [ result ] }
 {
