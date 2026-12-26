@@ -97,6 +97,7 @@ impl<T, const N: usize> Iterator for IntoIter<T, N> {
     type Item = T;
 
     ghost next_gives = { specs.iter.Lifted specs.iter.YieldsFirst };
+    ghost size_hint_gives = { λ it hint. hint ≡ (length it, Some (length it)) };
     ghost remaining = { specs.remaining.from_first λ it. it };
 
     #[inline]
