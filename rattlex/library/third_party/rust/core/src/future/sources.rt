@@ -46,6 +46,9 @@ impl<T> Copy for Pending<T> {}
 impl<T> Future for Pending<T> {
     type Output = T;
 
+    ghost reaches = { λ _ _ result. Lift (result ≡ Poll.Pending) };
+    ghost suspends = { λ _. true };
+
     fn poll(&pin mut self, _context: &mut Context<'_>) -> Poll<T> {
         Poll::Pending
     }
