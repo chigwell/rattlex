@@ -1,11 +1,11 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Total code that formats by other traits than `Display`.
+//! Total code that formats values and writes text.
 
 #![total]
 
-use std::fmt::{self, Debug, Display, Formatter};
+use std::fmt::{self, Debug, Display, Formatter, Write as _};
 use std::io::{self, Write as _};
 
 pub fn radixes(address: u64, offset: i32, bits: &u8) -> String {
@@ -71,4 +71,48 @@ impl Display for Id {
 
 pub fn named(name: &Name, ids: &[Id], id: Id) -> String {
     format!("{name:?}: {ids:?} {id}")
+}
+
+pub fn write_ascii(out: &mut String) -> fmt::Result
+    ensures { result ≡ Ok tt × out.new ≡ out.old ++ [ 0x41 ] }
+{
+    out.write_char('A')
+}
+
+pub fn write_multibyte(out: &mut String) -> fmt::Result
+    ensures { result ≡ Ok tt × out.new ≡ out.old ++ [ 0xe2, 0x82, 0xac ] }
+{
+    out.write_char('€')
+}
+
+/// A writer that uses the default `write_char` and can fail.
+#[derive(Drop)]
+pub struct Buffer {
+    pub text: String,
+    pub failed: bool,
+}
+
+impl fmt::Write for Buffer {
+    ghost failed = { λ it. Some it.failed };
+    ghost written = { λ it. Some it.text };
+
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        if text.len() > 3 {
+            self.failed = true;
+            return Err(fmt::Error);
+        }
+        self.text.push_str(text);
+        Ok(())
+    }
+}
+
+pub fn try_write(out: &mut Buffer, character: char) -> fmt::Result
+    ensures {
+        elim result [
+            Ok _ ↦ out.new.text ≡ out.old.text ++ specs.utf8.encode character
+          | Err _ ↦ out.new.failed ≡ true
+        ]
+    }
+{
+    out.write_char(character)
 }
