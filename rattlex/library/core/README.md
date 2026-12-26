@@ -29,6 +29,8 @@ This notation is `std`'s too.
 | `requires io`, `ensures io` | A second contract, about the caller's own system calls so far: `io.old` and `io.new`. Of a `File`'s calls, those have only the ones that name a path under a claim: its `openat`, and those of `File::rename`, `File::remove` and `File::metadata_of`. `main`'s `ensures io` has just `io.log`, which has every call. |
 | `always io` | It holds of `io.log` after each call that the function makes, or that is made on a file that it opens. It says nothing of a `File` that the function is handed. `std`'s specs have the two usual forms: `Own`, for a function that opens no file, and `Kept`, which outside `main` says nothing once someone else has broken it. |
 
+For example, [`Option::as_mut_slice`](src/option/slices.rt) lends an empty slice for `None`, which stays `None`. For `Some(x)`, `result.old` is `[x]`. If the caller [replaces the element](tests/options/src/option.rt) with `y`, `result.new` is `[y]` and the caller gets back `Some(y)` when the borrow ends.
+
 Unsafe code also says what it owns.
 
 | In a clause | What it is |
@@ -94,7 +96,7 @@ Encoding, checking and decoding UTF-8 have contracts, which place an error and s
 
 The starred contracts of [`as_ptr_range` and `as_mut_ptr_range`](src/slice/places.rt) give the slice's start pointer and its exclusive end, advanced by the slice's length in elements. Both pointers keep the slice's provenance and coincide for empty slices or zero-sized elements. The [endpoint fact](specs/Sequences/Slice.antt) grants no ownership or permission to dereference either pointer.
 
-`fill_with`, `is_sorted_by`, `is_sorted_by_key` and `Option::as_mut_slice` have no contracts. `element_offset` says only that an index is in range, and may always panic as far as a proof knows, since a plain clause can't name a type's size. For the same reason, a caller of `as_flattened` has to bound the length. A slice's last value is unknown once a part of it is lent as an array, except by `slice::chunk_at_mut`.
+`fill_with`, `is_sorted_by` and `is_sorted_by_key` have no contracts. `element_offset` says only that an index is in range, and may always panic as far as a proof knows, since a plain clause can't name a type's size. For the same reason, a caller of `as_flattened` has to bound the length. A slice's last value is unknown once a part of it is lent as an array, except by `slice::chunk_at_mut`.
 
 Every call to `poll` on a future from [`future::pending`](src/future/sources.rt) terminates with `Poll::Pending`, even when [polled repeatedly](tests/threads/futures/src/main.rt). Awaiting the future never completes.
 

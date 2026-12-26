@@ -15,7 +15,10 @@ impl<T> Option<T> {
         }
     }
 
-    pub fn as_mut_slice(&mut self) -> &mut [T] {
+    pub fn as_mut_slice(&mut self) -> &mut [T]
+        ensures before { result.old ≡ specs.iter.listed self.old }
+        ensures after { result.new ≡ specs.iter.listed self.new }
+    {
         match self {
             Some(it) => slice::from_mut(it),
             None => slice::empty_mut(),
