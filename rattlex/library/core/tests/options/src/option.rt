@@ -20,6 +20,24 @@ fn as_mut(item: &mut Option<u8>)
     }
 }
 
+fn as_mut_slice_none<T>() -> (usize, Option<T>)
+    ensures { result ≡ (0, None) }
+{
+    let mut item = None::<T>;
+    let len = item.as_mut_slice().len();
+    (len, item)
+}
+
+fn as_mut_slice_some<T>(value: T, replacement: T) -> (usize, T, Option<T>)
+    ensures { result ≡ (1, value, Some replacement) }
+{
+    let mut item = Some(value);
+    let slice = item.as_mut_slice();
+    let len = slice.len();
+    let old = core::mem::replace(&mut slice[0], replacement);
+    (len, old, item)
+}
+
 fn replace(item: &mut Option<u8>) -> Option<u8>
     ensures { result ≡ item.old }
     ensures { item.new ≡ Some 7 }
