@@ -100,7 +100,9 @@ The starred contracts of [`as_ptr_range` and `as_mut_ptr_range`](src/slice/place
 
 Every call to `poll` on a future from [`future::pending`](src/future/sources.rt) terminates with `Poll::Pending`, even when [polled repeatedly](tests/threads/futures/src/main.rt). Awaiting the future never completes.
 
-`array::from_mut`, `array::repeat` and `future::poll_fn` have no contracts, so `repeat` may panic as far as a proof knows.
+[`array::from_mut(&mut x)`](src/array.rt) lends `x` as a one-element array. If the caller [replaces the element](tests/sequences/one_element/src/lib.rt) with `y`, then `x` holds `y` when the borrow ends.
+
+`array::repeat` and `future::poll_fn` have no contracts, so `repeat` may panic as far as a proof knows.
 
 Ranges of integers, the iterators of slices, `Vec`, `Option`, `Result`, `bytes`, `chars` and `char_indices`, and `iter`'s adapters and sources say what they yield. So do an array's `into_iter`, a range of `char`s, and a slice's `split` family and `chunk_by`, in terms of each call of their function. A `dyn Iterator` doesn't. A count or an index is exact if the true one fits in a `usize`. An element that an adapter of `iter_mut` passes over or never reaches isn't known to be unchanged.
 
