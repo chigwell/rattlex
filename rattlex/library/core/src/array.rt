@@ -38,7 +38,10 @@ pub fn from_ref<T>(item: &T) -> &[T; 1]
 }
 
 #[inline]
-pub fn from_mut<T>(item: &mut T) -> &mut [T; 1] {
+pub fn from_mut<T>(item: &mut T) -> &mut [T; 1]
+    ensures before { result.old ≡ [ item.old ] }
+    ensures after { length result.new ≡ 1 → result.new ≡ [ item.new ] }
+{
     crate::slice::array_of_one(item)
 }
 

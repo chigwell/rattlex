@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Seeing a reference as a slice never panics, at any type.
+//! Viewing a reference as a one-element slice or array.
 
 #![total]
 
@@ -26,6 +26,14 @@ pub fn sets(item: &mut u8)
     ensures { item.new ≡ 7 }
 {
     slice::from_mut(item)[0] = 7;
+}
+
+pub fn replace_through_array<T>(item: &mut T, value: T) -> T
+    ensures { result ≡ item.old }
+    ensures { item.new ≡ value }
+{
+    let items = array::from_mut(item);
+    core::mem::replace(&mut items[0], value)
 }
 
 static WIDE: u128 = 7;
