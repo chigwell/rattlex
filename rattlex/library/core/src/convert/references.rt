@@ -32,8 +32,14 @@ pub trait AsSlice<T> {
         ensures { as_ref_gives self.now result.now };
 }
 
+#[default_in_dyn]
 pub trait AsMutSlice<T> {
-    fn as_mut(&mut self) -> &mut [T];
+    ghost as_mut_gives: {
+        Self → (items : List T) → (last : List T) → (after : Self) → Type 0
+    } = { λ _ _ _ _. ⊤ };
+
+    fn as_mut(&mut self) -> &mut [T]
+        ensures { as_mut_gives self.old result.old result.new self.new };
 }
 
 // ---- Text, slices and arrays
@@ -73,6 +79,10 @@ impl<T> AsSlice<T> for &mut [T] {
 }
 
 impl<T> AsMutSlice<T> for &mut [T] {
+    ghost as_mut_gives = {
+        λ it items last after. (items ≡ it.old) × (after.old ≡ last) × (after.new ≡ it.new)
+    };
+
     fn as_mut(&mut self) -> &mut [T] {
         self
     }
@@ -87,6 +97,8 @@ impl<T, const N: usize> AsSlice<T> for [T; N] {
 }
 
 impl<T, const N: usize> AsMutSlice<T> for [T; N] {
+    ghost as_mut_gives = { λ it items last after. (items ≡ it) × (after ≡ last) };
+
     fn as_mut(&mut self) -> &mut [T] {
         self
     }
@@ -145,6 +157,10 @@ impl<T, S: AsMut<T>> AsMut<T> for &mut S {
 }
 
 impl<T, S: AsMutSlice<T>> AsMutSlice<T> for &mut S {
+    ghost as_mut_gives = {
+        λ it items last after. S-AsMutSlice.as_mut_gives it.old items last after.old × (after.new ≡ it.new)
+    };
+
     fn as_mut(&mut self) -> &mut [T] {
         S::as_mut(&mut **self)
     }

@@ -1,10 +1,12 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Callers that rely on what a slice's arrays and a `NonZero` promise.
+//! Callers that rely on what slice views and a `NonZero` promise.
 #![total]
 
 use core::num::NonZero;
+
+ghost { from native.List use get_elem? as at, set };
 
 pub fn front(bytes: &[u8]) -> [u8; 2]
     requires { 2 ≤ length bytes.now }
@@ -18,6 +20,30 @@ pub fn pairs(bytes: &[u8]) -> (usize, usize)
 {
     let (whole, rest) = bytes.as_chunks::<2>();
     (whole.len(), rest.len())
+}
+
+pub fn replace_in_slice<T>(mut items: &mut [T], i: usize, value: T) -> T
+    requires { i < length items.old }
+    ensures { at items.old i ≡ Some result }
+    ensures { items.new ≡ set items.old i value }
+{
+    let view = AsMutSlice::<T>::as_mut(&mut items);
+    core::mem::replace(&mut view[i], value)
+}
+
+pub fn array_view<T, const N: usize>(items: &mut [T; N]) -> &mut [T]
+    ensures { result.old ≡ items.old }
+    ensures { items.new ≡ result.new }
+{
+    AsMutSlice::<T>::as_mut(items)
+}
+
+pub fn edit_through_reference(mut items: &mut [u8; 2])
+    requires { items.old ≡ [ 1, 2 ] }
+    ensures { items.new ≡ [ 1, 1 ] }
+{
+    let view = AsMutSlice::<u8>::as_mut(&mut items);
+    view[1] = view[0];
 }
 
 pub fn divided(value: u32, by: u32) -> Option<u32>
