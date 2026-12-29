@@ -11,11 +11,18 @@ from Rattlex.core.specs.Text.Str.Pattern use EndsWith, Matcher, StartsWith
 from Rattlex.core.specs.Text.Str.Split use FindsFirst, Onward, YieldsLimited, searching
 use Rattlex.joining.crate.needs {𝓁} as needs
 from Rattlex.std.contracts {𝓁} use string-String-read-Hidden
+from Rattlex.std.specs.Borrow use contents
+from Rattlex.std.types use borrow-cow-Cow as Cow
 from RattlexOwnership.References use RefValue
 from RattlexStatements.ThisTarget use usize_bits_cases
 from std.List use List, [], append-nil, ◌++◌, ◌∷◌
 from std.Option use some
 from std.Path use ◌≡◌
+
+of_none : {S : Type 0} (has_text : S → List ℕ → Type 0) {separator all : List ℕ}
+    → Joins has_text [] separator all → all ≡ []
+of_none _ ([], _, is) = is
+of_none _ (_ ∷ _, has, _) = absurd has
 
 of_two : {S : Type 0} (text : S → List ℕ) (one other : S) (separator all : List ℕ)
     → Joins (λ it bytes. bytes ≡ text it) [ one, other ] separator all
@@ -38,6 +45,25 @@ pub pair-returns : ⦃the-string-String-read : string-String-read-Hidden⦄ → 
 pair-returns it =
     of_two (λ (part : RefValue (List ℕ)). part.now) it.args.first it.args.second [ 44 ] _
       (rw it.as_slice.ensures.value at it.join.ensures.value)
+
+pub cow_pair-returns : ⦃the-string-String-read : string-String-read-Hidden⦄ → needs.cow_pair-returns-goal
+cow_pair-returns it =
+    of_two contents (Cow.Borrowed it.args.first) (Cow.Owned it.args.second) it.args.separator.now _
+      (rw it.as_slice.ensures.value at it.join.ensures.value)
+
+pub rc_pair-returns : ⦃the-string-String-read : string-String-read-Hidden⦄ → needs.rc_pair-returns-goal
+rc_pair-returns it =
+    of_two (λ part. part) it.args.first it.args.second it.args.separator.now _
+      (rw it.as_slice.ensures.value at it.join.ensures.value)
+
+pub arc_pair-returns : ⦃the-string-String-read : string-String-read-Hidden⦄ → needs.arc_pair-returns-goal
+arc_pair-returns it =
+    of_two (λ part. part) it.args.first it.args.second it.args.separator.now _
+      (rw it.as_slice.ensures.value at it.join.ensures.value)
+
+pub join_empty-returns : ⦃the-string-String-read : string-String-read-Hidden⦄ → needs.join_empty-returns-goal
+join_empty-returns g it =
+    of_none g.S-BorrowStr.has_text (rw it.empty-parts.ensures.value at it.join.ensures.value)
 
 pub twice-returns : ⦃the-string-String-read : string-String-read-Hidden⦄ → needs.twice-returns-goal
 twice-returns it =
