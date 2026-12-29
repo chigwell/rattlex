@@ -3,11 +3,54 @@
 
 //! What a proof can learn from `join`, `concat` and `replacen`.
 
+use std::borrow::Cow;
+use std::lang::rust::borrow::BorrowStr;
+use std::rc::Rc;
+use std::sync::Arc;
+
 fn pair(first: &str, second: &str) -> String
     ensures { result ≡ first.now ++ ([ 44 ] ++ second.now) }
 {
     let parts = [first, second];
     parts.as_slice().join(",")
+}
+
+fn cow_pair(first: &str, second: String, separator: &str) -> String
+    ensures { result ≡ first.now ++ (separator.now ++ second) }
+{
+    let parts: [Cow<'_, str>; 2] = [Cow::Borrowed(first), Cow::Owned(second)];
+    parts.as_slice().join(separator)
+}
+
+fn rc_pair(first: Rc<str>, second: Rc<str>, separator: &str) -> String
+    ensures { result ≡ first ++ (separator.now ++ second) }
+{
+    let parts = [first, second];
+    parts.as_slice().join(separator)
+}
+
+fn arc_pair(first: Arc<str>, second: Arc<str>, separator: &str) -> String
+    ensures { result ≡ first ++ (separator.now ++ second) }
+{
+    let parts = [first, second];
+    parts.as_slice().join(separator)
+}
+
+fn join_empty<S: BorrowStr>(separator: &str) -> String
+    ensures { result ≡ [] }
+{
+    let parts: &[S] = &[];
+    parts.join(separator)
+}
+
+fn empty(separator: &str) -> (String, String, String)
+    ensures { result ≡ ([], [], []) }
+{
+    (
+        join_empty::<Cow<'_, str>>(separator),
+        join_empty::<Rc<str>>(separator),
+        join_empty::<Arc<str>>(separator),
+    )
 }
 
 fn twice(text: String) -> String

@@ -89,17 +89,8 @@ impl BorrowStr for &str {
     }
 }
 
-impl BorrowStr for String {
-    ghost has_text = { λ it text. text ≡ it };
-
-    #[inline]
-    fn borrow(&self) -> &str {
-        &**self
-    }
-}
-
-impl BorrowStr for BoxStr {
-    ghost has_text = { λ it text. text ≡ it };
+impl BorrowStr for CowStr<'_> {
+    ghost has_text = { λ it text. text ≡ specs.contents it };
 
     #[inline]
     fn borrow(&self) -> &str {
@@ -110,6 +101,8 @@ impl BorrowStr for BoxStr {
 macro_rules! borrowed_as_text {
     ($($owner:ty),*) => {$(
         impl BorrowStr for $owner {
+            ghost has_text = { λ it text. text ≡ it };
+
             #[inline]
             fn borrow(&self) -> &str {
                 &**self
@@ -118,7 +111,7 @@ macro_rules! borrowed_as_text {
     )*};
 }
 
-borrowed_as_text!(ArcStr, CowStr<'_>, RcStr);
+borrowed_as_text!(String, BoxStr, ArcStr, RcStr);
 
 macro_rules! borrowed_as_slice {
     ($($shared:ty),*; $($unique:ty),*) => {
